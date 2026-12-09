@@ -1,0 +1,72 @@
+{
+  "actorDatasetSchemaVersion": 1,
+  "title": "Canadian Business Grant & Funding Program",
+  "description": "Structured Canadian federal or provincial business grant/funding record with eligibility, funding caps, status, and closing-soon deadline intelligence.",
+  "fields": {
+    "type": "object",
+    "properties": {
+      "recordId": { "type": "string", "title": "Program ID" },
+      "sourceBoard": { "type": "string", "title": "Source Board" },
+      "title": { "type": "string", "title": "Program Title" },
+      "status": { "type": "string", "title": "Intake Status" },
+      "organization": { "type": "string", "title": "Administering Agency / Ministry" },
+      "jurisdiction": { "type": "string", "title": "Jurisdiction (Federal / Province)" },
+      "fundingType": { "type": "string", "title": "Funding Type" },
+      "fundingCapSummary": { "type": "string", "title": "Funding Cap / Amount Highlight" },
+      "deadlineText": { "type": "string", "title": "Deadline Text" },
+      "deadlineDate": { "type": "string", "title": "Parsed Deadline Date (YYYY-MM-DD)" },
+      "daysUntilDeadline": { "type": "integer", "title": "Days Until Deadline" },
+      "closingWithin14Days": { "type": "boolean", "title": "Closing Within 14 Days" },
+      "summary": { "type": "string", "title": "Program Summary" },
+      "eligibilitySummary": { "type": "string", "title": "Eligibility Summary" },
+      "sourceUrl": { "type": "string", "format": "uri", "title": "Official Program URL" },
+      "updatedAt": { "type": "string", "title": "Updated At" },
+      "extractedAt": { "type": "string", "title": "Extracted At (ISO-8601)" },
+      "dataLicense": { "type": "string", "title": "Data Licence & Attribution" }
+    },
+    "required": [
+      "recordId",
+      "sourceBoard",
+      "title",
+      "status",
+      "organization",
+      "jurisdiction",
+      "fundingType",
+      "sourceUrl",
+      "extractedAt",
+      "dataLicense"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "title",
+          "jurisdiction",
+          "status",
+          "fundingType",
+          "fundingCapSummary",
+          "deadlineDate",
+          "closingWithin14Days",
+          "organization",
+          "sourceUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "title": { "label": "Program", "format": "text" },
+          "jurisdiction": { "label": "Jurisdiction", "format": "text" },
+          "status": { "label": "Status", "format": "text" },
+          "fundingType": { "label": "Type", "format": "text" },
+          "fundingCapSummary": { "label": "Funding Highlight", "format": "text" },
+          "deadlineDate": { "label": "Deadline", "format": "date" },
+          "closingWithin14Days": { "label": "<=14d", "format": "boolean" },
+          "organization": { "label": "Agency", "format": "text" },
+          "sourceUrl": { "label": "Link", "format": "link" }
+        }
+      }
+    }
+  }
+}

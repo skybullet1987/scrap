@@ -1,0 +1,106 @@
+{
+  "title": "Canadian Municipal bids&tenders Aggregator Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "subdomains": {
+      "title": "Municipal Subdomains (Optional)",
+      "type": "array",
+      "description": "Specific *.bidsandtenders.ca subdomains to query (e.g., 'oakville', 'hamilton', 'york', 'halifax'). Leave empty to scan all 55 verified Canadian portals (optionally filtered by provinces/agencyTypes).",
+      "editor": "stringList",
+      "items": { "type": "string" },
+      "prefill": ["oakville", "hamilton", "york", "mississauga", "london"]
+    },
+    "provinces": {
+      "title": "Province Filter (When Subdomains Empty)",
+      "type": "array",
+      "description": "Filter the built-in 55-portal registry by province code (ON, BC, AB, SK, NS, NB).",
+      "editor": "stringList",
+      "items": {
+        "type": "string",
+        "enum": ["ON", "BC", "AB", "SK", "NS", "NB"]
+      },
+      "prefill": []
+    },
+    "agencyTypes": {
+      "title": "Agency Type Filter",
+      "type": "array",
+      "description": "Optional filter by public-sector agency type.",
+      "editor": "stringList",
+      "items": {
+        "type": "string",
+        "enum": ["Municipality", "Regional Government", "School Board"]
+      },
+      "prefill": []
+    },
+    "status": {
+      "title": "Bid Status",
+      "type": "string",
+      "description": "Filter bids by status on each portal.",
+      "enum": ["Open", "Closed", "Awarded", "All"],
+      "default": "Open",
+      "prefill": "Open"
+    },
+    "query": {
+      "title": "Keyword Filter",
+      "type": "string",
+      "description": "Optional case-insensitive filter across bid title, bid number, description, and municipality.",
+      "editor": "textfield",
+      "prefill": ""
+    },
+    "onlyBuyOntario": {
+      "title": "Only Domestic / Buy Ontario Signals",
+      "type": "boolean",
+      "description": "When enabled, emits only tenders mentioning Buy Ontario, Ontario/Canadian domestic content, or local preference language.",
+      "default": false,
+      "prefill": false
+    },
+    "closingWithinDays": {
+      "title": "Closing Within N Days (Optional)",
+      "type": "integer",
+      "description": "Optional upper bound on remaining days before bid close (e.g., 14 for urgent closing-soon alerts).",
+      "minimum": 1,
+      "maximum": 365
+    },
+    "maxItemsPerPortal": {
+      "title": "Max Bids Per Portal",
+      "type": "integer",
+      "description": "Maximum bids fetched per portal (keeps multi-portal runs balanced and fast).",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 25,
+      "prefill": 15
+    },
+    "maxItems": {
+      "title": "Maximum Total Items",
+      "type": "integer",
+      "description": "Maximum number of billable result-item records to emit across all portals in this run.",
+      "minimum": 1,
+      "maximum": 50000,
+      "default": 25,
+      "prefill": 25
+    },
+    "onlyNewSinceLastRun": {
+      "title": "Alerts / Delta Mode (New Bids & Addendums)",
+      "type": "boolean",
+      "description": "Persists seen bid ID + status + addendum count + closing date in stateKey and emits only new tenders, new addendums, or closing-date changes.",
+      "default": false,
+      "prefill": false
+    },
+    "stateKey": {
+      "title": "Delta State Store Name",
+      "type": "string",
+      "description": "Named Key-Value Store used to persist delta checkpoints across scheduled daily runs.",
+      "editor": "textfield",
+      "default": "ca-bids-tenders-delta",
+      "prefill": "ca-bids-tenders-delta"
+    },
+    "selfCheck": {
+      "title": "Upstream Health Self-Check (Unbilled)",
+      "type": "boolean",
+      "description": "Validates live bids&tenders JSON search connectivity without emitting billable result-item rows.",
+      "default": false
+    }
+  },
+  "required": []
+}

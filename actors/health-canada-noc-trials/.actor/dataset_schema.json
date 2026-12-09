@@ -1,0 +1,164 @@
+{
+  "actorDatasetSchemaVersion": 1,
+  "title": "Health Canada NOC & Clinical Trials Joined Record",
+  "description": "Cross-linked Health Canada Notice of Compliance (NOC) approval or Clinical Trial protocol record with DINs, active ingredients, sponsors, and status intelligence.",
+  "fields": {
+    "type": "object",
+    "properties": {
+      "recordId": {
+        "type": "string",
+        "title": "Record ID",
+        "description": "Deterministic record identifier (e.g., 'NOC-38760' or 'CT-79323')."
+      },
+      "recordType": {
+        "type": "string",
+        "title": "Record Type",
+        "description": "Either 'NOC_APPROVAL' or 'CLINICAL_TRIAL'."
+      },
+      "title": {
+        "type": "string",
+        "title": "Brand / Protocol Title",
+        "description": "Drug brand name(s) for NOC approvals or protocol title for clinical trials."
+      },
+      "status": {
+        "type": "string",
+        "title": "Regulatory / Trial Status",
+        "description": "Normalized status tracked for delta alerts (e.g., 'NOC_ISSUED', 'NOC_WITH_CONDITIONS', 'PENDING', 'ONGOING', 'CLOSED')."
+      },
+      "organization": {
+        "type": "string",
+        "title": "Manufacturer / Sponsor",
+        "description": "Pharmaceutical manufacturer (NOC) or clinical trial sponsor."
+      },
+      "nocNumber": {
+        "type": "integer",
+        "title": "NOC Number",
+        "description": "Health Canada Notice of Compliance number (when applicable)."
+      },
+      "nocDate": {
+        "type": "string",
+        "title": "NOC Date",
+        "description": "Notice of Compliance approval date (YYYY-MM-DD)."
+      },
+      "submissionType": {
+        "type": "string",
+        "title": "Submission Type",
+        "description": "Health Canada regulatory submission type (NDS, ANDS, SNDS, SANDS, etc.)."
+      },
+      "approvalCategory": {
+        "type": "string",
+        "title": "Approval Category",
+        "description": "Classified category: New Drug (NDS), Generic (ANDS), Biosimilar, Supplement, or Clinical Trial."
+      },
+      "statusWithConditions": {
+        "type": "boolean",
+        "title": "NOC with Conditions (NOC/c)",
+        "description": "True when the NOC was granted with conditions."
+      },
+      "brandNames": {
+        "type": "array",
+        "title": "Brand Names",
+        "items": { "type": "string" }
+      },
+      "dins": {
+        "type": "array",
+        "title": "Drug Identification Numbers (DINs)",
+        "items": { "type": "string" }
+      },
+      "medicinalIngredients": {
+        "type": "array",
+        "title": "Medicinal Ingredients",
+        "items": { "type": "string" }
+      },
+      "protocolId": {
+        "type": "integer",
+        "title": "Clinical Trial Protocol ID"
+      },
+      "protocolNo": {
+        "type": "string",
+        "title": "Protocol Number"
+      },
+      "nolDate": {
+        "type": "string",
+        "title": "No Objection Letter (NOL) Date"
+      },
+      "medicalConditions": {
+        "type": "array",
+        "title": "Medical Conditions",
+        "items": { "type": "string" }
+      },
+      "matchedCrossLinkCount": {
+        "type": "integer",
+        "title": "Matched Cross-Link Count",
+        "description": "Count of joined Clinical Trials (for NOC rows) or joined NOC Approvals (for Clinical Trial rows)."
+      },
+      "matchedCrossLinks": {
+        "type": "array",
+        "title": "Matched Cross-Links",
+        "description": "Summary objects of joined clinical trials or NOC approvals.",
+        "items": { "type": "object" }
+      },
+      "sourceUrl": {
+        "type": "string",
+        "format": "uri",
+        "title": "Source URL"
+      },
+      "updatedAt": {
+        "type": "string",
+        "title": "Updated At"
+      },
+      "extractedAt": {
+        "type": "string",
+        "title": "Extracted At (ISO-8601)"
+      },
+      "dataLicense": {
+        "type": "string",
+        "title": "Data Licence & Attribution"
+      }
+    },
+    "required": [
+      "recordId",
+      "recordType",
+      "title",
+      "status",
+      "organization",
+      "sourceUrl",
+      "extractedAt",
+      "dataLicense"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "recordId",
+          "recordType",
+          "title",
+          "status",
+          "organization",
+          "approvalCategory",
+          "dins",
+          "matchedCrossLinkCount",
+          "updatedAt",
+          "sourceUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "recordId": { "label": "ID", "format": "text" },
+          "recordType": { "label": "Type", "format": "text" },
+          "title": { "label": "Brand / Protocol", "format": "text" },
+          "status": { "label": "Status", "format": "text" },
+          "organization": { "label": "Manufacturer / Sponsor", "format": "text" },
+          "approvalCategory": { "label": "Category", "format": "text" },
+          "dins": { "label": "DINs", "format": "array" },
+          "matchedCrossLinkCount": { "label": "Joined Links", "format": "number" },
+          "updatedAt": { "label": "Date", "format": "date" },
+          "sourceUrl": { "label": "Source", "format": "link" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+    "actorSpecification":  1,
+    "name":  "ca-business-grants",
+    "title":  "Canadian Federal \u0026 Provincial Business Grants Watch",
+    "description":  "Extracts active Canadian federal and provincial business grants, funding caps, eligibility criteria, and closing-soon deadlines across official Government of Canada and provincial grant boards.",
+    "version":  "0.1",
+    "buildTag":  "latest",
+    "dockerfile":  "../Dockerfile",
+    "readme":  "../README.md",
+    "input":  "./input_schema.json",
+    "output":  "./output_schema.json",
+    "storages":  {
+                     "dataset":  "./dataset_schema.json"
+                 }
+}

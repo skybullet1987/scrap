@@ -1,0 +1,86 @@
+{
+  "actorDatasetSchemaVersion": 1,
+  "title": "Canadian Municipal bids&tenders Opportunity",
+  "description": "Normalized Canadian municipal, regional, or school-board bid opportunity extracted from *.bidsandtenders.ca portals.",
+  "fields": {
+    "type": "object",
+    "properties": {
+      "recordId": { "type": "string", "title": "Record ID" },
+      "bidNumber": { "type": "string", "title": "Bid Number" },
+      "bidType": { "type": "string", "title": "Bid Type (RFP/RFQ/RFT)" },
+      "title": { "type": "string", "title": "Bid Title" },
+      "status": { "type": "string", "title": "Bid Status" },
+      "organization": { "type": "string", "title": "Issuing Municipality / Agency" },
+      "subdomain": { "type": "string", "title": "Portal Subdomain" },
+      "province": { "type": "string", "title": "Province" },
+      "agencyType": { "type": "string", "title": "Agency Type" },
+      "scope": { "type": "string", "title": "Scope" },
+      "publishedAt": { "type": "string", "title": "Published At (ISO-8601)" },
+      "closingAt": { "type": "string", "title": "Closing At (ISO-8601)" },
+      "closingDisplay": { "type": "string", "title": "Closing Date Display" },
+      "daysLeft": { "type": "integer", "title": "Days Left" },
+      "documentsCount": { "type": "integer", "title": "Documents Count" },
+      "addendumsCount": { "type": "integer", "title": "Addendums Count" },
+      "planTakersCount": { "type": "integer", "title": "Plan Takers Count" },
+      "buyOntarioMentioned": { "type": "boolean", "title": "Buy Ontario / Domestic Content Flag" },
+      "domesticContentSignals": {
+        "type": "array",
+        "title": "Domestic Content Signals",
+        "items": { "type": "string" }
+      },
+      "descriptionText": { "type": "string", "title": "Description Summary" },
+      "sourceUrl": { "type": "string", "format": "uri", "title": "Bid Detail URL" },
+      "documentsUrl": { "type": "string", "format": "uri", "title": "Documents URL" },
+      "addendumsUrl": { "type": "string", "format": "uri", "title": "Addendums URL" },
+      "updatedAt": { "type": "string", "title": "Updated At" },
+      "extractedAt": { "type": "string", "title": "Extracted At (ISO-8601)" },
+      "dataLicense": { "type": "string", "title": "Data Attribution" }
+    },
+    "required": [
+      "recordId",
+      "title",
+      "status",
+      "organization",
+      "subdomain",
+      "sourceUrl",
+      "extractedAt",
+      "dataLicense"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "bidNumber",
+          "bidType",
+          "title",
+          "organization",
+          "province",
+          "status",
+          "closingDisplay",
+          "daysLeft",
+          "addendumsCount",
+          "buyOntarioMentioned",
+          "sourceUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "bidNumber": { "label": "Bid #", "format": "text" },
+          "bidType": { "label": "Type", "format": "text" },
+          "title": { "label": "Title", "format": "text" },
+          "organization": { "label": "Agency", "format": "text" },
+          "province": { "label": "Prov", "format": "text" },
+          "status": { "label": "Status", "format": "text" },
+          "closingDisplay": { "label": "Closes", "format": "text" },
+          "daysLeft": { "label": "Days Left", "format": "number" },
+          "addendumsCount": { "label": "Addendums", "format": "number" },
+          "buyOntarioMentioned": { "label": "Buy ON", "format": "boolean" },
+          "sourceUrl": { "label": "Link", "format": "link" }
+        }
+      }
+    }
+  }
+}

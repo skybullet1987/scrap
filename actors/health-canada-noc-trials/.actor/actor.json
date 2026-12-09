@@ -1,0 +1,15 @@
+{
+    "actorSpecification":  1,
+    "name":  "health-canada-noc-trials",
+    "title":  "Health Canada NOC \u0026 Clinical Trials Joined Monitor",
+    "description":  "Cross-links Health Canada Notice of Compliance (NOC) drug approvals, DINs, and medicinal ingredients with Health Canada Clinical Trials (CTDB) protocols, sponsors, and status updates.",
+    "version":  "0.1",
+    "buildTag":  "latest",
+    "dockerfile":  "../Dockerfile",
+    "readme":  "../README.md",
+    "input":  "./input_schema.json",
+    "output":  "./output_schema.json",
+    "storages":  {
+                     "dataset":  "./dataset_schema.json"
+                 }
+}

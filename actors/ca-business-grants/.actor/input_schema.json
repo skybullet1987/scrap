@@ -1,0 +1,93 @@
+{
+  "title": "Canadian Federal & Provincial Business Grants Watch Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "sources": {
+      "title": "Grant Sources",
+      "type": "array",
+      "description": "Official Canadian government grant boards and catalogs to aggregate.",
+      "editor": "stringList",
+      "items": {
+        "type": "string",
+        "enum": ["ontario", "agcanada", "ised_catalog"]
+      },
+      "default": ["ontario", "agcanada", "ised_catalog"],
+      "prefill": ["ontario", "agcanada", "ised_catalog"]
+    },
+    "jurisdictions": {
+      "title": "Jurisdiction Filter (Optional)",
+      "type": "array",
+      "description": "Filter grants by jurisdiction (e.g., 'Federal', 'ON', 'BC', 'AB', 'QC', 'SK', 'MB', 'NS', 'NB', 'NL', 'PE'). Leave empty for all of Canada.",
+      "editor": "stringList",
+      "items": {
+        "type": "string",
+        "enum": ["Federal", "ON", "BC", "AB", "QC", "SK", "MB", "NS", "NB", "NL", "PE", "YT", "NT", "NU"]
+      },
+      "prefill": []
+    },
+    "fundingTypes": {
+      "title": "Funding Type Filter (Optional)",
+      "type": "array",
+      "description": "Filter by funding instrument type.",
+      "editor": "stringList",
+      "items": {
+        "type": "string",
+        "enum": ["Grant / Non-Repayable", "Loan / Financing", "Tax Credit", "Wage Subsidy", "Advisory / Support"]
+      },
+      "prefill": []
+    },
+    "query": {
+      "title": "Keyword / Sector Filter",
+      "type": "string",
+      "description": "Optional case-insensitive filter across grant title, summary, eligibility, and administering agency (e.g., 'manufacturing', 'AI', 'export', 'agriculture').",
+      "editor": "textfield",
+      "prefill": ""
+    },
+    "onlyOpen": {
+      "title": "Only Open / Active Programs",
+      "type": "boolean",
+      "description": "Excludes programs explicitly marked Closed or Expired.",
+      "default": true,
+      "prefill": true
+    },
+    "onlyClosingWithin14Days": {
+      "title": "Only Closing Within 14 Days",
+      "type": "boolean",
+      "description": "Emits only programs with a parsed upcoming application deadline within the next 14 days.",
+      "default": false,
+      "prefill": false
+    },
+    "maxItems": {
+      "title": "Maximum Items",
+      "type": "integer",
+      "description": "Maximum number of billable result-item grant records to emit per run.",
+      "minimum": 1,
+      "maximum": 5000,
+      "default": 25,
+      "prefill": 25
+    },
+    "onlyNewSinceLastRun": {
+      "title": "Alerts / Delta Mode (Newly Opened & Status Changes)",
+      "type": "boolean",
+      "description": "Persists seen program ID + status + deadline in stateKey and emits only newly launched programs, reopened intakes, or deadline updates.",
+      "default": false,
+      "prefill": false
+    },
+    "stateKey": {
+      "title": "Delta State Store Name",
+      "type": "string",
+      "description": "Named Key-Value Store used to persist delta state across scheduled weekly runs.",
+      "editor": "textfield",
+      "default": "ca-business-grants-delta",
+      "prefill": "ca-business-grants-delta"
+    },
+    "selfCheck": {
+      "title": "Upstream Health Self-Check (Unbilled)",
+      "type": "boolean",
+      "description": "Validates official grant directory reachability without emitting billable result-item rows.",
+      "default": false
+    }
+  },
+  "required": []
+}

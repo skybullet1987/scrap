@@ -1,52 +1,52 @@
 # Apify Pay-Per-Event (PPE) Actor Monorepo (`scrap`)
 
-Monorepo for building, testing, and deploying lightweight, high-margin **Apify Pay-Per-Event (PPE)** Python Actors using **Google Antigravity**.
+Monorepo for building, testing, and deploying lightweight (`256 MB`–`512 MB` RAM), high-margin **Apify Pay-Per-Event (PPE)** Python Actors using **Google Antigravity**.
+
+## Live Production Actors (`actors/`)
+
+| Actor | Apify Console Git URL (`Source → Git repository`) | RAM Cap | Recommended PPE Pricing |
+|---|---|---|---|
+| **1. Health Canada NOC & Clinical Trials Joined Monitor** | `https://github.com/skybullet1987/scrap.git#main:actors/health-canada-noc-trials` | `256 MB` | **\$6.00 / 1,000** (`+\$0.012` start) |
+| **2. Canadian Municipal `*.bidsandtenders.ca` Aggregator (55 Portals)** | `https://github.com/skybullet1987/scrap.git#main:actors/ca-municipal-bids-tenders` | `256 MB` | **\$8.00 / 1,000** Base / **\$6.00 / 1,000** Gold (`+\$0.015` start) |
+| **3. Canadian Federal & Provincial Business Grants Watch** | `https://github.com/skybullet1987/scrap.git#main:actors/ca-business-grants` | `256 MB` | **\$10.00 / 1,000** (`+\$0.015` start) |
 
 ## Repository Structure
 
 ```text
 .
-├── actors/                          # Production Actors (each subfolder deploys independently to Apify)
+├── actors/
+│   ├── health-canada-noc-trials/       # Actor #1: Health Canada NOC + Clinical Trials Joined Monitor
+│   ├── ca-municipal-bids-tenders/      # Actor #2: 55-Portal Canadian *.bidsandtenders.ca Aggregator
+│   └── ca-business-grants/             # Actor #3: Federal & Provincial Canadian Business Grants Watch
 ├── scripts/
-│   ├── new-actor.ps1                # Scaffolds a new Actor in actors/<slug> from the master PPE template
-│   └── test-ppe.ps1                 # Local $0 PPE billing verification gate (default, delta, budget-cap)
+│   ├── new-actor.ps1                   # Scaffolds a new Actor in actors/<slug> from the master PPE template
+│   └── test-ppe.ps1                    # Local $0 4-gate PPE billing verification script
 └── templates/
-    └── python-ppe-master/           # Reusable Python 3.12 HTTP PPE master template (Apify SDK v3.4+)
+    └── python-ppe-master/              # Reusable Python 3.12 HTTP PPE master template (Apify SDK v4.3+)
 ```
 
-## Deploying Any Subdirectory Actor Directly From GitHub to Apify
-
-In Apify Console (**Actors → Create new → Link Git Repository**, or inside an Actor under **Source → Git repository**), set **Git URL** using Apify's `#branch:subdirectory` syntax:
-
-```text
-https://github.com/skybullet1987/scrap.git#main:actors/<your-actor-slug>
-```
-
-*(To test-deploy the master template itself, use `https://github.com/skybullet1987/scrap.git#main:templates/python-ppe-master`.)*
-
-## Creating a New Actor From the Master Template
+## Creating a New Actor (Actors 4–10) From the Master Template
 
 ```powershell
-.\scripts\new-actor.ps1 -Slug "health-canada-noc-trials" -Title "Health Canada NOC & Clinical Trials Monitor"
+powershell -ExecutionPolicy Bypass -File .\scripts\new-actor.ps1 -Slug "your-new-actor" -Title "Your New Actor Title"
 ```
 
 ## Running the Local \$0 PPE Billing Verification Gate
 
-Before pushing changes to `main`, run the automated local PPE test suite against your Actor directory:
-
 ```powershell
-.\scripts\test-ppe.ps1 -ActorDir "templates/python-ppe-master"
+powershell -ExecutionPolicy Bypass -File .\scripts\test-ppe.ps1 -ActorDir "actors/health-canada-noc-trials"
 ```
 
-This runs the Actor locally with `ACTOR_TEST_PAY_PER_EVENT=true` and `ACTOR_USE_CHARGING_LOG_DATASET=true` and asserts:
-1. Default `prefill` input finishes in `<60s` and charges `result-item` strictly 1:1 with emitted dataset rows (zero duplicates).
-2. Re-running with `onlyNewSinceLastRun=true` skips already-seen records and emits **zero** duplicate `result-item` charges.
-3. Running with `selfCheck=true` validates upstream connectivity without charging `result-item`.
+Verifies all four mandatory PPE invariants locally before every push:
+1. Default run emits items with exact 1:1 `result-item` charging and PIPEDA consumer-email scrubbing.
+2. Repeat run with `onlyNewSinceLastRun=true` emits **0** duplicate items and **0** duplicate charges.
+3. Unbilled `selfCheck=true` validates upstream reachability with **0** `result-item` charges.
+4. `ACTOR_MAX_TOTAL_CHARGE_USD` triggers immediate graceful budget-cap shutdown.
 
-## Apify Console Production Checklist (Per Actor)
+## Apify Console Production Checklist (Configure on Every Actor Before Publishing)
 
-- **Permissions:** Set to **Limited permissions** (required for top Quality Score, `mcp.apify.com` discovery, and `x402` / `MPP` / `Apify AGI` agentic payments).
-- **Memory limit:** Cap at `256 MB` or `512 MB` for pure-HTTP Actors.
+- **Permissions:** Set strictly to **Limited permissions** (required for top Quality Score, `mcp.apify.com` discovery, and `x402` / `MPP` / `Apify AGI` agentic payments).
+- **Memory limit:** Cap default/max RAM at `256 MB`–`512 MB`.
 - **Pay per event + usage:** Keep **OFF** in production.
-- **Events:** Keep `apify-actor-start`, add `result-item`, and **remove/unprice `apify-default-dataset-item`** to prevent double-billing.
-- **Tiered Pricing:** Configure `eventTieredPricingUsd` discounts (20%–30% off for Bronze/Silver/Gold+ plans).
+- **Events:** Keep `apify-actor-start`, add `result-item`, and **remove/unprice `apify-default-dataset-item`** to prevent synthetic double-billing.
+- **Tiered Pricing:** Configure `eventTieredPricingUsd` (20%–30% off for Bronze/Silver/Gold+ plans).

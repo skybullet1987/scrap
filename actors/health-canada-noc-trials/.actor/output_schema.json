@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Actor Output",
+  "description": "Default dataset link containing extracted commercial records.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Extracted Records Dataset",
+      "description": "Default dataset containing all extracted and verified result-item records.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
