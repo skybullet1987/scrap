@@ -1,0 +1,30 @@
+# Virtual environments & Python artifacts
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Apify local storage, auth, and test artifacts (NEVER commit tokens or local runs)
+storage/
+apify_storage/
+.apify/
+
+# Secrets & environment variables
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/
+.idea/

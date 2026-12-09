@@ -1,0 +1,45 @@
+{
+  "title": "Python PPE Actor Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "query": {
+      "title": "Search Query / Filter",
+      "type": "string",
+      "description": "Optional keyword or filter term passed to the upstream registry endpoint.",
+      "editor": "textfield",
+      "prefill": ""
+    },
+    "maxItems": {
+      "title": "Maximum Items",
+      "type": "integer",
+      "description": "Maximum number of billable result-item records to emit in this run. Keep default prefill small (<60s run) for daily Store health checks.",
+      "minimum": 1,
+      "maximum": 50000,
+      "default": 25,
+      "prefill": 25
+    },
+    "onlyNewSinceLastRun": {
+      "title": "Alerts / Delta Mode (Only New or Status-Changed)",
+      "type": "boolean",
+      "description": "When enabled, persists seen recordId -> status fingerprints in a named Key-Value Store (stateKey) and only emits & bills newly added or status-changed records.",
+      "default": false,
+      "prefill": false
+    },
+    "stateKey": {
+      "title": "Delta State Store Name",
+      "type": "string",
+      "description": "User-scoped named Key-Value Store used to persist delta checkpoints across scheduled runs (e.g. 'daily-rfp-alerts').",
+      "editor": "textfield",
+      "default": "ppe-delta-state",
+      "prefill": "ppe-delta-state"
+    },
+    "selfCheck": {
+      "title": "Upstream Health Self-Check (Unbilled)",
+      "type": "boolean",
+      "description": "Validates upstream endpoint reachability and expected JSON/HTML structure without emitting billable result-item rows.",
+      "default": false
+    }
+  },
+  "required": []
+}

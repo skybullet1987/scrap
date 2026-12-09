@@ -1,0 +1,87 @@
+{
+  "actorDatasetSchemaVersion": 1,
+  "title": "Extracted Record Schema",
+  "description": "Normalized B2B record emitted per charged 'result-item' event (compact <64 KB schema for MCP & AI agent discovery).",
+  "fields": {
+    "type": "object",
+    "properties": {
+      "recordId": {
+        "type": "string",
+        "title": "Record ID",
+        "description": "Deterministic unique identifier for the upstream record."
+      },
+      "title": {
+        "type": "string",
+        "title": "Title / Entity Name",
+        "description": "Normalized title, tender name, licence holder, or entity name."
+      },
+      "status": {
+        "type": "string",
+        "title": "Current Status",
+        "description": "Normalized lifecycle or regulatory status used for delta tracking."
+      },
+      "organization": {
+        "type": "string",
+        "title": "Organization / Authority",
+        "description": "Issuing agency, municipality, or commercial business entity."
+      },
+      "sourceUrl": {
+        "type": "string",
+        "format": "uri",
+        "title": "Source URL",
+        "description": "Canonical public URL of the source record."
+      },
+      "updatedAt": {
+        "type": "string",
+        "title": "Updated At (ISO-8601)",
+        "description": "Upstream publication or status-change timestamp."
+      },
+      "extractedAt": {
+        "type": "string",
+        "title": "Extracted At (ISO-8601)",
+        "description": "UTC timestamp when this record was extracted."
+      },
+      "dataLicense": {
+        "type": "string",
+        "title": "Data Licence & Attribution",
+        "description": "Open government data licence attribution statement."
+      }
+    },
+    "required": [
+      "recordId",
+      "title",
+      "status",
+      "sourceUrl",
+      "extractedAt",
+      "dataLicense"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "recordId",
+          "title",
+          "status",
+          "organization",
+          "updatedAt",
+          "sourceUrl",
+          "dataLicense"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "recordId": { "label": "Record ID", "format": "text" },
+          "title": { "label": "Title", "format": "text" },
+          "status": { "label": "Status", "format": "text" },
+          "organization": { "label": "Organization", "format": "text" },
+          "updatedAt": { "label": "Updated At", "format": "date" },
+          "sourceUrl": { "label": "Source URL", "format": "link" },
+          "dataLicense": { "label": "Licence", "format": "text" }
+        }
+      }
+    }
+  }
+}

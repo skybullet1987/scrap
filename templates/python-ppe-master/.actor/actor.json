@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "python-ppe-master",
+  "title": "Python Pay-Per-Event Master Template",
+  "description": "Lightweight async HTTP Apify Pay-Per-Event (PPE) Actor template with delta state, idempotent per-item charging, budget-cap shutdown, and PIPEDA-safe open-data attribution.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}
