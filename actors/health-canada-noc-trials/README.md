@@ -111,6 +111,50 @@ Example `.mcp.json`:
    - **Step 2:** *Apify — Get Dataset Items*
    - **Step 3:** *Slack / HubSpot / Google Sheets* (instant alert on new NOC approvals, biosimilars, generics, or trial status changes)
 
+## API Quickstart (Python & JavaScript)
+
+### Python (`apify-client`)
+
+```python
+from apify_client import ApifyClient
+
+client = ApifyClient("YOUR_APIFY_TOKEN")
+run = client.actor("skybullet1987/health-canada-noc-trials").call(
+    run_input={
+        "mode": "joined_noc_approvals",
+        "nocDateFrom": "2026-01-01",
+        "onlyWithJoinedMatch": True,
+        "maxItems": 25,
+    }
+)
+items = client.dataset(run["defaultDatasetId"]).list_items().items
+print(f"Fetched {len(items)} joined Health Canada records")
+```
+
+### JavaScript / Node.js (`apify-client`)
+
+```javascript
+import { ApifyClient } from 'apify-client';
+
+const client = new ApifyClient({ token: 'YOUR_APIFY_TOKEN' });
+const run = await client.actor('skybullet1987/health-canada-noc-trials').call({
+    mode: 'both',
+    maxItems: 25,
+    onlyNewSinceLastRun: true,
+    stateKey: 'hc-noc-trials-delta',
+});
+const { items } = await client.dataset(run.defaultDatasetId).listItems();
+console.log(`Fetched ${items.length} joined Health Canada records`);
+```
+
+## Frequently Asked Questions (FAQ)
+
+- **How fresh is the Health Canada data?** Every run queries Health Canada's official live Notice of Compliance (NOC) and Clinical Trials Database (CTDB) REST endpoints in real time—new approvals and protocol status changes appear as soon as Health Canada publishes them.
+- **How are NOC approvals and Clinical Trials cross-linked?** The Actor builds an in-memory normalized token index across all `38,000+` NOCs, `96,000+` medicinal ingredients, and `9,900+` CTDB drug entries, joining records by normalized brand name and active medicinal ingredient.
+- **How much does a daily monitoring schedule cost?** With `onlyNewSinceLastRun: true`, unchanged records are skipped with zero `result-item` charges. On days with 0 new approvals you only pay the `$0.012` start fee; on days with 10 new approvals you pay `~$0.05–$0.07` depending on your tier.
+- **Are there any extra proxy or compute fees?** No. All pricing is all-inclusive Pay-Per-Event with `"Pay per event + usage"` turned off.
+- **Is this compliant with Canadian licensing and PIPEDA?** Yes. Every dataset item carries explicit Open Government Licence – Canada attribution in `dataLicense` and contains strictly public regulatory entity records (zero consumer PII).
+
 ## Compliance & Attribution
 
 - Outputs strictly commercial regulatory records (PIPEDA-safe, zero personal consumer PII).

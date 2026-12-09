@@ -116,3 +116,49 @@ Example `.mcp.json`:
    - **Step 1:** *Apify — Watch Actor Runs* (`SUCCEEDED`)
    - **Step 2:** *Apify — Get Dataset Items*
    - **Step 3:** *Slack / HubSpot / Google Sheets* (deliver daily RFPs & addendums to your estimating team)
+
+## API Quickstart (Python & JavaScript)
+
+### Python (`apify-client`)
+
+```python
+from apify_client import ApifyClient
+
+client = ApifyClient("YOUR_APIFY_TOKEN")
+run = client.actor("skybullet1987/ca-municipal-bids-tenders").call(
+    run_input={
+        "provinces": ["ON"],
+        "status": "Open",
+        "onlyBuyOntario": False,
+        "closingWithinDays": 14,
+        "maxItems": 50,
+    }
+)
+items = client.dataset(run["defaultDatasetId"]).list_items().items
+print(f"Fetched {len(items)} open Ontario municipal tenders")
+```
+
+### JavaScript / Node.js (`apify-client`)
+
+```javascript
+import { ApifyClient } from 'apify-client';
+
+const client = new ApifyClient({ token: 'YOUR_APIFY_TOKEN' });
+const run = await client.actor('skybullet1987/ca-municipal-bids-tenders').call({
+    subdomains: [],
+    status: 'Open',
+    onlyNewSinceLastRun: true,
+    stateKey: 'ca-bids-tenders-delta',
+    maxItems: 100,
+});
+const { items } = await client.dataset(run.defaultDatasetId).listItems();
+console.log(`Fetched ${items.length} new municipal RFPs or addendums`);
+```
+
+## Frequently Asked Questions (FAQ)
+
+- **Can I add municipalities outside the 55 built-in portals?** Yes! Pass any valid `*.bidsandtenders.ca` subdomain (or paste its full portal URL) into `subdomains`—the Actor resolves its agency search endpoint automatically.
+- **How does addendum tracking work in delta mode?** Each bid's delta fingerprint includes `status + addendumsCount + closingAt`. If an open tender publishes a new addendum or extends its closing date, your scheduled run automatically re-emits it so your estimating team never misses an update.
+- **Can I scrape historical `Closed` or `Awarded` bids?** Yes. Set `status` to `"Closed"`, `"Awarded"`, or `"All"` and increase `maxItemsPerPortal` (up to `200`); automatic multi-page pagination fetches across pages seamlessly.
+- **Does this require residential proxies or a slow headless browser?** No. It queries each portal's live public JSON search XHR endpoint concurrently with isolated per-portal sessions at `256 MB` RAM—a full 55-portal sweep takes ~35–40 seconds with zero proxy surcharges.
+- **Is this compliant with PIPEDA?** Yes. Only public municipal procurement notices and agency links are extracted (zero personal consumer PII).

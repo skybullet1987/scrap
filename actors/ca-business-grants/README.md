@@ -101,6 +101,51 @@ Example `.mcp.json`:
    - **Step 2:** *Apify — Get Dataset Items*
    - **Step 3:** *Slack / HubSpot / Google Sheets* (deliver fresh grants & upcoming deadlines to CFOs, founders, or grant-writing teams)
 
+## API Quickstart (Python & JavaScript)
+
+### Python (`apify-client`)
+
+```python
+from apify_client import ApifyClient
+
+client = ApifyClient("YOUR_APIFY_TOKEN")
+run = client.actor("skybullet1987/ca-business-grants").call(
+    run_input={
+        "sources": ["ontario", "agcanada", "ised_catalog"],
+        "jurisdictions": ["Federal", "ON"],
+        "onlyOpen": True,
+        "query": "manufacturing",
+        "maxItems": 25,
+    }
+)
+items = client.dataset(run["defaultDatasetId"]).list_items().items
+print(f"Fetched {len(items)} active Canadian funding programs")
+```
+
+### JavaScript / Node.js (`apify-client`)
+
+```javascript
+import { ApifyClient } from 'apify-client';
+
+const client = new ApifyClient({ token: 'YOUR_APIFY_TOKEN' });
+const run = await client.actor('skybullet1987/ca-business-grants').call({
+    sources: ['ontario', 'agcanada'],
+    onlyOpen: true,
+    onlyClosingWithin14Days: true,
+    maxItems: 25,
+});
+const { items } = await client.dataset(run.defaultDatasetId).listItems();
+console.log(`Found ${items.length} grants closing within 14 days`);
+```
+
+## Frequently Asked Questions (FAQ)
+
+- **Which grant programs are covered?** Live Ontario provincial funding opportunities (`ontario.ca`), live federal agri-business & food-industry programs (`agriculture.canada.ca`), and the full `1,600+` program Open Canada ISED Business Benefits Finder catalog covering federal, provincial, and territorial grants, loans, tax credits, and wage subsidies.
+- **How are `closingWithin14Days` alerts calculated?** Explicit deadline dates on live intake pages (and upcoming deadline clauses in descriptions) are parsed into ISO `deadlineDate` and `daysUntilDeadline`; historical program start dates are filtered out so only real upcoming deadlines trigger `closingWithin14Days: true`.
+- **How much does a weekly alert schedule cost?** With `onlyNewSinceLastRun: true`, previously delivered grants with unchanged status/deadlines are skipped for `$0`—a typical weekly delta check emitting 3–10 newly opened or updated grants costs `$0.04–$0.12`.
+- **Are there hidden compute or proxy costs?** No. All pricing is transparent Pay-Per-Event at `256 MB` RAM with `"Pay per event + usage"` disabled.
+- **What licences apply to the extracted records?** Every record includes explicit `dataLicense` attribution under the Open Government Licence – Canada or Open Government Licence – Ontario, with zero personal consumer PII.
+
 ## Compliance & Attribution
 
 - Outputs strictly public business funding records (PIPEDA-safe, zero personal consumer PII).
