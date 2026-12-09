@@ -5,6 +5,8 @@
   "properties": {
     "sources": {
       "title": "Grant Sources",
+      "sectionCaption": "Grant Boards & Eligibility Filters",
+      "sectionDescription": "Select official federal and provincial grant boards and filter by jurisdiction, funding type, sector keywords, or 14-day closing urgency.",
       "type": "array",
       "description": "Official Canadian government grant boards and catalogs to aggregate.",
       "editor": "select",
@@ -60,6 +62,8 @@
     },
     "maxItems": {
       "title": "Maximum Items",
+      "sectionCaption": "Run Limits & Weekly Grant Alerts",
+      "sectionDescription": "Control per-run volume and enable delta tracking so weekly schedules deliver only newly opened programs or deadline updates.",
       "type": "integer",
       "description": "Maximum number of billable result-item grant records to emit per run.",
       "minimum": 1,

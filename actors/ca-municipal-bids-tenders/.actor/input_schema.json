@@ -5,6 +5,8 @@
   "properties": {
     "subdomains": {
       "title": "Municipal Subdomains (Optional)",
+      "sectionCaption": "Portal Coverage & Bid Filters",
+      "sectionDescription": "Choose specific *.bidsandtenders.ca municipalities or leave empty to scan all 55 verified Canadian portals across municipalities, regions, and school boards.",
       "type": "array",
       "description": "Specific *.bidsandtenders.ca subdomains to query (e.g., 'oakville', 'hamilton', 'york', 'halifax'). Leave empty to scan all 55 verified Canadian portals (optionally filtered by provinces/agencyTypes).",
       "editor": "stringList",
@@ -65,6 +67,8 @@
     },
     "maxItemsPerPortal": {
       "title": "Max Bids Per Portal",
+      "sectionCaption": "Run Limits & Daily Addendum Alerts",
+      "sectionDescription": "Cap bids per portal/run and turn on delta mode to alert daily on newly posted RFPs, new addendums, or closing-date changes.",
       "type": "integer",
       "description": "Maximum bids fetched per portal (keeps multi-portal runs balanced and fast).",
       "minimum": 1,

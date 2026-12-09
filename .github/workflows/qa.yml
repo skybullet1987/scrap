@@ -1,0 +1,49 @@
+name: Apify PPE Actors QA & Schema Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  qa-and-schemas:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Python dependencies in venv
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install "apify>=4.3.0,<5.0.0" "httpx[http2]>=0.28.0,<1.0.0"
+
+      - name: Run static contracts, unit tests & malformed-input QA (--fast)
+        run: .venv/bin/python scripts/qa-all.py --fast
+
+      - name: Validate Apify auto-deploy & 6-tier PPE pricing payloads (--dry-run)
+        run: .venv/bin/python scripts/sync-apify-actors.py --dry-run
+
+      - name: Validate all 4 input_schema.json files via official Apify CLI
+        env:
+          APIFY_CLI_DISABLE_TELEMETRY: "1"
+        run: |
+          for schema in \
+            templates/python-ppe-master/.actor/input_schema.json \
+            actors/health-canada-noc-trials/.actor/input_schema.json \
+            actors/ca-municipal-bids-tenders/.actor/input_schema.json \
+            actors/ca-business-grants/.actor/input_schema.json; do
+            echo "Validating $schema"
+            npx --yes apify-cli@latest validate-schema "$schema"
+          done

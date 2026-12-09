@@ -1,6 +1,12 @@
-# Canadian Municipal `*.bidsandtenders.ca` Multi-Portal Aggregator
+# Canadian Municipal `*.bidsandtenders.ca` Multi-Portal Aggregator (55+ Portals)
 
-Aggregates live public RFPs, RFQs, RFTs, and municipal tenders across **55 verified Canadian municipal, regional, and school-board `*.bidsandtenders.ca` portals** (plus any custom subdomain) in a single lightweight `256 MB` pure-HTTP XHR Actor—no headless browsers, no residential proxies, and built-in **Buy Ontario / Canadian domestic-content detection** + **new-addendum delta alerts**.
+Aggregates live public RFPs, RFQs, RFTs, and municipal tenders across **55 verified Canadian municipal, regional, and school-board `*.bidsandtenders.ca` portals** (plus any custom `*.bidsandtenders.ca` subdomain) in a single lightweight `256 MB` pure-HTTP XHR Actor—with **Buy Ontario / Canadian domestic-content detection** and **daily new-addendum delta alerts**.
+
+## Why Use This Actor?
+
+- **One Feed Instead of 55+ Separate City Portals:** Canadian cities, regional governments, and school boards run isolated `*.bidsandtenders.ca` portals with no unified provincial aggregator. Query all 55 verified portals (or filter by province, agency type, or custom subdomain list) in one run.
+- **Buy Ontario & Domestic Content Tagging:** Automatically flags `buyOntarioMentioned` and `domesticContentSignals` (Buy Ontario, Building Ontario, Canadian content, CFTA/CETA).
+- **New-Addendum & Closing-Date Alerts:** Delta mode tracks `status + addendumsCount + closingAt` so daily schedules alert your bid team not just on new RFPs, but also whenever a live tender posts a new addendum or extends its deadline.
 
 ## Connect Instantly via Apify MCP Server (AI Agents & IDEs)
 
@@ -20,21 +26,93 @@ Example `.mcp.json`:
 }
 ```
 
-## Pricing (All-Inclusive Pay-Per-Event)
+## Pricing (Transparent Pay-Per-Event, Zero Hidden Usage Fees)
 
-- **`apify-actor-start`**: Flat start event (recommended `$0.015`, zero hidden compute pass-through).
-- **`result-item`**: Recommended **$8.00 / 1,000** Base / **$6.00 / 1,000** Gold for deduplicated municipal bid opportunities.
-- Zero `result-item` charges on empty delta runs or `selfCheck` runs.
+| Event | Description | Free | Bronze (Starter) | Silver (Scale) | Gold+ (Business / Enterprise) |
+|---|---|---:|---:|---:|---:|
+| `apify-actor-start` | Flat run start event | `$0.015` | `$0.015` | `$0.015` | `$0.015` |
+| `result-item` | Per verified municipal bid / tender opportunity | `$8.00 / 1k` (`$0.0080`) | `$7.20 / 1k` (`$0.0072`) | `$6.80 / 1k` (`$0.0068`) | `$6.00 / 1k` (`$0.0060`) |
+
+- **Zero `result-item` charges** on unchanged daily delta runs or `selfCheck: true` health checks.
+- On Apify's **$5 Free plan credit**, you can pull **~620 live tenders** (~24 default 25-item runs) to validate data quality before upgrading.
+
+## Sample Input
+
+```json
+{
+  "subdomains": ["oakville", "hamilton", "york", "mississauga", "london"],
+  "status": "Open",
+  "query": "",
+  "onlyBuyOntario": false,
+  "maxItemsPerPortal": 15,
+  "maxItems": 25,
+  "onlyNewSinceLastRun": true,
+  "stateKey": "ca-bids-tenders-delta"
+}
+```
+
+### Input Parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `subdomains` | array | `["oakville", "hamilton", "york", "mississauga", "london"]` | Specific `*.bidsandtenders.ca` subdomains or full URLs. Leave empty `[]` to sweep all 55 verified Canadian portals. |
+| `provinces` | array | `[]` | Province codes (`ON`, `BC`, `AB`, `SK`, `NS`, `NB`) used when `subdomains` is empty. |
+| `agencyTypes` | array | `[]` | Filter by `Municipality`, `Regional Government`, or `School Board`. |
+| `status` | string | `"Open"` | `"Open"`, `"Closed"`, `"Awarded"`, or `"All"`. |
+| `query` | string | `""` | Keyword filter across bid number, title, municipality, and description. |
+| `onlyBuyOntario` | boolean | `false` | Emit only tenders mentioning Buy Ontario or Canadian domestic-content preference. |
+| `closingWithinDays` | integer | *(none)* | Optional upper bound on `daysLeft` (e.g., `14` for urgent closing-soon tenders). |
+| `maxItemsPerPortal` | integer | `15` | Max bids fetched per portal with automatic multi-page pagination (`1`–`200`). |
+| `maxItems` | integer | `25` | Max billable `result-item` rows emitted per run (`1`–`50000`). |
+| `onlyNewSinceLastRun` | boolean | `false` | Delta alerts for newly posted bids, new addendums, or closing-date changes. |
+| `stateKey` | string | `"ca-bids-tenders-delta"` | Named Key-Value Store for scheduled delta persistence. |
+| `selfCheck` | boolean | `false` | Unbilled upstream portal connectivity check. |
+
+## Sample Output
+
+```json
+{
+  "recordId": "hamilton:7d69ae0c-3978-41c7-8bb5-dcf360cf1c02",
+  "bidNumber": "C11-67-26",
+  "bidType": "RFP",
+  "title": "C11-67-26 - Proposal for Supply, Delivery, Installation and Maintenance of New and Existing Water Meters for the City of Hamilton",
+  "status": "Open",
+  "organization": "City of Hamilton",
+  "subdomain": "hamilton",
+  "province": "ON",
+  "agencyType": "Municipality",
+  "scope": "Public",
+  "publishedAt": "2026-11-04T15:00:59+00:00",
+  "closingAt": "2026-12-10T20:00:59+00:00",
+  "closingDisplay": "Thu Dec 10, 2026 3:00:59 PM (EST)",
+  "daysLeft": 1,
+  "documentsCount": 4,
+  "addendumsCount": 2,
+  "planTakersCount": 14,
+  "buyOntarioMentioned": false,
+  "domesticContentSignals": [],
+  "sourceUrl": "https://hamilton.bidsandtenders.ca/Module/Tenders/en/Tender/Detail/7d69ae0c-3978-41c7-8bb5-dcf360cf1c02",
+  "documentsUrl": "https://hamilton.bidsandtenders.ca/Module/Tenders/en/Tender/Detail/7d69ae0c-3978-41c7-8bb5-dcf360cf1c02/#Document",
+  "addendumsUrl": "https://hamilton.bidsandtenders.ca/Module/Tenders/en/Tender/Detail/7d69ae0c-3978-41c7-8bb5-dcf360cf1c02/#Addendum",
+  "updatedAt": "2026-11-04T15:00:59+00:00",
+  "extractedAt": "2026-12-09T12:16:22+00:00",
+  "dataLicense": "Public municipal procurement notice aggregated from official Canadian *.bidsandtenders.ca portals."
+}
+```
+
+## Built-In 55-Portal Coverage
+
+- **Ontario Municipalities (33):** Oakville, Hamilton, Mississauga, Brampton, London, Vaughan, Markham, Burlington, Kitchener, Waterloo, Guelph, Barrie, Oshawa, Richmond Hill, Whitby, Ajax, Pickering, Newmarket, Aurora, Milton, Brantford, St. Catharines, Thunder Bay, Greater Sudbury, Halton Hills, Caledon, Clarington, Belleville, Cornwall, Sarnia, Chatham-Kent, Welland, Niagara Falls.
+- **Ontario Regions & Counties (7):** York Region, Peel Region, Durham Region, Niagara Region, Region of Waterloo, Oxford County, Middlesex County.
+- **Ontario School Boards (7):** YRDSB, HDSB, WRDSB, TVDSB, DDSB, OCDSB, UGDSB.
+- **Atlantic, Prairies & Western Canada (8):** Halifax (NS), Moncton (NB), Saskatoon (SK), Lethbridge (AB), Red Deer (AB), Surrey (BC), Burnaby (BC), Abbotsford (BC).
+- **Custom Subdomains:** Pass any additional `*.bidsandtenders.ca` subdomain in `subdomains` and the Actor resolves it automatically.
 
 ## Daily Municipal RFP & Addendum Alerts (Make.com / n8n / Apify Schedules)
 
-1. Set **`onlyNewSinceLastRun: true`** and **`stateKey: "ca-bids-tenders-delta"`** (tracks new bids **and** addendum count or closing-date changes).
-2. Schedule every morning in **Apify Schedules**.
+1. Set **`onlyNewSinceLastRun: true`** and **`stateKey: "ca-bids-tenders-delta"`** (leave `subdomains: []` to monitor all 55 portals nationwide).
+2. Schedule every morning in **Apify Schedules** (a typical daily run emitting 15–30 fresh bids/addendums costs `$0.14–$0.25`).
 3. Wire **Make.com / n8n**:
    - **Step 1:** *Apify — Watch Actor Runs* (`SUCCEEDED`)
    - **Step 2:** *Apify — Get Dataset Items*
-   - **Step 3:** *Slack / HubSpot / Google Sheets* (daily RFP & addendum digest for your bid team)
-
-## Coverage
-
-Includes 55 verified Canadian portals across **Ontario** (Oakville, Hamilton, Mississauga, Brampton, London, Vaughan, Markham, Burlington, Kitchener, Waterloo, Guelph, Barrie, Oshawa, York Region, Peel Region, Durham Region, Niagara Region, Waterloo Region, 7 major school boards, and more), **Nova Scotia** (Halifax), **New Brunswick** (Moncton), **Saskatchewan** (Saskatoon), **Alberta** (Lethbridge, Red Deer), and **British Columbia** (Surrey, Burnaby, Abbotsford), plus any custom `*.bidsandtenders.ca` subdomain.
+   - **Step 3:** *Slack / HubSpot / Google Sheets* (deliver daily RFPs & addendums to your estimating team)

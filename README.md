@@ -14,15 +14,32 @@ Monorepo for building, testing, and deploying lightweight (`256 MB`–`512 MB` R
 
 ```text
 .
+├── .github/workflows/qa.yml            # CI: static contracts, unit/edge-case QA, pricing dry-run & Apify CLI schema validation
 ├── actors/
 │   ├── health-canada-noc-trials/       # Actor #1: Health Canada NOC + Clinical Trials Joined Monitor
 │   ├── ca-municipal-bids-tenders/      # Actor #2: 55-Portal Canadian *.bidsandtenders.ca Aggregator
 │   └── ca-business-grants/             # Actor #3: Federal & Provincial Canadian Business Grants Watch
 ├── scripts/
 │   ├── new-actor.ps1                   # Scaffolds a new Actor in actors/<slug> from the master PPE template
+│   ├── sync-apify-actors.py            # 1-command Apify deploy, Cloud build & 6-tier PPE pricing sync (FREE..DIAMOND)
+│   ├── qa-all.py                       # Full static, unit, malformed-input, 55-portal & live integration QA suite
 │   └── test-ppe.ps1                    # Local $0 4-gate PPE billing verification script
 └── templates/
     └── python-ppe-master/              # Reusable Python 3.12 HTTP PPE master template (Apify SDK v4.3+)
+```
+
+## 1-Command Automated Apify Provisioning, Build & 6-Tier Pricing Sync
+
+```powershell
+# 1. Validate all API & 6-tier PPE payloads locally (no token needed):
+.\.venv\Scripts\python.exe .\scripts\sync-apify-actors.py --dry-run
+
+# 2. Create/update all 3 Actors on Apify from GitHub + run Cloud builds (unlocks KYC after Actor #1):
+$env:APIFY_TOKEN = "apify_api_..."
+.\.venv\Scripts\python.exe .\scripts\sync-apify-actors.py --build
+
+# 3. Push 6-tier PPE pricing (FREE/BRONZE/SILVER/GOLD/PLATINUM/DIAMOND) + remove apify-default-dataset-item:
+.\.venv\Scripts\python.exe .\scripts\sync-apify-actors.py --apply-pricing
 ```
 
 ## Creating a New Actor (Actors 4–10) From the Master Template

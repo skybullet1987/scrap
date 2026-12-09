@@ -5,6 +5,8 @@
   "properties": {
     "mode": {
       "title": "Extraction Mode",
+      "sectionCaption": "Search & Regulatory Filters",
+      "sectionDescription": "Select NOC approvals, Clinical Trials, or both, and optionally narrow by drug, sponsor, date, or trial status.",
       "type": "string",
       "description": "Choose whether to emit Health Canada Notice of Compliance (NOC) approvals enriched with matching clinical trials, Clinical Trials enriched with matching NOC approvals, or both.",
       "editor": "select",
@@ -58,6 +60,8 @@
     },
     "maxItems": {
       "title": "Maximum Items",
+      "sectionCaption": "Run Limits & Scheduled Delta Alerts",
+      "sectionDescription": "Control per-run output volume and enable delta state tracking so daily schedules only deliver new approvals or trial status changes.",
       "type": "integer",
       "description": "Maximum number of billable result-item records to emit per run. Default prefill (25) completes in under 30 seconds.",
       "minimum": 1,

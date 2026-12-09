@@ -2,16 +2,27 @@
 
 Verifies:
   1. Static contracts: actor.json, input_schema.json, output_schema.json, dataset_schema.json,
-     Dockerfile, requirements.txt, README.md (no BOM, <64KB schemas, 256-512MB RAM caps, clean markdown).
+     Dockerfile, requirements.txt, README.md (no BOM, <64KB schemas, 256-512MB RAM caps, clean markdown,
+     and 100% README <-> input_schema parameter congruency).
   2. Unit tests: compliance PIPEDA scrubbing, Health Canada token/category classification,
-     bids&tenders date/number/Buy-Ontario parsing & 55-portal registry uniqueness,
-     Business Grants funding-type word boundaries & ordinal date parsing.
-  3. Live 55-portal concurrent bids&tenders sweep (verifying isolated per-portal cookie jars!).
-  4. Live Actor runs across default prefill inputs (maxItems=25), secondary modes, filters,
-     zero-match queries, and 2-run live delta deduplication with exact 1:1 PPE billing parity.
+     bids&tenders date/number/Buy-Ontario/URL parsing & 55-portal registry uniqueness,
+     Business Grants funding-type word boundaries & ordinal/context-aware date parsing.
+  3. Offline edge-case & malformed-input PPE billing tests (bad maxItems, empty closingWithinDays,
+     invalid mode, duplicate subdomains, 0-dupes budget-cap shutdown).
+  4. (Full mode) Live 55-portal concurrent bids&tenders sweep (isolated per-portal cookies + retries).
+  5. (Full mode) Live end-to-end integration matrix (default prefill maxItems=25, multi-page pagination,
+     filters, zero-match queries, batch resumption & full-drain delta idempotency with 1:1 PPE billing).
+
+Usage:
+    # Fast CI mode (static + unit + offline edge cases, no external network):
+    python scripts/qa-all.py --fast
+
+    # Full production QA mode (includes live 55-portal sweep + 25 live Actor runs):
+    python scripts/qa-all.py
 """
 from __future__ import annotations
 
+import argparse
 import asyncio
 import importlib.util
 import json
@@ -24,7 +35,11 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
-PY = str(ROOT / '.venv' / 'Scripts' / 'python.exe')
+PY = str(
+    ROOT / '.venv' / 'Scripts' / 'python.exe'
+    if os.name == 'nt'
+    else ROOT / '.venv' / 'bin' / 'python'
+)
 
 ALL_ACTOR_DIRS = [
     ROOT / 'templates' / 'python-ppe-master',
@@ -44,19 +59,18 @@ def load_module(name: str, file_path: Path) -> Any:
 
 
 def test_static_contracts() -> None:
-    print('\n=== 1. STATIC & SCHEMA CONTRACT QA ===')
+    print('\n=== 1. STATIC, SCHEMA & README CONGRUENCY QA ===')
     for d in ALL_ACTOR_DIRS:
         rel = d.relative_to(ROOT)
-        # Validate Dockerfile
         df = (d / 'Dockerfile').read_text(encoding='utf-8')
         assert 'FROM apify/actor-python:3.12' in df, f'{rel}/Dockerfile missing Python 3.12 base'
         assert 'requirements.txt' in df and 'CMD ["python3", "-m", "src"]' in df
 
-        # Validate README has no escaped \$
         readme = (d / 'README.md').read_text(encoding='utf-8')
         assert r'\$' not in readme, f'{rel}/README.md contains literal escaped \\$'
+        assert 'mcp.apify.com' in readme, f'{rel}/README.md missing MCP connector setup block'
 
-        # Validate all .actor/*.json files
+        input_props: dict[str, Any] = {}
         for fname in ('actor.json', 'input_schema.json', 'output_schema.json', 'dataset_schema.json'):
             p = d / '.actor' / fname
             raw = p.read_bytes()
@@ -73,13 +87,21 @@ def test_static_contracts() -> None:
                 assert (d / '.actor' / parsed['input']).exists()
                 assert (d / '.actor' / parsed['output']).exists()
                 assert (d / '.actor' / parsed['storages']['dataset']).exists()
+            elif fname == 'input_schema.json':
+                input_props = parsed.get('properties', {})
             elif fname == 'dataset_schema.json':
                 assert parsed.get('actorSpecification') == 1, f'{p} should use actorSpecification: 1'
                 assert 'fields' in parsed and 'views' in parsed
             elif fname == 'output_schema.json':
                 assert parsed.get('actorOutputSchemaVersion') == 1
                 assert 'properties' in parsed
-        print(f'  PASS static contracts: {rel}')
+
+        # Cross-artifact congruency: every input parameter in production Actors must appear in README.md
+        if d.parent.name == 'actors':
+            for prop_name in input_props:
+                assert f'`{prop_name}`' in readme, f'{rel}/README.md missing documented parameter `{prop_name}`'
+
+        print(f'  PASS static contracts & congruency: {rel}')
 
     root_readme = (ROOT / 'README.md').read_text(encoding='utf-8')
     assert r'\$' not in root_readme, 'Root README.md contains literal escaped \\$'
@@ -88,7 +110,6 @@ def test_static_contracts() -> None:
 
 def test_unit_logic() -> None:
     print('\n=== 2. UNIT TESTS (PARSERS, COMPLIANCE & CLASSIFIERS) ===')
-    # Compliance
     comp = load_module('qa_comp', ROOT / 'templates' / 'python-ppe-master' / 'src' / 'compliance.py')
     assert comp.sanitize_business_email('owner@gmail.com') is None
     assert comp.sanitize_business_email('user@yahoo.ca') is None
@@ -108,7 +129,7 @@ def test_unit_logic() -> None:
         if k == 'src' or k.startswith('src.'):
             del sys.modules[k]
 
-    # bids&tenders helpers + 55-portal uniqueness
+    # bids&tenders helpers + 55-portal uniqueness + URL normalization
     sys.path.insert(0, str(ROOT / 'actors' / 'ca-municipal-bids-tenders'))
     import src.main as bt_main  # type: ignore
     import src.portals as bt_portals  # type: ignore
@@ -121,7 +142,11 @@ def test_unit_logic() -> None:
     bnum2, btype2 = bt_main.extract_bid_number_and_type('C11-67-26 - Proposal for Water Meters')
     assert bnum2 == 'C11-67-26' and btype2 == 'RFP'
     assert 'Buy Ontario' in bt_main.detect_domestic_content_signals('Supply Bid', 'Subject to Buy Ontario preference')
-    resolved = bt_main.resolve_portals(['https://oakville.bidsandtenders.ca/'], set(), set())
+    resolved = bt_main.resolve_portals(
+        ['  https://OAKVILLE.bidsandtenders.ca/Module/Tenders/en  ', 'oakville'],
+        set(),
+        set(),
+    )
     assert len(resolved) == 1 and resolved[0].subdomain == 'oakville' and resolved[0].organization == 'Town of Oakville'
     sys.path.pop(0)
     for k in list(sys.modules):
@@ -138,7 +163,6 @@ def test_unit_logic() -> None:
     assert bg_main.classify_funding_type('Ontario Innovation Tax Credit', 'Refundable SR&ED tax credit') == 'Tax Credit'
     d_iso, _, _ = bg_main.parse_deadline('Applications are due by Thursday, November 12 th , 2026, at 5:00 p.m.')
     assert d_iso == '2026-11-12', f'Expected 2026-11-12, got {d_iso}'
-    # Historical start dates in free text must NOT be misparsed as deadlines
     d_old, _, _ = bg_main.parse_deadline('For purchases made on or after March 23, 2017, the tax credit is 6%.', require_deadline_context=True)
     assert d_old == '', f'Expected empty deadline for historical effective date, got {d_old}'
     assert bg_main.clean_html_text('Hello ( <abbr>ITIF</abbr> ) <abbr>EST</abbr>. <li>FedDev</li><li>PacifiCan</li>') == 'Hello (ITIF) EST. FedDev; PacifiCan'
@@ -152,36 +176,13 @@ def test_unit_logic() -> None:
     print('  PASS all unit tests!')
 
 
-async def test_all_55_portals_concurrent() -> None:
-    print('\n=== 3. LIVE 55-PORTAL CONCURRENT BIDS&TENDERS SWEEP (ISOLATED COOKIES) ===')
-    sys.path.insert(0, str(ROOT / 'actors' / 'ca-municipal-bids-tenders'))
-    import src.main as bt_main  # type: ignore
-    import src.portals as bt_portals  # type: ignore
-
-    t0 = time.perf_counter()
-    sem = asyncio.Semaphore(10)
-    batches = await asyncio.gather(
-        *(bt_main.fetch_portal_bids(sem, p, status='Open', max_items_per_portal=5) for p in bt_portals.VERIFIED_PORTALS)
-    )
-    dt = time.perf_counter() - t0
-    with_bids = {p.subdomain: len(b) for p, b in zip(bt_portals.VERIFIED_PORTALS, batches) if len(b) > 0}
-    total = sum(with_bids.values())
-    print(f'  55-Portal isolated sweep finished in {dt:.1f}s: portals_with_open_bids={len(with_bids)}/55, total_sample_bids={total}')
-    # Verify previously clobbered portals (oakville, hamilton, mississauga, brampton, london) ALL succeeded!
-    for must_work in ('oakville', 'hamilton', 'mississauga', 'brampton', 'london'):
-        assert with_bids.get(must_work, 0) > 0, f'Expected live open bids on {must_work}, got 0!'
-    print('  PASS: oakville, hamilton, mississauga, brampton, london all returned live bids with 0 cookie collisions!')
-    sys.path.pop(0)
-    for k in list(sys.modules):
-        if k == 'src' or k.startswith('src.'):
-            del sys.modules[k]
-
-
-def run_actor_live(
+def run_actor(
     rel_dir: str,
     label: str,
     input_obj: dict[str, Any],
     *,
+    offline_fixture: bool = False,
+    max_total_charge_usd: str | None = None,
     purge_all: bool = True,
     validate_required: bool = True,
 ) -> tuple[list[dict[str, Any]], int, float]:
@@ -205,7 +206,14 @@ def run_actor_live(
     env['CRAWLEE_STORAGE_DIR'] = str(storage_dir)
     env['APIFY_PURGE_ON_START'] = '0'
     env['CRAWLEE_PURGE_ON_START'] = '0'
-    env.pop('PPE_OFFLINE_FIXTURE', None)
+    if offline_fixture:
+        env['PPE_OFFLINE_FIXTURE'] = '1'
+    else:
+        env.pop('PPE_OFFLINE_FIXTURE', None)
+    if max_total_charge_usd:
+        env['ACTOR_MAX_TOTAL_CHARGE_USD'] = max_total_charge_usd
+    else:
+        env.pop('ACTOR_MAX_TOTAL_CHARGE_USD', None)
 
     t0 = time.perf_counter()
     proc = subprocess.run([PY, '-m', 'src'], cwd=str(actor_path), env=env, capture_output=True, text=True, timeout=90)
@@ -227,6 +235,9 @@ def run_actor_live(
     )
     res_charges = sum(int(c.get('charged_count', 0)) for c in charges if c.get('event_name') == 'result-item')
     assert len(items) == res_charges, f'{label}: items={len(items)} != result-item charges={res_charges}'
+    # Enforce zero duplicate recordIds within a single run
+    ids = [str(r.get('recordId')) for r in items]
+    assert len(ids) == len(set(ids)), f'{label}: duplicate recordId emitted in single run!'
 
     if validate_required and items:
         ds_schema = json.loads((actor_path / '.actor' / 'dataset_schema.json').read_text(encoding='utf-8'))
@@ -239,66 +250,128 @@ def run_actor_live(
     return items, res_charges, elapsed
 
 
+def test_offline_edge_cases() -> None:
+    print('\n=== 3. OFFLINE MALFORMED-INPUT & BUDGET-CAP EDGE CASES ===')
+    # Health Canada malformed input (invalid mode, non-numeric maxItems, string trialStatusFilter)
+    items, _, _ = run_actor(
+        'actors/health-canada-noc-trials',
+        'HC Malformed Input Resilience',
+        {'mode': 'bogus_mode', 'maxItems': 'bad', 'trialStatusFilter': 'ongoing', 'nocDateFrom': '2026/01/01'},
+        offline_fixture=True,
+    )
+    assert len(items) == 25
+
+    # bids&tenders malformed input (empty closingWithinDays, invalid status, string subdomains, budget cap)
+    items_b, _, _ = run_actor(
+        'actors/ca-municipal-bids-tenders',
+        'Bids Malformed Input + Budget Cap',
+        {'status': 'Bogus', 'closingWithinDays': '', 'subdomains': 'oakville', 'maxItems': 20},
+        offline_fixture=True,
+        max_total_charge_usd='4.00',
+    )
+    assert len(items_b) == 2
+
+    # Business Grants malformed input (string sources, negative maxItems, budget cap)
+    items_g, _, _ = run_actor(
+        'actors/ca-business-grants',
+        'Grants Malformed Input Resilience',
+        {'sources': 'ontario', 'maxItems': -10},
+        offline_fixture=True,
+    )
+    assert len(items_g) == 1
+
+    # Clean up storage
+    for d in ALL_ACTOR_DIRS:
+        st = d / 'storage'
+        if st.exists():
+            shutil.rmtree(st)
+
+
+async def test_all_55_portals_concurrent() -> None:
+    print('\n=== 4. LIVE 55-PORTAL CONCURRENT BIDS&TENDERS SWEEP (ISOLATED COOKIES + RETRIES) ===')
+    sys.path.insert(0, str(ROOT / 'actors' / 'ca-municipal-bids-tenders'))
+    import src.main as bt_main  # type: ignore
+    import src.portals as bt_portals  # type: ignore
+
+    t0 = time.perf_counter()
+    sem = asyncio.Semaphore(10)
+    batches = await asyncio.gather(
+        *(bt_main.fetch_portal_bids(sem, p, status='Open', max_items_per_portal=5) for p in bt_portals.VERIFIED_PORTALS)
+    )
+    dt = time.perf_counter() - t0
+    with_bids = {p.subdomain: len(b) for p, b in zip(bt_portals.VERIFIED_PORTALS, batches) if len(b) > 0}
+    total = sum(with_bids.values())
+    print(f'  55-Portal isolated sweep finished in {dt:.1f}s: portals_with_open_bids={len(with_bids)}/55, total_sample_bids={total}')
+    for must_work in ('oakville', 'hamilton', 'mississauga', 'brampton', 'london'):
+        assert with_bids.get(must_work, 0) > 0, f'Expected live open bids on {must_work}, got 0!'
+    print('  PASS: oakville, hamilton, mississauga, brampton, london all returned live bids with 0 cookie collisions!')
+    sys.path.pop(0)
+    for k in list(sys.modules):
+        if k == 'src' or k.startswith('src.'):
+            del sys.modules[k]
+
+
 def test_live_integration_matrix() -> None:
-    print('\n=== 4. LIVE END-TO-END QA MATRIX (ALL 3 ACTORS) ===')
+    print('\n=== 5. LIVE END-TO-END QA MATRIX (ALL 3 ACTORS) ===')
 
     # --- ACTOR 1: Health Canada ---
-    items, _, dt = run_actor_live('actors/health-canada-noc-trials', 'HC Default Prefill (25 NOCs)', {'mode': 'joined_noc_approvals', 'maxItems': 25})
+    items, _, dt = run_actor('actors/health-canada-noc-trials', 'HC Default Prefill (25 NOCs)', {'mode': 'joined_noc_approvals', 'maxItems': 25})
     assert len(items) == 25 and dt < 30.0
-    items_ct, _, _ = run_actor_live('actors/health-canada-noc-trials', 'HC Clinical Trials Mode (10)', {'mode': 'clinical_trials', 'maxItems': 10})
+    items_ct, _, _ = run_actor('actors/health-canada-noc-trials', 'HC Clinical Trials Mode (10)', {'mode': 'clinical_trials', 'maxItems': 10})
     assert len(items_ct) == 10 and all(r['recordType'] == 'CLINICAL_TRIAL' for r in items_ct)
-    items_join, _, _ = run_actor_live('actors/health-canada-noc-trials', 'HC Only Cross-Linked (5)', {'mode': 'joined_noc_approvals', 'onlyWithJoinedMatch': True, 'maxItems': 5})
+    assert all('api/clinical-trial/protocol/?lang=en&type=json&id=' in r['sourceUrl'] for r in items_ct)
+    items_join, _, _ = run_actor('actors/health-canada-noc-trials', 'HC Only Cross-Linked (5)', {'mode': 'joined_noc_approvals', 'onlyWithJoinedMatch': True, 'maxItems': 5})
     assert len(items_join) == 5 and all(r['matchedCrossLinkCount'] >= 1 for r in items_join)
-    items_q, _, dt_q = run_actor_live('actors/health-canada-noc-trials', 'HC Keyword Search (irbesartan)', {'mode': 'joined_noc_approvals', 'query': 'irbesartan', 'maxItems': 5})
+    items_q, _, dt_q = run_actor('actors/health-canada-noc-trials', 'HC Keyword Search (irbesartan)', {'mode': 'joined_noc_approvals', 'query': 'irbesartan', 'maxItems': 5})
     assert len(items_q) >= 1 and dt_q < 15.0
-    items_empty, _, dt_e = run_actor_live('actors/health-canada-noc-trials', 'HC Zero-Match Query (fast)', {'mode': 'joined_noc_approvals', 'query': 'zzz_nonexistent_drug_99999', 'maxItems': 5})
+    items_empty, _, dt_e = run_actor('actors/health-canada-noc-trials', 'HC Zero-Match Query (fast)', {'mode': 'joined_noc_approvals', 'query': 'zzz_nonexistent_drug_99999', 'maxItems': 5})
     assert len(items_empty) == 0 and dt_e < 15.0
-    # Live 2-run delta (batch resumption = 0 overlap + full-drain = 0 items/0 charges)
-    r1, _, _ = run_actor_live('actors/health-canada-noc-trials', 'HC Live Delta Batch 1', {'mode': 'joined_noc_approvals', 'maxItems': 5, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-hc-delta-batch'}, purge_all=True)
-    r2, _, _ = run_actor_live('actors/health-canada-noc-trials', 'HC Live Delta Batch 2 (resume)', {'mode': 'joined_noc_approvals', 'maxItems': 5, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-hc-delta-batch'}, purge_all=False)
+    r1, _, _ = run_actor('actors/health-canada-noc-trials', 'HC Live Delta Batch 1', {'mode': 'joined_noc_approvals', 'maxItems': 5, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-hc-delta-batch'}, purge_all=True)
+    r2, _, _ = run_actor('actors/health-canada-noc-trials', 'HC Live Delta Batch 2 (resume)', {'mode': 'joined_noc_approvals', 'maxItems': 5, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-hc-delta-batch'}, purge_all=False)
     assert len(r1) == 5 and len(r2) == 5 and {x['recordId'] for x in r1}.isdisjoint({x['recordId'] for x in r2})
-    rd1, _, _ = run_actor_live('actors/health-canada-noc-trials', 'HC Live Delta Drain 1', {'mode': 'joined_noc_approvals', 'nocDateFrom': '2026-12-01', 'maxItems': 100, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-hc-delta-drain'}, purge_all=True)
-    rd2, _, _ = run_actor_live('actors/health-canada-noc-trials', 'HC Live Delta Drain 2 (0 dupes)', {'mode': 'joined_noc_approvals', 'nocDateFrom': '2026-12-01', 'maxItems': 100, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-hc-delta-drain'}, purge_all=False)
+    rd1, _, _ = run_actor('actors/health-canada-noc-trials', 'HC Live Delta Drain 1', {'mode': 'joined_noc_approvals', 'nocDateFrom': '2026-12-01', 'maxItems': 100, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-hc-delta-drain'}, purge_all=True)
+    rd2, _, _ = run_actor('actors/health-canada-noc-trials', 'HC Live Delta Drain 2 (0 dupes)', {'mode': 'joined_noc_approvals', 'nocDateFrom': '2026-12-01', 'maxItems': 100, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-hc-delta-drain'}, purge_all=False)
     assert len(rd1) >= 1 and len(rd2) == 0
 
     # --- ACTOR 2: Municipal bids&tenders ---
-    b_def, _, b_dt = run_actor_live('actors/ca-municipal-bids-tenders', 'Bids Default Prefill (25)', {'subdomains': ['oakville', 'hamilton', 'york', 'mississauga', 'london'], 'maxItemsPerPortal': 15, 'maxItems': 25})
+    b_def, _, b_dt = run_actor('actors/ca-municipal-bids-tenders', 'Bids Default Prefill (25)', {'subdomains': ['oakville', 'hamilton', 'york', 'mississauga', 'london'], 'maxItemsPerPortal': 15, 'maxItems': 25})
     assert len(b_def) == 25 and b_dt < 15.0
-    b_sb, _, _ = run_actor_live('actors/ca-municipal-bids-tenders', 'Bids School Boards Filter', {'agencyTypes': ['School Board'], 'maxItemsPerPortal': 5, 'maxItems': 10})
+    b_pag, _, _ = run_actor('actors/ca-municipal-bids-tenders', 'Bids Multi-Page Pagination (Closed >50)', {'subdomains': ['oakville'], 'status': 'Closed', 'maxItemsPerPortal': 60, 'maxItems': 60})
+    assert len(b_pag) > 50, f'Expected >50 closed bids across 2 pages on oakville, got {len(b_pag)}'
+    b_sb, _, _ = run_actor('actors/ca-municipal-bids-tenders', 'Bids School Boards Filter', {'agencyTypes': ['School Board'], 'maxItemsPerPortal': 5, 'maxItems': 10})
     assert all(r['agencyType'] == 'School Board' for r in b_sb)
-    b_west, _, _ = run_actor_live('actors/ca-municipal-bids-tenders', 'Bids Non-ON Provinces', {'provinces': ['NS', 'SK', 'BC', 'AB', 'NB'], 'maxItemsPerPortal': 5, 'maxItems': 10})
+    b_west, _, _ = run_actor('actors/ca-municipal-bids-tenders', 'Bids Non-ON Provinces', {'provinces': ['NS', 'SK', 'BC', 'AB', 'NB'], 'maxItemsPerPortal': 5, 'maxItems': 10})
     assert len(b_west) >= 5 and all(r['province'] in {'NS', 'SK', 'BC', 'AB', 'NB'} for r in b_west)
-    b_empty, _, _ = run_actor_live('actors/ca-municipal-bids-tenders', 'Bids Zero-Match Query', {'subdomains': ['oakville'], 'query': 'zzz_nonexistent_99999', 'maxItems': 5})
+    b_empty, _, _ = run_actor('actors/ca-municipal-bids-tenders', 'Bids Zero-Match Query', {'subdomains': ['oakville'], 'query': 'zzz_nonexistent_99999', 'maxItems': 5})
     assert len(b_empty) == 0
-    br1, _, _ = run_actor_live('actors/ca-municipal-bids-tenders', 'Bids Live Delta Batch 1', {'subdomains': ['oakville', 'hamilton'], 'maxItems': 5, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bt-delta-batch'}, purge_all=True)
-    br2, _, _ = run_actor_live('actors/ca-municipal-bids-tenders', 'Bids Live Delta Batch 2 (resume)', {'subdomains': ['oakville', 'hamilton'], 'maxItems': 5, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bt-delta-batch'}, purge_all=False)
+    br1, _, _ = run_actor('actors/ca-municipal-bids-tenders', 'Bids Live Delta Batch 1', {'subdomains': ['oakville', 'hamilton'], 'maxItems': 5, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bt-delta-batch'}, purge_all=True)
+    br2, _, _ = run_actor('actors/ca-municipal-bids-tenders', 'Bids Live Delta Batch 2 (resume)', {'subdomains': ['oakville', 'hamilton'], 'maxItems': 5, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bt-delta-batch'}, purge_all=False)
     assert len(br1) == 5 and len(br2) == 5 and {x['recordId'] for x in br1}.isdisjoint({x['recordId'] for x in br2})
-    bd1, _, _ = run_actor_live('actors/ca-municipal-bids-tenders', 'Bids Live Delta Drain 1', {'subdomains': ['oakville'], 'maxItemsPerPortal': 50, 'maxItems': 50, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bt-delta-drain'}, purge_all=True)
-    bd2, _, _ = run_actor_live('actors/ca-municipal-bids-tenders', 'Bids Live Delta Drain 2 (0 dupes)', {'subdomains': ['oakville'], 'maxItemsPerPortal': 50, 'maxItems': 50, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bt-delta-drain'}, purge_all=False)
+    bd1, _, _ = run_actor('actors/ca-municipal-bids-tenders', 'Bids Live Delta Drain 1', {'subdomains': ['oakville'], 'maxItemsPerPortal': 50, 'maxItems': 50, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bt-delta-drain'}, purge_all=True)
+    bd2, _, _ = run_actor('actors/ca-municipal-bids-tenders', 'Bids Live Delta Drain 2 (0 dupes)', {'subdomains': ['oakville'], 'maxItemsPerPortal': 50, 'maxItems': 50, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bt-delta-drain'}, purge_all=False)
     assert len(bd1) >= 1 and len(bd2) == 0
 
     # --- ACTOR 3: Canadian Business Grants ---
-    g_on, _, _ = run_actor_live('actors/ca-business-grants', 'Grants Ontario Only (20)', {'sources': ['ontario'], 'onlyOpen': True, 'maxItems': 20})
+    g_on, _, _ = run_actor('actors/ca-business-grants', 'Grants Ontario Only (20)', {'sources': ['ontario'], 'onlyOpen': True, 'maxItems': 20})
     assert len(g_on) >= 10
-    # Verify Community Sport & Recreation Infrastructure Fund is NOT misclassified as Wage Subsidy!
     for r in g_on:
         if 'Infrastructure Fund' in r['title']:
             assert r['fundingType'] == 'Grant / Non-Repayable', f"Misclassified {r['title']} as {r['fundingType']}"
-    g_ag, _, _ = run_actor_live('actors/ca-business-grants', 'Grants AgCanada Only (15)', {'sources': ['agcanada'], 'onlyOpen': True, 'maxItems': 15})
+    g_ag, _, _ = run_actor('actors/ca-business-grants', 'Grants AgCanada Only (15)', {'sources': ['agcanada'], 'onlyOpen': True, 'maxItems': 15})
     assert len(g_ag) >= 10
-    assert all(r['status'] in ('OPEN', 'UPCOMING', 'ACTIVE') for r in g_ag), f"Unexpected AgCanada status: {[r['status'] for r in g_ag[:3]]}"
-    assert all('Open to applications' not in r['title'] for r in g_ag), f"Badge leaked into AgCanada title: {g_ag[0]['title']}"
-    g_ised, _, _ = run_actor_live('actors/ca-business-grants', 'Grants ISED ON Manufacturing', {'sources': ['ised_catalog'], 'jurisdictions': ['ON'], 'query': 'manufacturing', 'maxItems': 10})
+    assert all(r['status'] in ('OPEN', 'UPCOMING', 'ACTIVE') for r in g_ag)
+    assert all('Open to applications' not in r['title'] for r in g_ag)
+    g_ised, _, _ = run_actor('actors/ca-business-grants', 'Grants ISED ON Manufacturing', {'sources': ['ised_catalog'], 'jurisdictions': ['ON'], 'query': 'manufacturing', 'maxItems': 10})
     assert len(g_ised) >= 1 and all(r['jurisdiction'] == 'ON' for r in g_ised)
-    g_def, _, g_dt = run_actor_live('actors/ca-business-grants', 'Grants Default Prefill (25)', {'sources': ['ontario', 'agcanada', 'ised_catalog'], 'onlyOpen': True, 'maxItems': 25})
+    assert all((r.get('daysUntilDeadline') is None or int(r['daysUntilDeadline']) >= 0) for r in g_ised), 'Historical date leaked as ISED deadline!'
+    g_def, _, g_dt = run_actor('actors/ca-business-grants', 'Grants Default Prefill (25)', {'sources': ['ontario', 'agcanada', 'ised_catalog'], 'onlyOpen': True, 'maxItems': 25})
     assert len(g_def) == 25 and g_dt < 15.0
-    g_empty, _, _ = run_actor_live('actors/ca-business-grants', 'Grants Zero-Match Query', {'sources': ['ontario'], 'query': 'zzz_nonexistent_grant_99999', 'maxItems': 5})
+    g_empty, _, _ = run_actor('actors/ca-business-grants', 'Grants Zero-Match Query', {'sources': ['ontario'], 'query': 'zzz_nonexistent_grant_99999', 'maxItems': 5})
     assert len(g_empty) == 0
-    gr1, _, _ = run_actor_live('actors/ca-business-grants', 'Grants Live Delta Drain 1', {'sources': ['ontario'], 'maxItems': 100, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bg-delta-drain'}, purge_all=True)
-    gr2, _, _ = run_actor_live('actors/ca-business-grants', 'Grants Live Delta Drain 2 (0 dupes)', {'sources': ['ontario'], 'maxItems': 100, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bg-delta-drain'}, purge_all=False)
+    gr1, _, _ = run_actor('actors/ca-business-grants', 'Grants Live Delta Drain 1', {'sources': ['ontario'], 'maxItems': 100, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bg-delta-drain'}, purge_all=True)
+    gr2, _, _ = run_actor('actors/ca-business-grants', 'Grants Live Delta Drain 2 (0 dupes)', {'sources': ['ontario'], 'maxItems': 100, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bg-delta-drain'}, purge_all=False)
     assert len(gr1) >= 10 and len(gr2) == 0
 
-    # Clean up all temporary storage dirs
     for d in ALL_ACTOR_DIRS:
         st = d / 'storage'
         if st.exists():
@@ -306,12 +379,18 @@ def test_live_integration_matrix() -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description='Run Apify PPE Actor QA verification suite.')
+    parser.add_argument('--fast', action='store_true', help='Run offline static, unit, and malformed-input QA only (for CI).')
+    args = parser.parse_args()
+
     test_static_contracts()
     test_unit_logic()
-    asyncio.run(test_all_55_portals_concurrent())
-    test_live_integration_matrix()
+    test_offline_edge_cases()
+    if not args.fast:
+        asyncio.run(test_all_55_portals_concurrent())
+        test_live_integration_matrix()
     print('\n======================================================')
-    print('ALL STATIC, UNIT, 55-PORTAL & LIVE QA SUITES PASSED!')
+    print(f'ALL {"FAST CI" if args.fast else "FULL LIVE & OFFLINE"} QA SUITES PASSED!')
     print('======================================================')
 
 

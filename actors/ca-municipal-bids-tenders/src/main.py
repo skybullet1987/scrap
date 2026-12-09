@@ -6,6 +6,7 @@ import os
 import re
 from datetime import UTC, datetime
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 from apify import Actor
@@ -84,6 +85,20 @@ def detect_domestic_content_signals(title: str, description_text: str) -> list[s
     return [label for label, pattern in _DOMESTIC_PATTERNS if pattern.search(haystack)]
 
 
+def _normalize_subdomain(raw_value: str) -> str:
+    """Normalize plain subdomains or pasted full portal URLs to bare subdomain slug."""
+    cleaned = raw_value.strip().lower()
+    if not cleaned:
+        return ''
+    if '://' in cleaned:
+        host = urlparse(cleaned).hostname or ''
+    else:
+        host = cleaned.split('/')[0]
+    if host.endswith('.bidsandtenders.ca'):
+        host = host[: -len('.bidsandtenders.ca')]
+    return re.sub(r'[^a-z0-9-]', '', host)
+
+
 def resolve_portals(
     subdomains: list[str],
     provinces: set[str],
@@ -94,7 +109,7 @@ def resolve_portals(
         resolved: list[MunicipalPortal] = []
         seen: set[str] = set()
         for raw_sub in subdomains:
-            sub = raw_sub.strip().lower().replace('.bidsandtenders.ca', '').replace('https://', '').replace('http://', '').strip('/')
+            sub = _normalize_subdomain(raw_sub)
             if not sub or sub in seen:
                 continue
             seen.add(sub)
@@ -121,63 +136,82 @@ async def fetch_portal_bids(
 ) -> list[dict[str, Any]]:
     """Fetch open/closed/awarded bids from a single *.bidsandtenders.ca portal over pure HTTP XHR.
 
-    Uses a dedicated per-portal AsyncClient so parent-domain ASP.NET `__RequestVerificationToken`
-    cookies on `.bidsandtenders.ca` never overwrite each other across concurrent portals.
+    Uses a dedicated per-portal AsyncClient (isolating parent-domain ASP.NET anti-forgery cookies),
+    automatic 2-attempt retry on transient network errors, and multi-page offset pagination.
     """
     base = f'https://{portal.subdomain}.bidsandtenders.ca'
     landing_url = f'{base}/Module/Tenders/en'
+    search_status = '' if status.lower() == 'all' else status
+    page_size = min(50, max(1, max_items_per_portal))
 
     async with sem:
-        async with httpx.AsyncClient(
-            headers=DEFAULT_HEADERS,
-            follow_redirects=True,
-            timeout=httpx.Timeout(18.0, connect=8.0),
-        ) as portal_client:
-            try:
-                landing_resp = await portal_client.get(landing_url, timeout=15.0)
-                if landing_resp.status_code != 200:
-                    Actor.log.warning(f'Portal {portal.subdomain} returned HTTP {landing_resp.status_code}; skipping.')
+        raw_rows: list[dict[str, Any]] = []
+        for attempt in range(2):
+            async with httpx.AsyncClient(
+                headers=DEFAULT_HEADERS,
+                follow_redirects=True,
+                timeout=httpx.Timeout(18.0, connect=8.0),
+            ) as portal_client:
+                try:
+                    landing_resp = await portal_client.get(landing_url, timeout=15.0)
+                    if landing_resp.status_code != 200:
+                        Actor.log.warning(f'Portal {portal.subdomain} returned HTTP {landing_resp.status_code}; skipping.')
+                        return []
+
+                    guids = list(dict.fromkeys(_GUID_RE.findall(landing_resp.text)))
+                    if not guids:
+                        Actor.log.warning(f'Portal {portal.subdomain} had no agency search GUID; skipping.')
+                        return []
+
+                    guid = guids[0]
+                    tok_match = _AF_TOKEN_RE.search(landing_resp.text)
+                    form_data = {'__RequestVerificationToken': tok_match.group(1)} if tok_match else {}
+
+                    collected: list[dict[str, Any]] = []
+                    start_offset = 0
+                    while len(collected) < max_items_per_portal:
+                        batch_limit = min(page_size, max_items_per_portal - len(collected))
+                        search_resp = await portal_client.post(
+                            f'{base}/Module/Tenders/en/Tender/Search/{guid}',
+                            params={
+                                'status': search_status,
+                                'limit': str(batch_limit),
+                                'start': str(start_offset),
+                                'dir': 'ASC',
+                                'from': '',
+                                'to': '',
+                                'sort': 'DateClosing ASC,Id',
+                            },
+                            data=form_data,
+                            headers={
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json, text/javascript, */*; q=0.01',
+                                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                                'Referer': landing_url,
+                                'Origin': base,
+                            },
+                            timeout=15.0,
+                        )
+                        search_resp.raise_for_status()
+                        payload = search_resp.json()
+                        page_rows = payload.get('data') if isinstance(payload, dict) else []
+                        if not isinstance(page_rows, list) or not page_rows:
+                            break
+                        collected.extend(r for r in page_rows if isinstance(r, dict))
+                        if len(page_rows) < batch_limit:
+                            break
+                        start_offset += len(page_rows)
+
+                    raw_rows = collected
+                    break
+                except Exception as exc:
+                    if attempt == 0:
+                        await asyncio.sleep(0.75)
+                        continue
+                    Actor.log.warning(f'Error fetching portal {portal.subdomain}: {type(exc).__name__}: {exc}')
                     return []
 
-                guids = list(dict.fromkeys(_GUID_RE.findall(landing_resp.text)))
-                if not guids:
-                    Actor.log.warning(f'Portal {portal.subdomain} had no agency search GUID; skipping.')
-                    return []
-
-                guid = guids[0]
-                tok_match = _AF_TOKEN_RE.search(landing_resp.text)
-                form_data = {'__RequestVerificationToken': tok_match.group(1)} if tok_match else {}
-
-                search_status = '' if status.lower() == 'all' else status
-                search_resp = await portal_client.post(
-                    f'{base}/Module/Tenders/en/Tender/Search/{guid}',
-                    params={
-                        'status': search_status,
-                        'limit': str(max_items_per_portal),
-                        'start': '0',
-                        'dir': 'ASC',
-                        'from': '',
-                        'to': '',
-                        'sort': 'DateClosing ASC,Id',
-                    },
-                    data=form_data,
-                    headers={
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'Accept': 'application/json, text/javascript, */*; q=0.01',
-                        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-                        'Referer': landing_url,
-                        'Origin': base,
-                    },
-                    timeout=15.0,
-                )
-                search_resp.raise_for_status()
-                payload = search_resp.json()
-            except Exception as exc:
-                Actor.log.warning(f'Error fetching portal {portal.subdomain}: {type(exc).__name__}: {exc}')
-                return []
-
-    raw_rows = payload.get('data') if isinstance(payload, dict) else []
-    if not isinstance(raw_rows, list):
+    if not raw_rows:
         return []
 
     now_iso = datetime.now(UTC).isoformat()
@@ -295,18 +329,35 @@ async def main() -> None:
     async with Actor:
         actor_input = await Actor.get_input() or {}
 
-        subdomains = [str(s) for s in (actor_input.get('subdomains') or []) if str(s).strip()]
+        raw_subdomains = actor_input.get('subdomains') or []
+        if isinstance(raw_subdomains, str):
+            raw_subdomains = [raw_subdomains]
+        subdomains = [str(s) for s in raw_subdomains if str(s).strip()]
         provinces = {str(p).strip().upper() for p in (actor_input.get('provinces') or []) if str(p).strip()}
         agency_types = {str(a).strip() for a in (actor_input.get('agencyTypes') or []) if str(a).strip()}
-        status = str(actor_input.get('status') or 'Open').strip()
+        raw_status = str(actor_input.get('status') or 'Open').strip()
+        status = raw_status if raw_status in ('Open', 'Closed', 'Awarded', 'All') else 'Open'
         query = str(actor_input.get('query') or '').strip().lower()
         only_buy_ontario = bool(actor_input.get('onlyBuyOntario', False))
         closing_within_days = actor_input.get('closingWithinDays')
-        closing_within_int = int(closing_within_days) if closing_within_days is not None else None
-        max_per_portal = max(1, int(actor_input.get('maxItemsPerPortal') or 25))
-        max_items = max(1, int(actor_input.get('maxItems') or 25))
+        try:
+            closing_within_int = (
+                max(1, int(closing_within_days))
+                if closing_within_days not in (None, '')
+                else None
+            )
+        except (TypeError, ValueError):
+            closing_within_int = None
+        try:
+            max_per_portal = min(200, max(1, int(actor_input.get('maxItemsPerPortal') or 25)))
+        except (TypeError, ValueError):
+            max_per_portal = 25
+        try:
+            max_items = min(50000, max(1, int(actor_input.get('maxItems') or 25)))
+        except (TypeError, ValueError):
+            max_items = 25
         only_new = bool(actor_input.get('onlyNewSinceLastRun', False))
-        state_key = str(actor_input.get('stateKey') or 'ca-bids-tenders-delta').strip()
+        state_key = str(actor_input.get('stateKey') or 'ca-bids-tenders-delta').strip() or 'ca-bids-tenders-delta'
         self_check = bool(actor_input.get('selfCheck', False))
 
         if self_check:
@@ -339,6 +390,7 @@ async def main() -> None:
 
         emitted_count = 0
         skipped_delta_count = 0
+        seen_in_run: set[str] = set()
 
         try:
             for raw_bid in all_bids:
@@ -359,6 +411,9 @@ async def main() -> None:
                         continue
 
                 record_id = str(raw_bid['recordId'])
+                if record_id in seen_in_run:
+                    continue
+                seen_in_run.add(record_id)
                 fingerprint = str(raw_bid.pop('_deltaFingerprint', raw_bid.get('status') or 'Open'))
 
                 if not delta.is_new_or_changed(record_id, fingerprint):

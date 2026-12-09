@@ -445,16 +445,22 @@ async def main() -> None:
     async with Actor:
         actor_input = await Actor.get_input() or {}
 
-        mode = str(actor_input.get('mode') or 'joined_noc_approvals').strip()
+        raw_mode = str(actor_input.get('mode') or 'joined_noc_approvals').strip()
+        mode = raw_mode if raw_mode in ('joined_noc_approvals', 'clinical_trials', 'both') else 'joined_noc_approvals'
         query = str(actor_input.get('query') or '').strip()
         manufacturer_filter = str(actor_input.get('manufacturerFilter') or '').strip()
-        noc_date_from = str(actor_input.get('nocDateFrom') or '').strip()
+        noc_date_from = str(actor_input.get('nocDateFrom') or '').strip().replace('/', '-')
         raw_statuses = actor_input.get('trialStatusFilter') or []
+        if isinstance(raw_statuses, str):
+            raw_statuses = [raw_statuses]
         trial_status_filter = {str(s).strip().upper() for s in raw_statuses if str(s).strip()}
         only_with_joined_match = bool(actor_input.get('onlyWithJoinedMatch', False))
-        max_items = max(1, int(actor_input.get('maxItems') or 25))
+        try:
+            max_items = min(50000, max(1, int(actor_input.get('maxItems') or 25)))
+        except (TypeError, ValueError):
+            max_items = 25
         only_new = bool(actor_input.get('onlyNewSinceLastRun', False))
-        state_key = str(actor_input.get('stateKey') or 'hc-noc-trials-delta').strip()
+        state_key = str(actor_input.get('stateKey') or 'hc-noc-trials-delta').strip() or 'hc-noc-trials-delta'
         self_check = bool(actor_input.get('selfCheck', False))
 
         async with httpx.AsyncClient(
@@ -471,6 +477,7 @@ async def main() -> None:
 
             emitted_count = 0
             skipped_delta_count = 0
+            seen_in_run: set[str] = set()
 
             try:
                 async for raw_record in stream_health_canada_records(
@@ -488,6 +495,9 @@ async def main() -> None:
                         break
 
                     record_id = str(raw_record['recordId'])
+                    if record_id in seen_in_run:
+                        continue
+                    seen_in_run.add(record_id)
                     status = str(raw_record.get('status') or 'UNKNOWN')
 
                     if not delta.is_new_or_changed(record_id, status):

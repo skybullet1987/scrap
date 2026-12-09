@@ -157,10 +157,24 @@ def parse_deadline(deadline_text: str, *, require_deadline_context: bool = False
     return chosen.isoformat(), days_left, closing_soon
 
 
+async def _get_with_retry(client: httpx.AsyncClient, url: str, *, timeout: float = 25.0) -> httpx.Response:
+    """GET with 2-attempt retry on transient network or 5xx errors."""
+    last_exc: Exception | None = None
+    for attempt in range(2):
+        try:
+            resp = await client.get(url, timeout=timeout)
+            resp.raise_for_status()
+            return resp
+        except httpx.HTTPError as exc:
+            last_exc = exc
+            if attempt == 0:
+                await asyncio.sleep(0.8)
+    raise RuntimeError(f'Failed fetching {url}: {last_exc}')
+
+
 async def fetch_ontario_grants(client: httpx.AsyncClient) -> list[dict[str, Any]]:
     """Parse live Government of Ontario funding opportunities with status badges and deadlines."""
-    resp = await client.get(ONTARIO_GRANTS_URL, timeout=25.0)
-    resp.raise_for_status()
+    resp = await _get_with_retry(client, ONTARIO_GRANTS_URL, timeout=25.0)
     page_html = resp.text
 
     # Split page on <h2> blocks; keep only blocks containing a real Status badge
@@ -235,8 +249,7 @@ async def fetch_ontario_grants(client: httpx.AsyncClient) -> list[dict[str, Any]
 
 async def fetch_agcanada_grants(client: httpx.AsyncClient) -> list[dict[str, Any]]:
     """Parse live Agriculture and Agri-Food Canada federal programs & grants table."""
-    resp = await client.get(AGCANADA_PROGRAMS_URL, timeout=25.0)
-    resp.raise_for_status()
+    resp = await _get_with_retry(client, AGCANADA_PROGRAMS_URL, timeout=25.0)
     page_html = resp.text
 
     now_iso = datetime.now(UTC).isoformat()
@@ -348,8 +361,7 @@ def _parse_xlsx_rows(xlsx_bytes: bytes) -> list[dict[str, str]]:
 
 async def fetch_ised_bbf_catalog(client: httpx.AsyncClient) -> list[dict[str, Any]]:
     """Dynamically resolve and parse the latest Open Canada ISED Business Benefits Finder XLSX."""
-    pkg_resp = await client.get(OPEN_CANADA_BBF_API, timeout=20.0)
-    pkg_resp.raise_for_status()
+    pkg_resp = await _get_with_retry(client, OPEN_CANADA_BBF_API, timeout=20.0)
     resources = pkg_resp.json().get('result', {}).get('resources', [])
     xlsx_resources = [r for r in resources if str(r.get('url') or '').lower().endswith('.xlsx')]
     if not xlsx_resources:
@@ -359,8 +371,7 @@ async def fetch_ised_bbf_catalog(client: httpx.AsyncClient) -> list[dict[str, An
     xlsx_url = str(latest_res['url'])
     res_updated = str(latest_res.get('last_modified') or latest_res.get('created') or '')
 
-    xlsx_resp = await client.get(xlsx_url, timeout=30.0)
-    xlsx_resp.raise_for_status()
+    xlsx_resp = await _get_with_retry(client, xlsx_url, timeout=30.0)
     rows = _parse_xlsx_rows(xlsx_resp.content)
 
     now_iso = datetime.now(UTC).isoformat()
@@ -459,15 +470,22 @@ async def main() -> None:
         actor_input = await Actor.get_input() or {}
 
         raw_sources = actor_input.get('sources') or ['ontario', 'agcanada', 'ised_catalog']
+        if isinstance(raw_sources, str):
+            raw_sources = [raw_sources]
         sources = [str(s).strip().lower() for s in raw_sources if str(s).strip()]
+        if not sources:
+            sources = ['ontario', 'agcanada', 'ised_catalog']
         jurisdictions = {str(j).strip() for j in (actor_input.get('jurisdictions') or []) if str(j).strip()}
         funding_types = {str(f).strip() for f in (actor_input.get('fundingTypes') or []) if str(f).strip()}
         query = str(actor_input.get('query') or '').strip().lower()
         only_open = bool(actor_input.get('onlyOpen', True))
         only_closing_soon = bool(actor_input.get('onlyClosingWithin14Days', False))
-        max_items = max(1, int(actor_input.get('maxItems') or 25))
+        try:
+            max_items = min(5000, max(1, int(actor_input.get('maxItems') or 25)))
+        except (TypeError, ValueError):
+            max_items = 25
         only_new = bool(actor_input.get('onlyNewSinceLastRun', False))
-        state_key = str(actor_input.get('stateKey') or 'ca-business-grants-delta').strip()
+        state_key = str(actor_input.get('stateKey') or 'ca-business-grants-delta').strip() or 'ca-business-grants-delta'
         self_check = bool(actor_input.get('selfCheck', False))
 
         async with httpx.AsyncClient(
@@ -514,6 +532,7 @@ async def main() -> None:
 
             emitted_count = 0
             skipped_delta_count = 0
+            seen_in_run: set[str] = set()
 
             try:
                 for raw_grant in all_grants:
@@ -539,6 +558,9 @@ async def main() -> None:
                             continue
 
                     record_id = str(raw_grant['recordId'])
+                    if record_id in seen_in_run:
+                        continue
+                    seen_in_run.add(record_id)
                     fingerprint = str(raw_grant.pop('_deltaFingerprint', status_val))
 
                     if not delta.is_new_or_changed(record_id, fingerprint):
