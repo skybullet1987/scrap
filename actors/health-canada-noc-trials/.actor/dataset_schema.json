@@ -1,5 +1,5 @@
 {
-  "actorDatasetSchemaVersion": 1,
+  "actorSpecification": 1,
   "title": "Health Canada NOC & Clinical Trials Joined Record",
   "description": "Cross-linked Health Canada Notice of Compliance (NOC) approval or Clinical Trial protocol record with DINs, active ingredients, sponsors, and status intelligence.",
   "fields": {

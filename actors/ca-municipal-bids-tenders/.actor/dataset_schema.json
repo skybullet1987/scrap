@@ -1,5 +1,5 @@
 {
-  "actorDatasetSchemaVersion": 1,
+  "actorSpecification": 1,
   "title": "Canadian Municipal bids&tenders Opportunity",
   "description": "Normalized Canadian municipal, regional, or school-board bid opportunity extracted from *.bidsandtenders.ca portals.",
   "fields": {

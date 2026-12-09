@@ -1,5 +1,5 @@
 {
-  "actorDatasetSchemaVersion": 1,
+  "actorSpecification": 1,
   "title": "Canadian Business Grant & Funding Program",
   "description": "Structured Canadian federal or provincial business grant/funding record with eligibility, funding caps, status, and closing-soon deadline intelligence.",
   "fields": {

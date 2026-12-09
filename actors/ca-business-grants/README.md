@@ -22,8 +22,8 @@ Example `.mcp.json`:
 
 ## Pricing (All-Inclusive Pay-Per-Event)
 
-- **`apify-actor-start`**: Flat start event (recommended `\$0.015`, zero hidden compute/proxy pass-through).
-- **`result-item`**: Recommended **\$10.00 / 1,000** active grant records (with tiered Bronze/Silver/Gold discounts).
+- **`apify-actor-start`**: Flat start event (recommended `$0.015`, zero hidden compute/proxy pass-through).
+- **`result-item`**: Recommended **$10.00 / 1,000** active grant records (with tiered Bronze/Silver/Gold discounts).
 - Zero `result-item` charges on empty delta runs or `selfCheck` runs.
 
 ## Weekly Newly Opened & Closing-Soon Grant Alerts (Make.com / n8n / Apify Schedules)

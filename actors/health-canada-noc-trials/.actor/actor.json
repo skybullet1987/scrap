@@ -5,6 +5,8 @@
     "description":  "Cross-links Health Canada Notice of Compliance (NOC) drug approvals, DINs, and medicinal ingredients with Health Canada Clinical Trials (CTDB) protocols, sponsors, and status updates.",
     "version":  "0.1",
     "buildTag":  "latest",
+    "minMemoryMbytes":  256,
+    "maxMemoryMbytes":  512,
     "dockerfile":  "../Dockerfile",
     "readme":  "../README.md",
     "input":  "./input_schema.json",

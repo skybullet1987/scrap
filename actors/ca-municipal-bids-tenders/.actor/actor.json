@@ -5,6 +5,8 @@
     "description":  "Aggregates live public RFPs, RFQs, and tenders across dozens of Canadian municipal, regional, and school-board *.bidsandtenders.ca portals with Buy Ontario detection and daily delta alerts.",
     "version":  "0.1",
     "buildTag":  "latest",
+    "minMemoryMbytes":  256,
+    "maxMemoryMbytes":  512,
     "dockerfile":  "../Dockerfile",
     "readme":  "../README.md",
     "input":  "./input_schema.json",

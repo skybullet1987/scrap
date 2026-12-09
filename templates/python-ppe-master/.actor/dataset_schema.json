@@ -1,5 +1,5 @@
 {
-  "actorDatasetSchemaVersion": 1,
+  "actorSpecification": 1,
   "title": "Extracted Record Schema",
   "description": "Normalized B2B record emitted per charged 'result-item' event (compact <64 KB schema for MCP & AI agent discovery).",
   "fields": {

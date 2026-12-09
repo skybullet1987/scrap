@@ -104,60 +104,68 @@ def resolve_portals(
 
 
 async def fetch_portal_bids(
-    client: httpx.AsyncClient,
     sem: asyncio.Semaphore,
     portal: MunicipalPortal,
     *,
     status: str,
     max_items_per_portal: int,
 ) -> list[dict[str, Any]]:
-    """Fetch open/closed/awarded bids from a single *.bidsandtenders.ca portal over pure HTTP XHR."""
+    """Fetch open/closed/awarded bids from a single *.bidsandtenders.ca portal over pure HTTP XHR.
+
+    Uses a dedicated per-portal AsyncClient so parent-domain ASP.NET `__RequestVerificationToken`
+    cookies on `.bidsandtenders.ca` never overwrite each other across concurrent portals.
+    """
     base = f'https://{portal.subdomain}.bidsandtenders.ca'
     landing_url = f'{base}/Module/Tenders/en'
 
     async with sem:
-        try:
-            landing_resp = await client.get(landing_url, timeout=15.0)
-            if landing_resp.status_code != 200:
-                Actor.log.warning(f'Portal {portal.subdomain} returned HTTP {landing_resp.status_code}; skipping.')
+        async with httpx.AsyncClient(
+            headers=DEFAULT_HEADERS,
+            follow_redirects=True,
+            timeout=httpx.Timeout(18.0, connect=8.0),
+        ) as portal_client:
+            try:
+                landing_resp = await portal_client.get(landing_url, timeout=15.0)
+                if landing_resp.status_code != 200:
+                    Actor.log.warning(f'Portal {portal.subdomain} returned HTTP {landing_resp.status_code}; skipping.')
+                    return []
+
+                guids = list(dict.fromkeys(_GUID_RE.findall(landing_resp.text)))
+                if not guids:
+                    Actor.log.warning(f'Portal {portal.subdomain} had no agency search GUID; skipping.')
+                    return []
+
+                guid = guids[0]
+                tok_match = _AF_TOKEN_RE.search(landing_resp.text)
+                form_data = {'__RequestVerificationToken': tok_match.group(1)} if tok_match else {}
+
+                search_status = '' if status.lower() == 'all' else status
+                search_resp = await portal_client.post(
+                    f'{base}/Module/Tenders/en/Tender/Search/{guid}',
+                    params={
+                        'status': search_status,
+                        'limit': str(max_items_per_portal),
+                        'start': '0',
+                        'dir': 'ASC',
+                        'from': '',
+                        'to': '',
+                        'sort': 'DateClosing ASC,Id',
+                    },
+                    data=form_data,
+                    headers={
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json, text/javascript, */*; q=0.01',
+                        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                        'Referer': landing_url,
+                        'Origin': base,
+                    },
+                    timeout=15.0,
+                )
+                search_resp.raise_for_status()
+                payload = search_resp.json()
+            except Exception as exc:
+                Actor.log.warning(f'Error fetching portal {portal.subdomain}: {type(exc).__name__}: {exc}')
                 return []
-
-            guids = list(dict.fromkeys(_GUID_RE.findall(landing_resp.text)))
-            if not guids:
-                Actor.log.warning(f'Portal {portal.subdomain} had no agency search GUID; skipping.')
-                return []
-
-            guid = guids[0]
-            tok_match = _AF_TOKEN_RE.search(landing_resp.text)
-            form_data = {'__RequestVerificationToken': tok_match.group(1)} if tok_match else {}
-
-            search_status = '' if status.lower() == 'all' else status
-            search_resp = await client.post(
-                f'{base}/Module/Tenders/en/Tender/Search/{guid}',
-                params={
-                    'status': search_status,
-                    'limit': str(max_items_per_portal),
-                    'start': '0',
-                    'dir': 'ASC',
-                    'from': '',
-                    'to': '',
-                    'sort': 'DateClosing ASC,Id',
-                },
-                data=form_data,
-                headers={
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json, text/javascript, */*; q=0.01',
-                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-                    'Referer': landing_url,
-                    'Origin': base,
-                },
-                timeout=15.0,
-            )
-            search_resp.raise_for_status()
-            payload = search_resp.json()
-        except Exception as exc:
-            Actor.log.warning(f'Error fetching portal {portal.subdomain}: {type(exc).__name__}: {exc}')
-            return []
 
     raw_rows = payload.get('data') if isinstance(payload, dict) else []
     if not isinstance(raw_rows, list):
@@ -255,7 +263,7 @@ def _offline_fixture_bids(limit: int) -> list[dict[str, Any]]:
     ]
 
 
-async def run_self_check(client: httpx.AsyncClient) -> None:
+async def run_self_check() -> None:
     """Unbilled live health probe against oakville.bidsandtenders.ca."""
     if os.getenv('PPE_OFFLINE_FIXTURE') == '1':
         Actor.log.info('Self-check passed (offline fixture mode, 0 billable events emitted).')
@@ -263,7 +271,6 @@ async def run_self_check(client: httpx.AsyncClient) -> None:
 
     sem = asyncio.Semaphore(1)
     rows = await fetch_portal_bids(
-        client,
         sem,
         PORTALS_BY_SUBDOMAIN['oakville'],
         status='Open',
@@ -293,86 +300,80 @@ async def main() -> None:
         state_key = str(actor_input.get('stateKey') or 'ca-bids-tenders-delta').strip()
         self_check = bool(actor_input.get('selfCheck', False))
 
-        async with httpx.AsyncClient(
-            headers=DEFAULT_HEADERS,
-            follow_redirects=True,
-            timeout=httpx.Timeout(20.0, connect=10.0),
-        ) as client:
-            if self_check:
-                await run_self_check(client)
-                return
+        if self_check:
+            await run_self_check()
+            return
 
-            delta = DeltaStateManager(enabled=only_new, store_name=state_key, checkpoint_interval=25)
-            await delta.load()
+        delta = DeltaStateManager(enabled=only_new, store_name=state_key, checkpoint_interval=25)
+        await delta.load()
 
-            if os.getenv('PPE_OFFLINE_FIXTURE') == '1':
-                all_bids = _offline_fixture_bids(max_items)
-            else:
-                target_portals = resolve_portals(subdomains, provinces, agency_types)
-                Actor.log.info(f'Querying {len(target_portals)} Canadian *.bidsandtenders.ca portals concurrently...')
-                sem = asyncio.Semaphore(10)
-                portal_batches = await asyncio.gather(
-                    *(
-                        fetch_portal_bids(
-                            client,
-                            sem,
-                            portal,
-                            status=status,
-                            max_items_per_portal=max_per_portal,
-                        )
-                        for portal in target_portals
+        if os.getenv('PPE_OFFLINE_FIXTURE') == '1':
+            all_bids = _offline_fixture_bids(max_items)
+        else:
+            target_portals = resolve_portals(subdomains, provinces, agency_types)
+            Actor.log.info(f'Querying {len(target_portals)} Canadian *.bidsandtenders.ca portals concurrently...')
+            sem = asyncio.Semaphore(10)
+            portal_batches = await asyncio.gather(
+                *(
+                    fetch_portal_bids(
+                        sem,
+                        portal,
+                        status=status,
+                        max_items_per_portal=max_per_portal,
                     )
+                    for portal in target_portals
                 )
-                all_bids = [row for batch in portal_batches for row in batch]
-                # Sort urgent soonest-closing bids first
-                all_bids.sort(key=lambda r: (r.get('closingAt') or '9999-12-31', r.get('recordId') or ''))
-
-            emitted_count = 0
-            skipped_delta_count = 0
-
-            try:
-                for raw_bid in all_bids:
-                    if emitted_count >= max_items:
-                        break
-
-                    if only_buy_ontario and not raw_bid.get('buyOntarioMentioned'):
-                        continue
-
-                    if closing_within_int is not None:
-                        days_left = raw_bid.get('daysLeft')
-                        if days_left is None or int(days_left) > closing_within_int or int(days_left) < 0:
-                            continue
-
-                    if query:
-                        blob = f"{raw_bid.get('bidNumber')} {raw_bid.get('title')} {raw_bid.get('organization')} {raw_bid.get('descriptionText')}".lower()
-                        if query not in blob:
-                            continue
-
-                    record_id = str(raw_bid['recordId'])
-                    fingerprint = str(raw_bid.pop('_deltaFingerprint', raw_bid.get('status') or 'Open'))
-
-                    if not delta.is_new_or_changed(record_id, fingerprint):
-                        skipped_delta_count += 1
-                        continue
-
-                    clean_item = attach_license_and_sanitize(
-                        raw_bid,
-                        license_text=BIDS_LICENSE_ATTRIBUTION,
-                    )
-
-                    outcome = await push_and_charge_item(clean_item, event_name=PRIMARY_RESULT_EVENT)
-                    if outcome.pushed:
-                        emitted_count += 1
-                        await delta.mark_emitted(record_id, fingerprint)
-
-                    if outcome.limit_reached:
-                        Actor.log.info(
-                            f'Customer maxTotalChargeUsd reached after {emitted_count} items; exiting cleanly.'
-                        )
-                        break
-            finally:
-                await delta.flush()
-
-            Actor.log.info(
-                f'bids&tenders run finished: emitted={emitted_count}, skipped_unchanged_delta={skipped_delta_count}.'
             )
+            all_bids = [row for batch in portal_batches for row in batch]
+            # Sort urgent soonest-closing bids first
+            all_bids.sort(key=lambda r: (r.get('closingAt') or '9999-12-31', r.get('recordId') or ''))
+
+        emitted_count = 0
+        skipped_delta_count = 0
+
+        try:
+            for raw_bid in all_bids:
+                if emitted_count >= max_items:
+                    break
+
+                if only_buy_ontario and not raw_bid.get('buyOntarioMentioned'):
+                    continue
+
+                if closing_within_int is not None:
+                    days_left = raw_bid.get('daysLeft')
+                    if days_left is None or int(days_left) > closing_within_int or int(days_left) < 0:
+                        continue
+
+                if query:
+                    blob = f"{raw_bid.get('bidNumber')} {raw_bid.get('title')} {raw_bid.get('organization')} {raw_bid.get('descriptionText')}".lower()
+                    if query not in blob:
+                        continue
+
+                record_id = str(raw_bid['recordId'])
+                fingerprint = str(raw_bid.pop('_deltaFingerprint', raw_bid.get('status') or 'Open'))
+
+                if not delta.is_new_or_changed(record_id, fingerprint):
+                    skipped_delta_count += 1
+                    continue
+
+                clean_item = attach_license_and_sanitize(
+                    raw_bid,
+                    license_text=BIDS_LICENSE_ATTRIBUTION,
+                )
+
+                outcome = await push_and_charge_item(clean_item, event_name=PRIMARY_RESULT_EVENT)
+                if outcome.pushed:
+                    emitted_count += 1
+                    await delta.mark_emitted(record_id, fingerprint)
+
+                if outcome.limit_reached:
+                    Actor.log.info(
+                        f'Customer maxTotalChargeUsd reached after {emitted_count} items; exiting cleanly.'
+                    )
+                    break
+        finally:
+            await delta.flush()
+
+        Actor.log.info(
+            f'bids&tenders run finished: emitted={emitted_count}, skipped_unchanged_delta={skipped_delta_count}.'
+        )

@@ -7,6 +7,7 @@
       "title": "Extraction Mode",
       "type": "string",
       "description": "Choose whether to emit Health Canada Notice of Compliance (NOC) approvals enriched with matching clinical trials, Clinical Trials enriched with matching NOC approvals, or both.",
+      "editor": "select",
       "enum": ["joined_noc_approvals", "clinical_trials", "both"],
       "enumTitles": [
         "NOC Drug Approvals (joined with Clinical Trials)",
@@ -40,8 +41,8 @@
     "trialStatusFilter": {
       "title": "Clinical Trial Status Filter",
       "type": "array",
-      "description": "Optional list of clinical trial statuses to include in 'clinical_trials' or 'both' mode (e.g., PENDING, ONGOING, CLOSED).",
-      "editor": "stringList",
+      "description": "Optional list of clinical trial statuses to include in 'clinical_trials' or 'both' mode (PENDING, ONGOING, CLOSED).",
+      "editor": "select",
       "items": {
         "type": "string",
         "enum": ["PENDING", "ONGOING", "CLOSED"]

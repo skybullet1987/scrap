@@ -22,8 +22,8 @@ Example `.mcp.json`:
 
 ## Pricing (All-Inclusive Pay-Per-Event)
 
-- **`apify-actor-start`**: Flat start event (recommended `\$0.015`, zero hidden compute pass-through).
-- **`result-item`**: Recommended **\$8.00 / 1,000** Base / **\$6.00 / 1,000** Gold for deduplicated municipal bid opportunities.
+- **`apify-actor-start`**: Flat start event (recommended `$0.015`, zero hidden compute pass-through).
+- **`result-item`**: Recommended **$8.00 / 1,000** Base / **$6.00 / 1,000** Gold for deduplicated municipal bid opportunities.
 - Zero `result-item` charges on empty delta runs or `selfCheck` runs.
 
 ## Daily Municipal RFP & Addendum Alerts (Make.com / n8n / Apify Schedules)

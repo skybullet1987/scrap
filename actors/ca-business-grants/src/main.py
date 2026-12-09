@@ -36,9 +36,13 @@ _DOLLAR_RE = re.compile(
     re.I,
 )
 _DATE_RE = re.compile(
-    r'\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(20\d{2})\b',
+    r'\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})(?:\s*(?:st|nd|rd|th))?\s*,?\s+(20\d{2})\b',
     re.I,
 )
+_WAGE_SUBSIDY_RE = re.compile(r'\bwage\s+subsid|\bhiring\b|\binterns?\b|\binternships?\b|\bapprentice', re.I)
+_TAX_CREDIT_RE = re.compile(r'\btax\s+credit|\bsr&ed\b|\brebate\b', re.I)
+_LOAN_RE = re.compile(r'\bloans?\b|\bfinancing\b|\bventure\s+capital\b|\bcredit\s+facility\b|\brepayable\b', re.I)
+_GRANT_RE = re.compile(r'\bgrants?\b|\bfund(?:ing|s)?\b|\bcontribution\b|\bnon-repayable\b|\bprogram\b', re.I)
 
 _PROVINCE_HINTS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ('ON', re.compile(r'\bOntario\b|\bFedDev Ontario\b|\bNOHFC\b', re.I)),
@@ -87,15 +91,15 @@ def infer_jurisdiction(organization: str, title: str, default: str = 'Federal') 
 
 
 def classify_funding_type(title: str, summary: str) -> str:
-    """Classify business funding program instrument type."""
-    haystack = f'{title} {summary}'.lower()
-    if 'tax credit' in haystack or 'sr&ed' in haystack or 'rebate' in haystack:
+    """Classify business funding program instrument type using word boundaries."""
+    haystack = f'{title} {summary}'
+    if _TAX_CREDIT_RE.search(haystack):
         return 'Tax Credit'
-    if 'wage subsidy' in haystack or 'hiring' in haystack or 'intern' in haystack or 'apprentice' in haystack:
+    if _WAGE_SUBSIDY_RE.search(haystack):
         return 'Wage Subsidy'
-    if 'loan' in haystack or 'financing' in haystack or 'venture capital' in haystack or 'credit facility' in haystack:
+    if _LOAN_RE.search(haystack) and not re.search(r'\bnon-repayable\b', haystack, re.I):
         return 'Loan / Financing'
-    if 'grant' in haystack or 'fund' in haystack or 'contribution' in haystack or 'funding' in haystack:
+    if _GRANT_RE.search(haystack):
         return 'Grant / Non-Repayable'
     return 'Advisory / Support'
 
@@ -220,15 +224,23 @@ async def fetch_agcanada_grants(client: httpx.AsyncClient) -> list[dict[str, Any
         if len(cells) < 3:
             continue
 
-        title = clean_html_text(cells[0], max_len=240)
+        # Cell 0 contains anchor link + optional status badge; prefer anchor text when present
+        anchor_m = re.search(r'<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>', cells[0], re.S | re.I)
+        if anchor_m:
+            prog_url = urljoin(AGCANADA_PROGRAMS_URL, anchor_m.group(1))
+            title = clean_html_text(anchor_m.group(2), max_len=240)
+        else:
+            href_m = re.search(r'href="([^"]+)"', cells[0])
+            prog_url = urljoin(AGCANADA_PROGRAMS_URL, href_m.group(1)) if href_m else AGCANADA_PROGRAMS_URL
+            title = clean_html_text(cells[0], max_len=240)
+
         if not title:
             continue
 
-        href_m = re.search(r'href="([^"]+)"', cells[0])
-        prog_url = urljoin(AGCANADA_PROGRAMS_URL, href_m.group(1)) if href_m else AGCANADA_PROGRAMS_URL
-
-        intake_raw = clean_html_text(cells[1], max_len=120)
-        offer_text = clean_html_text(cells[2], max_len=900)
+        # Verified AgCanada table columns: [0]=Program/Service, [1]=What it offers, [2]=Intake period, [3]=Purpose, [4]=Who are you
+        offer_text = clean_html_text(cells[1], max_len=900)
+        intake_raw = clean_html_text(cells[2], max_len=120)
+        purpose_text = clean_html_text(cells[3], max_len=400) if len(cells) > 3 else ''
         elig_text = clean_html_text(cells[4], max_len=600) if len(cells) > 4 else ''
 
         intake_upper = intake_raw.upper()
@@ -241,6 +253,7 @@ async def fetch_agcanada_grants(client: httpx.AsyncClient) -> list[dict[str, Any
         else:
             norm_status = intake_upper or 'ACTIVE'
 
+        full_offer = f'{offer_text} ({purpose_text})'.strip() if purpose_text else offer_text
         deadline_iso, days_until, closing_soon = parse_deadline(f'{intake_raw} {offer_text}')
 
         grants.append(
@@ -251,13 +264,13 @@ async def fetch_agcanada_grants(client: httpx.AsyncClient) -> list[dict[str, Any
                 'status': norm_status,
                 'organization': 'Agriculture and Agri-Food Canada',
                 'jurisdiction': 'Federal',
-                'fundingType': classify_funding_type(title, offer_text),
+                'fundingType': classify_funding_type(title, full_offer),
                 'fundingCapSummary': extract_funding_cap(offer_text),
-                'deadlineText': intake_raw,
+                'deadlineText': intake_raw or 'See program page',
                 'deadlineDate': deadline_iso,
                 'daysUntilDeadline': days_until,
                 'closingWithin14Days': closing_soon,
-                'summary': offer_text,
+                'summary': full_offer[:1200],
                 'eligibilitySummary': elig_text,
                 'sourceUrl': prog_url,
                 'updatedAt': deadline_iso or now_iso,

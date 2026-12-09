@@ -7,7 +7,7 @@
       "title": "Grant Sources",
       "type": "array",
       "description": "Official Canadian government grant boards and catalogs to aggregate.",
-      "editor": "stringList",
+      "editor": "select",
       "items": {
         "type": "string",
         "enum": ["ontario", "agcanada", "ised_catalog"]
@@ -18,8 +18,8 @@
     "jurisdictions": {
       "title": "Jurisdiction Filter (Optional)",
       "type": "array",
-      "description": "Filter grants by jurisdiction (e.g., 'Federal', 'ON', 'BC', 'AB', 'QC', 'SK', 'MB', 'NS', 'NB', 'NL', 'PE'). Leave empty for all of Canada.",
-      "editor": "stringList",
+      "description": "Filter grants by jurisdiction (Federal or province/territory code). Leave empty for all of Canada.",
+      "editor": "select",
       "items": {
         "type": "string",
         "enum": ["Federal", "ON", "BC", "AB", "QC", "SK", "MB", "NS", "NB", "NL", "PE", "YT", "NT", "NU"]
@@ -30,7 +30,7 @@
       "title": "Funding Type Filter (Optional)",
       "type": "array",
       "description": "Filter by funding instrument type.",
-      "editor": "stringList",
+      "editor": "select",
       "items": {
         "type": "string",
         "enum": ["Grant / Non-Repayable", "Loan / Financing", "Tax Credit", "Wage Subsidy", "Advisory / Support"]

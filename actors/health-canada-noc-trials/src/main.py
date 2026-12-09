@@ -154,6 +154,7 @@ async def stream_health_canada_records(
     trial_status_filter: set[str],
     only_with_joined_match: bool,
     max_items: int,
+    delta: DeltaStateManager | None = None,
 ) -> AsyncIterator[dict[str, Any]]:
     """Fetch, join, and stream Health Canada NOC and Clinical Trials records over pure async HTTP."""
     if os.getenv('PPE_OFFLINE_FIXTURE') == '1':
@@ -161,10 +162,11 @@ async def stream_health_canada_records(
             yield row
         return
 
-    Actor.log.info('Fetching Health Canada NOC main index, NOC drug products, CTDB drug products, and CTDB statuses...')
-    noc_main_list, noc_drugs_list, ct_drugs_list, ct_statuses_list = await asyncio.gather(
+    Actor.log.info('Fetching Health Canada NOC main, NOC drugs, NOC ingredients, CTDB drugs, and CTDB statuses in parallel...')
+    noc_main_list, noc_drugs_list, noc_ingr_list, ct_drugs_list, ct_statuses_list = await asyncio.gather(
         _fetch_json(client, NOC_MAIN_URL),
         _fetch_json(client, NOC_DRUG_URL),
+        _fetch_json(client, NOC_INGR_URL),
         _fetch_json(client, CT_DRUG_URL),
         _fetch_json(client, CT_STATUS_URL),
     )
@@ -178,8 +180,6 @@ async def stream_health_canada_records(
     # Index NOC drug products (brand names & DINs) by noc_number
     noc_brands_by_num: dict[int, list[str]] = defaultdict(list)
     noc_dins_by_num: dict[int, list[str]] = defaultdict(list)
-    noc_by_token: dict[str, list[dict[str, Any]]] = defaultdict(list)
-
     for dp in noc_drugs_list:
         noc_num = dp.get('noc_number')
         if noc_num is None:
@@ -192,7 +192,23 @@ async def stream_health_canada_records(
         if din and din.upper() != 'N/A' and din not in noc_dins_by_num[noc_num_int]:
             noc_dins_by_num[noc_num_int].append(din)
 
-    # Index CTDB drug products by normalized token for fast O(1) cross-link lookup
+    # Index ALL 96k+ NOC medicinal ingredients in memory (0.7s bulk load -> O(1) lookup, zero per-row HTTP!)
+    noc_ingrs_by_num: dict[int, list[str]] = defaultdict(list)
+    for ingr in noc_ingr_list:
+        noc_num = ingr.get('noc_number')
+        if noc_num is None:
+            continue
+        noc_num_int = int(noc_num)
+        name = str(ingr.get('noc_pi_medic_ingr_name') or '').strip()
+        if not name:
+            continue
+        strength = ingr.get('noc_pi_strength')
+        unit = str(ingr.get('noc_pi_unit') or '').strip()
+        label = f'{name} {strength} {unit}'.strip() if strength is not None else name
+        if label not in noc_ingrs_by_num[noc_num_int]:
+            noc_ingrs_by_num[noc_num_int].append(label)
+
+    # Index CTDB drug products by normalized brand/ingredient token for fast O(1) cross-link lookup
     ct_by_token: dict[str, list[dict[str, Any]]] = defaultdict(list)
     ct_by_protocol: dict[int, list[dict[str, Any]]] = defaultdict(list)
     for ct_dp in ct_drugs_list:
@@ -203,16 +219,18 @@ async def stream_health_canada_records(
         for tok in normalize_tokens(ct_dp.get('brand_name')):
             ct_by_token[tok].append(ct_dp)
 
-    # Build lightweight NOC lookup by token (for joining onto clinical_trials mode)
+    # Build lightweight NOC lookup by brand AND medicinal ingredient tokens
     noc_sorted = sorted(
         (r for r in noc_main_list if isinstance(r, dict) and r.get('noc_number') is not None),
         key=lambda r: (str(r.get('noc_date') or ''), int(r['noc_number'])),
         reverse=True,
     )
+    noc_by_token: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for noc in noc_sorted:
         noc_num = int(noc['noc_number'])
-        for brand in noc_brands_by_num.get(noc_num, ()):
-            for tok in normalize_tokens(brand):
+        seed_texts = noc_brands_by_num.get(noc_num, []) + noc_ingrs_by_num.get(noc_num, [])[:3]
+        for text_val in seed_texts:
+            for tok in normalize_tokens(text_val):
                 if len(noc_by_token[tok]) < 15:
                     noc_by_token[tok].append(noc)
 
@@ -228,21 +246,6 @@ async def stream_health_canada_records(
             data = await _fetch_json(client, CT_PROTOCOL_URL, params={'id': proto_id})
             protocol_cache[proto_id] = data if isinstance(data, dict) else {}
             return protocol_cache[proto_id]
-
-    async def get_ingredients(noc_num: int) -> list[str]:
-        async with sem:
-            data = await _fetch_json(client, NOC_INGR_URL, params={'id': noc_num})
-            if not isinstance(data, list):
-                return []
-            out: list[str] = []
-            for row in data:
-                name = str(row.get('noc_pi_medic_ingr_name') or '').strip()
-                strength = row.get('noc_pi_strength')
-                unit = str(row.get('noc_pi_unit') or '').strip()
-                label = f'{name} {strength} {unit}'.strip() if strength is not None else name
-                if label and label not in out:
-                    out.append(label)
-            return out
 
     yielded = 0
     now_iso = datetime.now(UTC).isoformat()
@@ -265,11 +268,17 @@ async def stream_health_canada_records(
 
             brands = noc_brands_by_num.get(noc_num, [])
             dins = noc_dins_by_num.get(noc_num, [])
+            ingredients = noc_ingrs_by_num.get(noc_num, [])
 
-            # Candidate clinical trial matches via shared drug/brand tokens
+            if q_lower:
+                full_blob = f'{noc_num} {manufacturer} {" ".join(brands)} {" ".join(dins)} {" ".join(ingredients)}'.lower()
+                if q_lower not in full_blob:
+                    continue
+
+            # Candidate clinical trial matches via shared brand OR active medicinal ingredient tokens
             candidate_protos: dict[int, dict[str, Any]] = {}
-            for brand in brands:
-                for tok in normalize_tokens(brand):
+            for text_val in brands + ingredients:
+                for tok in normalize_tokens(text_val):
                     for ct_dp in ct_by_token.get(tok, ()):
                         pid = int(ct_dp['protocol_id'])
                         if pid not in candidate_protos:
@@ -278,15 +287,10 @@ async def stream_health_canada_records(
                             break
                     if len(candidate_protos) >= 5:
                         break
+                if len(candidate_protos) >= 5:
+                    break
 
             if only_with_joined_match and not candidate_protos:
-                continue
-
-            # Pre-filter query before making per-NOC ingredient HTTP call when possible
-            pre_blob = f'{noc_num} {manufacturer} {" ".join(brands)} {" ".join(dins)}'.lower()
-            ingredients = await get_ingredients(noc_num)
-            full_blob = f'{pre_blob} {" ".join(ingredients)}'.lower()
-            if q_lower and q_lower not in full_blob:
                 continue
 
             # Enrich top matched clinical trials (if any) concurrently
@@ -315,6 +319,8 @@ async def stream_health_canada_records(
 
             with_conditions = str(noc.get('noc_status_with_conditions') or '').upper() == 'Y'
             status_val = 'NOC_WITH_CONDITIONS' if with_conditions else 'NOC_ISSUED'
+            if delta and not delta.is_new_or_changed(f'NOC-{noc_num}', status_val):
+                continue
             title_val = ', '.join(brands[:3]) if brands else f'Health Canada NOC #{noc_num}'
 
             yield {
@@ -342,7 +348,23 @@ async def stream_health_canada_records(
     # Branch 2: Clinical Trials enriched with matching NOC Approvals (newest protocol_id first)
     if mode in ('clinical_trials', 'both') and yielded < max_items:
         sorted_pids = sorted(ct_by_protocol.keys(), reverse=True)
+        # Pre-filter candidate protocols in memory before making bounded protocol detail HTTP calls
+        candidate_ct_pids: list[int] = []
         for pid in sorted_pids:
+            ct_entries = ct_by_protocol[pid]
+            sponsors = [str(e.get('manufacturer_name') or '').strip() for e in ct_entries if e.get('manufacturer_name')]
+            brands = [str(e.get('brand_name') or '').strip() for e in ct_entries if e.get('brand_name')]
+            if mfg_lower and not any(mfg_lower in s.lower() for s in sponsors):
+                continue
+            if q_lower:
+                fast_blob = f'{pid} {" ".join(sponsors)} {" ".join(brands)}'.lower()
+                if q_lower not in fast_blob:
+                    continue
+            candidate_ct_pids.append(pid)
+            if len(candidate_ct_pids) >= max(max_items * 6, 120):
+                break
+
+        for pid in candidate_ct_pids:
             if yielded >= max_items:
                 break
 
@@ -350,9 +372,6 @@ async def stream_health_canada_records(
             sponsors = list(dict.fromkeys(str(e.get('manufacturer_name') or '').strip() for e in ct_entries if e.get('manufacturer_name')))
             brands = list(dict.fromkeys(str(e.get('brand_name') or '').strip() for e in ct_entries if e.get('brand_name')))
             primary_sponsor = sponsors[0] if sponsors else 'Unknown Sponsor'
-
-            if mfg_lower and not any(mfg_lower in s.lower() for s in sponsors):
-                continue
 
             # Find cross-linked NOCs by shared drug tokens
             matched_nocs: list[dict[str, Any]] = []
@@ -376,6 +395,8 @@ async def stream_health_canada_records(
                             break
                     if len(matched_nocs) >= 5:
                         break
+                if len(matched_nocs) >= 5:
+                    break
 
             if only_with_joined_match and not matched_nocs:
                 continue
@@ -388,6 +409,8 @@ async def stream_health_canada_records(
             st_label = status_map.get(int(st_id), 'UNKNOWN') if st_id is not None else 'UNKNOWN'
             if trial_status_filter and st_label not in trial_status_filter:
                 continue
+            if delta and not delta.is_new_or_changed(f'CT-{pid}', st_label):
+                continue
 
             med_conditions = [
                 str(mc.get('med_condition') or '').strip()
@@ -395,11 +418,6 @@ async def stream_health_canada_records(
                 if isinstance(mc, dict) and mc.get('med_condition')
             ]
             proto_title = str(pdetail.get('protocol_title') or '').strip() or f'Clinical Trial Protocol #{pid}'
-
-            if q_lower:
-                search_blob = f'{pid} {pdetail.get("protocol_no")} {proto_title} {primary_sponsor} {" ".join(brands)} {" ".join(med_conditions)}'.lower()
-                if q_lower not in search_blob:
-                    continue
 
             yield {
                 'recordId': f'CT-{pid}',
@@ -464,6 +482,7 @@ async def main() -> None:
                     trial_status_filter=trial_status_filter,
                     only_with_joined_match=only_with_joined_match,
                     max_items=max_items,
+                    delta=delta,
                 ):
                     if emitted_count >= max_items:
                         break

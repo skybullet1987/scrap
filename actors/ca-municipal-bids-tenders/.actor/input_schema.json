@@ -15,7 +15,7 @@
       "title": "Province Filter (When Subdomains Empty)",
       "type": "array",
       "description": "Filter the built-in 55-portal registry by province code (ON, BC, AB, SK, NS, NB).",
-      "editor": "stringList",
+      "editor": "select",
       "items": {
         "type": "string",
         "enum": ["ON", "BC", "AB", "SK", "NS", "NB"]
@@ -26,7 +26,7 @@
       "title": "Agency Type Filter",
       "type": "array",
       "description": "Optional filter by public-sector agency type.",
-      "editor": "stringList",
+      "editor": "select",
       "items": {
         "type": "string",
         "enum": ["Municipality", "Regional Government", "School Board"]
@@ -37,6 +37,7 @@
       "title": "Bid Status",
       "type": "string",
       "description": "Filter bids by status on each portal.",
+      "editor": "select",
       "enum": ["Open", "Closed", "Awarded", "All"],
       "default": "Open",
       "prefill": "Open"

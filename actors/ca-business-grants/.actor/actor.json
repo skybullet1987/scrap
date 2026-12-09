@@ -5,6 +5,8 @@
     "description":  "Extracts active Canadian federal and provincial business grants, funding caps, eligibility criteria, and closing-soon deadlines across official Government of Canada and provincial grant boards.",
     "version":  "0.1",
     "buildTag":  "latest",
+    "minMemoryMbytes":  256,
+    "maxMemoryMbytes":  512,
     "dockerfile":  "../Dockerfile",
     "readme":  "../README.md",
     "input":  "./input_schema.json",

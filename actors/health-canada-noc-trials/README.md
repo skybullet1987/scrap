@@ -23,7 +23,7 @@ Example `.mcp.json`:
 ## Pricing (All-Inclusive Pay-Per-Event)
 
 - **`apify-actor-start`**: Flat start event (no hidden compute/proxy pass-through).
-- **`result-item`**: Recommended **\$6.00 / 1,000** joined regulatory records (with tiered Bronze/Silver/Gold discounts).
+- **`result-item`**: Recommended **$6.00 / 1,000** joined regulatory records (with tiered Bronze/Silver/Gold discounts).
 - Zero `result-item` charges on unchanged delta runs or `selfCheck` health runs.
 
 ## Daily Pharma Regulatory Alerts (Make.com / n8n / Apify Schedules)
