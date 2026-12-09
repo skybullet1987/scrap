@@ -118,6 +118,8 @@ def test_unit_logic() -> None:
     assert bt_main.parse_ms_date('/Date(1796929259000)/').startswith('2026-12-10T')
     bnum, btype = bt_main.extract_bid_number_and_type('RFP-66-2026 - Consulting Services')
     assert bnum == 'RFP-66-2026' and btype == 'RFP'
+    bnum2, btype2 = bt_main.extract_bid_number_and_type('C11-67-26 - Proposal for Water Meters')
+    assert bnum2 == 'C11-67-26' and btype2 == 'RFP'
     assert 'Buy Ontario' in bt_main.detect_domestic_content_signals('Supply Bid', 'Subject to Buy Ontario preference')
     resolved = bt_main.resolve_portals(['https://oakville.bidsandtenders.ca/'], set(), set())
     assert len(resolved) == 1 and resolved[0].subdomain == 'oakville' and resolved[0].organization == 'Town of Oakville'
@@ -131,10 +133,15 @@ def test_unit_logic() -> None:
     import src.main as bg_main  # type: ignore
 
     assert bg_main.classify_funding_type('Community Sport and Recreation Infrastructure Fund', 'Winter sports infrastructure funding for municipalities') == 'Grant / Non-Repayable'
+    assert bg_main.classify_funding_type('Advance Payments Program', 'Provides low-interest cash advances which must be repaid') == 'Loan / Financing'
     assert bg_main.classify_funding_type('Youth Summer Internship Wage Subsidy', 'Covers 50% of hiring an intern') == 'Wage Subsidy'
     assert bg_main.classify_funding_type('Ontario Innovation Tax Credit', 'Refundable SR&ED tax credit') == 'Tax Credit'
     d_iso, _, _ = bg_main.parse_deadline('Applications are due by Thursday, November 12 th , 2026, at 5:00 p.m.')
     assert d_iso == '2026-11-12', f'Expected 2026-11-12, got {d_iso}'
+    # Historical start dates in free text must NOT be misparsed as deadlines
+    d_old, _, _ = bg_main.parse_deadline('For purchases made on or after March 23, 2017, the tax credit is 6%.', require_deadline_context=True)
+    assert d_old == '', f'Expected empty deadline for historical effective date, got {d_old}'
+    assert bg_main.clean_html_text('Hello ( <abbr>ITIF</abbr> ) <abbr>EST</abbr>. <li>FedDev</li><li>PacifiCan</li>') == 'Hello (ITIF) EST. FedDev; PacifiCan'
     assert '$500 million' in bg_main.extract_funding_cap('The CSRIF is a $500 million program.')
     assert bg_main.infer_jurisdiction('Ministry of Sport', 'Ontario Fund', default='ON') == 'ON'
     sys.path.pop(0)

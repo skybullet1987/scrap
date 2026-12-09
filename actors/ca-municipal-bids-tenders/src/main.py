@@ -65,7 +65,16 @@ def extract_bid_number_and_type(title: str) -> tuple[str, str]:
         bid_number = m_num.group(1).strip()
 
     m_type = _BID_TYPE_RE.search(title)
-    bid_type = m_type.group(1).upper() if m_type else ('RFT' if re.match(r'^T\d{2,4}[-/]', title.strip(), re.I) else 'Tender')
+    if m_type:
+        bid_type = m_type.group(1).upper()
+    elif re.search(r'\bproposal\b', title, re.I):
+        bid_type = 'RFP'
+    elif re.search(r'\bquot(?:ation|e)\b', title, re.I):
+        bid_type = 'RFQ'
+    elif re.match(r'^T\d{2,4}[-/]', title.strip(), re.I):
+        bid_type = 'RFT'
+    else:
+        bid_type = 'Tender'
     return bid_number, bid_type
 
 

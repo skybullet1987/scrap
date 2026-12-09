@@ -24,7 +24,7 @@ CT_DRUG_URL = f'{HC_API_BASE}/clinical-trial/drugproduct/?lang=en&type=json'
 CT_PROTOCOL_URL = f'{HC_API_BASE}/clinical-trial/protocol/?lang=en&type=json'
 
 NOC_WEB_BASE = 'https://health-products.canada.ca/noc-ac/nocInfo?no='
-CT_WEB_BASE = 'https://health-products.canada.ca/ctdb-bdec/brands?protocol='
+CT_WEB_BASE = 'https://health-products.canada.ca/api/clinical-trial/protocol/?lang=en&type=json&id='
 
 DEFAULT_HEADERS = {
     'Accept': 'application/json',

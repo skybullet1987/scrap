@@ -41,7 +41,14 @@ _DATE_RE = re.compile(
 )
 _WAGE_SUBSIDY_RE = re.compile(r'\bwage\s+subsid|\bhiring\b|\binterns?\b|\binternships?\b|\bapprentice', re.I)
 _TAX_CREDIT_RE = re.compile(r'\btax\s+credit|\bsr&ed\b|\brebate\b', re.I)
-_LOAN_RE = re.compile(r'\bloans?\b|\bfinancing\b|\bventure\s+capital\b|\bcredit\s+facility\b|\brepayable\b', re.I)
+_LOAN_RE = re.compile(
+    r'\bloans?\b|\bfinancing\b|\bventure\s+capital\b|\bcredit\s+facility\b|\brepayable\b|\brepaid\b|\bcash\s+advance|\blow-interest\b',
+    re.I,
+)
+_DEADLINE_CONTEXT_RE = re.compile(
+    r'\b(?:deadline|due|closes?|closing|apply\s+by|submit\s+by|submissions?\s+(?:by|until)|ends?|until|intake\s+closes)\b',
+    re.I,
+)
 _GRANT_RE = re.compile(r'\bgrants?\b|\bfund(?:ing|s)?\b|\bcontribution\b|\bnon-repayable\b|\bprogram\b', re.I)
 
 _PROVINCE_HINTS: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -62,11 +69,16 @@ _PROVINCE_HINTS: tuple[tuple[str, re.Pattern[str]], ...] = (
 
 
 def clean_html_text(fragment: str | None, max_len: int = 1200) -> str:
-    """Strip HTML tags and normalize whitespace cleanly."""
+    """Strip HTML tags, separate list items cleanly, and normalize punctuation spacing."""
     if not fragment:
         return ''
-    text = html.unescape(_TAG_RE.sub(' ', fragment))
+    text = re.sub(r'</(?:li|p|div)\s*>\s*<(?:li|p|div)[^>]*>', '; ', fragment, flags=re.I)
+    text = re.sub(r'<br\s*/?>', '; ', text, flags=re.I)
+    text = html.unescape(_TAG_RE.sub(' ', text))
     text = re.sub(r'\s+', ' ', text).strip()
+    text = re.sub(r'\s+([.,;:!?)])', r'\1', text)
+    text = re.sub(r'\(\s+', '(', text)
+    text = re.sub(r'\s*-\s*(?=\d{4}\b)', '-', text)
     return text[:max_len]
 
 
@@ -112,13 +124,25 @@ def extract_funding_cap(text: str) -> str:
     return '; '.join(dict.fromkeys(matches[:2]))
 
 
-def parse_deadline(deadline_text: str) -> tuple[str, int | None, bool]:
-    """Parse upcoming English calendar deadline dates and compute <=14-day urgency flag."""
+def parse_deadline(deadline_text: str, *, require_deadline_context: bool = False) -> tuple[str, int | None, bool]:
+    """Parse calendar deadline dates and compute <=14-day urgency flag.
+
+    When `require_deadline_context=True` (used on free-text program summaries), only upcoming
+    dates near explicit deadline keywords are accepted so historical program start dates
+    (e.g. 'effective March 23, 2017') are never misreported as deadlines.
+    """
     today = datetime.now(UTC).date()
+    source = deadline_text or ''
     parsed_dates: list[date] = []
-    for m in _DATE_RE.finditer(deadline_text or ''):
+    for m in _DATE_RE.finditer(source):
+        if require_deadline_context:
+            window = source[max(0, m.start() - 90) : min(len(source), m.end() + 40)]
+            if not _DEADLINE_CONTEXT_RE.search(window):
+                continue
         try:
             dt = datetime.strptime(f'{m.group(1)} {m.group(2)} {m.group(3)}', '%B %d %Y').date()
+            if require_deadline_context and dt < today:
+                continue
             parsed_dates.append(dt)
         except ValueError:
             continue
@@ -254,7 +278,10 @@ async def fetch_agcanada_grants(client: httpx.AsyncClient) -> list[dict[str, Any
             norm_status = intake_upper or 'ACTIVE'
 
         full_offer = f'{offer_text} ({purpose_text})'.strip() if purpose_text else offer_text
-        deadline_iso, days_until, closing_soon = parse_deadline(f'{intake_raw} {offer_text}')
+        deadline_iso, days_until, closing_soon = parse_deadline(
+            f'{intake_raw} {offer_text}',
+            require_deadline_context=True,
+        )
 
         grants.append(
             {
@@ -349,7 +376,7 @@ async def fetch_ised_bbf_catalog(client: httpx.AsyncClient) -> list[dict[str, An
         prog_url = (row.get('I') or 'https://innovation.ised-isde.canada.ca/s/?language=en_CA').strip()
 
         full_summary = f'{short_desc} {long_desc}'.strip()[:1200]
-        deadline_iso, days_until, closing_soon = parse_deadline(full_summary)
+        deadline_iso, days_until, closing_soon = parse_deadline(full_summary, require_deadline_context=True)
         jurisdiction = infer_jurisdiction(org, title, default='Federal')
 
         grants.append(
