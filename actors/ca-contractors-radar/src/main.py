@@ -77,7 +77,7 @@ _PAREN_PERSON_RE = re.compile(r'^\([^()]+\)$')
 
 _CONSTRUCTION_RENA_RE = re.compile(
     r'\b('
-    r'construction|b[aâ]timent|r[eé]novation|renovation|entrepreneur|excavation|'
+    r'construction|b[aâ]timent|r[eé]novation|renovation|r[eé]no|entrepreneur|excavation|'
     r'toiture|roofing|plomberie|plumbing|heating|chauffage|ventilation|hvac|'
     r'[eé]lectri\w*|electric\w*|ma[cç]onnerie|masonry|b[eé]ton|concrete|pavage|paving|'
     r'asphalte|asphalt|charpent\w*|menuiser\w*|carpentr\w*|framing|d[eé]molition|'
@@ -91,7 +91,31 @@ _CONSTRUCTION_RENA_RE = re.compile(
     re.I,
 )
 
-_RENA_CITY_RE = re.compile(r',\s*([^,(]+?)\s*\(Qu[eé]bec\)', re.I)
+_RENA_PROV_PATTERN = (
+    r'(?:Qu[eé]bec|QC|Ontario|ON|Nouveau-Brunswick|NB|Alberta|AB|'
+    r'Colombie-Britannique|BC|Manitoba|MB|Saskatchewan|SK|Nouvelle-[EÉ]cosse|NS)'
+)
+_RENA_CITY_RE = re.compile(
+    rf',\s*([^,()]+?)\s*(?:,\s*)?(?:\(\s*)?{_RENA_PROV_PATTERN}(?:\s*\))?'
+    rf'(?:\s*,|\s+Canada|\s+[A-Z]\d[A-Z]|\s*$)',
+    re.I,
+)
+_RENA_CITY_NOCOMMA_RE = re.compile(
+    rf'\b([A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ\'\-]+)\s+(?:\(\s*)?{_RENA_PROV_PATTERN}(?:\s*\))?'
+    rf'(?:\s*,|\s+Canada|\s+[A-Z]\d[A-Z]|\s*$)',
+)
+
+
+def extract_rena_city(raw_addr: str) -> str:
+    """Extract municipality from Quebec RENA address lines with optional commas/parentheses."""
+    cleaned = clean_str(raw_addr)
+    if not cleaned:
+        return ''
+    match = _RENA_CITY_RE.search(cleaned)
+    if match:
+        return clean_str(match.group(1)).strip(',')
+    fallback = _RENA_CITY_NOCOMMA_RE.search(cleaned)
+    return clean_str(fallback.group(1)).strip(',') if fallback else ''
 
 
 def clean_str(value: Any) -> str:
@@ -533,7 +557,11 @@ def build_qc_rena_records(
     records: list[dict[str, Any]] = []
     sorted_entries = sorted(
         entries,
-        key=lambda e: (parse_iso_date(e.get('Inscription_registre')), clean_str(e.get('NEQ'))),
+        key=lambda e: (
+            parse_iso_date(e.get('Inscription_registre')),
+            1 if _CONSTRUCTION_RENA_RE.search(clean_str(e.get('Nom_entreprise'))) else 0,
+            clean_str(e.get('NEQ')),
+        ),
         reverse=True,
     )
     seen_ids: set[str] = set()
@@ -558,8 +586,7 @@ def build_qc_rena_records(
             continue
 
         raw_addr = clean_str(entry.get('Adresse'))
-        city_match = _RENA_CITY_RE.search(raw_addr)
-        city = clean_str(city_match.group(1)) if city_match else ''
+        city = extract_rena_city(raw_addr)
 
         if q_lower:
             haystack = f'{company} {neq} {city} {raw_addr} {infraction}'.lower()

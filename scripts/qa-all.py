@@ -184,6 +184,11 @@ def test_unit_logic() -> None:
     assert cr_main.classify_trade_category('BUILDING RENOVATOR', source_registry='on_toronto') == 'General / Renovation'
     assert cr_main.classify_trade_category('Trade Contractor', source_registry='bc_vancouver') == 'Specialty Trade'
     assert cr_main.classify_trade_category('Anything', source_registry='qc_rena') == 'Public Debarment / Integrity'
+    assert cr_main.extract_rena_city('230-563, BOUL. Arthur-Sauvé, Saint-Eustache Québec J7P4X5') == 'Saint-Eustache'
+    assert cr_main.extract_rena_city('3036, AV. du pont N, Alma, Québec, G8E 1R9') == 'Alma'
+    assert cr_main.extract_rena_city('48 rue de Rochebonne Blainville (Québec) J7B1W9 Canada') == 'Blainville'
+    assert cr_main.extract_rena_city('2060,avenue Joly, Montréal (Québec) Canada H2X3G9') == 'Montréal'
+    assert cr_main.is_construction_related_rena('Réno Innovation JC inc.', '')
     assert cr_main.is_construction_related_rena('9502-0335 Québec inc.', "Loi sur les relations du travail dans l'industrie de la construction")
     assert not cr_main.is_construction_related_rena('Bistro Exemple inc.', "Loi sur l'administration fiscale")
     assert cr_main.format_phone('5142245403') == '514-224-5403'
