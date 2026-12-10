@@ -46,6 +46,7 @@ ALL_ACTOR_DIRS = [
     ROOT / 'actors' / 'health-canada-noc-trials',
     ROOT / 'actors' / 'ca-municipal-bids-tenders',
     ROOT / 'actors' / 'ca-business-grants',
+    ROOT / 'actors' / 'ca-contractors-radar',
 ]
 
 
@@ -173,6 +174,31 @@ def test_unit_logic() -> None:
         if k == 'src' or k.startswith('src.'):
             del sys.modules[k]
 
+    # Contractors Radar helpers
+    sys.path.insert(0, str(ROOT / 'actors' / 'ca-contractors-radar'))
+    import src.main as cr_main  # type: ignore
+
+    assert cr_main.classify_trade_category('HEATING CONTRACTOR', source_registry='on_toronto') == 'HVAC / Heating'
+    assert cr_main.classify_trade_category('PLUMBING CONTRACTOR', source_registry='on_toronto') == 'Plumbing & Drain'
+    assert cr_main.classify_trade_category('DRIVEWAY PAVING CONTRACTOR', source_registry='on_toronto') == 'Paving & Exterior'
+    assert cr_main.classify_trade_category('BUILDING RENOVATOR', source_registry='on_toronto') == 'General / Renovation'
+    assert cr_main.classify_trade_category('Trade Contractor', source_registry='bc_vancouver') == 'Specialty Trade'
+    assert cr_main.classify_trade_category('Anything', source_registry='qc_rena') == 'Public Debarment / Integrity'
+    assert cr_main.is_construction_related_rena('9502-0335 Québec inc.', "Loi sur les relations du travail dans l'industrie de la construction")
+    assert not cr_main.is_construction_related_rena('Bistro Exemple inc.', "Loi sur l'administration fiscale")
+    assert cr_main.format_phone('5142245403') == '514-224-5403'
+    assert cr_main.extract_postal_code('35 Oak St, Toronto ON m9n1a1') == 'M9N 1A1'
+    assert cr_main.sanitize_address('<Home Based Business>') is None
+    assert cr_main.parse_int_amount('40 000.00') == 40000
+    assert "''" in cr_main.sql_escape_like("L'Abris-Toit; DROP TABLE x--")
+    assert ';' not in cr_main.sql_escape_like("test; -- /* */ %_")
+    idx = cr_main.index_rena_by_neq([{'NEQ': '1178057999', 'Inscription_registre': '2026-11-01', 'Fin_inadmissibilite': '2031-11-01', 'Infraction': 'Test RBQ'}])
+    assert '1178057999' in idx and idx['1178057999']['end'] == '2031-11-01'
+    sys.path.pop(0)
+    for k in list(sys.modules):
+        if k == 'src' or k.startswith('src.'):
+            del sys.modules[k]
+
     print('  PASS all unit tests!')
 
 
@@ -294,6 +320,16 @@ def test_offline_edge_cases() -> None:
     )
     assert len(items_g) == 1
 
+    # Contractors Radar malformed input + budget cap
+    items_c, _, _ = run_actor(
+        'actors/ca-contractors-radar',
+        'Contractors Malformed Input + Budget Cap',
+        {'mode': 'bogus', 'sources': 'qc_rbq', 'provinces': 'ZZ', 'sinceDate': 'not-a-date', 'newlyLicensedDays': 'bad', 'maxItems': 20},
+        offline_fixture=True,
+        max_total_charge_usd='4.00',
+    )
+    assert 1 <= len(items_c) < 10
+
     # Clean up storage
     for d in ALL_ACTOR_DIRS:
         st = d / 'storage'
@@ -385,6 +421,53 @@ def test_live_integration_matrix() -> None:
     gr1, _, _ = run_actor('actors/ca-business-grants', 'Grants Live Delta Drain 1', {'sources': ['ontario'], 'maxItems': 100, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bg-delta-drain'}, purge_all=True)
     gr2, _, _ = run_actor('actors/ca-business-grants', 'Grants Live Delta Drain 2 (0 dupes)', {'sources': ['ontario'], 'maxItems': 100, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bg-delta-drain'}, purge_all=False)
     assert len(gr1) >= 10 and len(gr2) == 0
+
+    # --- ACTOR 4: Canadian Contractors Radar ---
+    c_def, _, c_dt = run_actor(
+        'actors/ca-contractors-radar',
+        'Contractors Default Prefill (25 balanced)',
+        {'mode': 'all_signals', 'maxItemsPerSource': 15, 'maxItems': 25},
+    )
+    assert len(c_def) == 25 and c_dt < 30.0
+    assert len({r['province'] for r in c_def}) == 4, f'Expected all 4 provinces in balanced run, got { {r["province"] for r in c_def} }'
+    c_flag, _, _ = run_actor(
+        'actors/ca-contractors-radar',
+        'Contractors QC RBQ Restricted + RENA Cross-Link',
+        {'mode': 'flagged_enforcement', 'sources': ['qc_rbq'], 'maxItems': 15},
+    )
+    assert len(c_flag) >= 5 and all(r['isFlagged'] for r in c_flag)
+    assert any(r['isDebarredOnRena'] for r in c_flag), 'Expected NEQ cross-link hits between QC RBQ restricted and RENA!'
+    c_tor, _, _ = run_actor(
+        'actors/ca-contractors-radar',
+        'Contractors Toronto Cancelled',
+        {'mode': 'flagged_enforcement', 'sources': ['on_toronto'], 'maxItems': 10},
+    )
+    assert len(c_tor) >= 5 and all(r['normalizedStatus'] == 'CANCELLED' for r in c_tor)
+    c_new, _, _ = run_actor(
+        'actors/ca-contractors-radar',
+        'Contractors Newly Licensed (AB + BC)',
+        {'mode': 'newly_licensed', 'sources': ['ab_calgary', 'ab_edmonton', 'bc_vancouver'], 'newlyLicensedDays': 90, 'maxItems': 12},
+    )
+    assert len(c_new) == 12 and all(r['isNewlyLicensed'] for r in c_new)
+    c_empty, _, _ = run_actor(
+        'actors/ca-contractors-radar',
+        'Contractors Zero-Match Query',
+        {'sources': ['ab_calgary', 'bc_vancouver'], 'query': 'zzz_nonexistent_contractor_99999', 'maxItems': 5},
+    )
+    assert len(c_empty) == 0
+    cd1, _, _ = run_actor(
+        'actors/ca-contractors-radar',
+        'Contractors Live Delta Drain 1',
+        {'mode': 'flagged_enforcement', 'sources': ['qc_rbq'], 'maxItems': 100, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-cr-delta-drain'},
+        purge_all=True,
+    )
+    cd2, _, _ = run_actor(
+        'actors/ca-contractors-radar',
+        'Contractors Live Delta Drain 2 (0 dupes)',
+        {'mode': 'flagged_enforcement', 'sources': ['qc_rbq'], 'maxItems': 100, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-cr-delta-drain'},
+        purge_all=False,
+    )
+    assert len(cd1) >= 10 and len(cd2) == 0
 
     for d in ALL_ACTOR_DIRS:
         st = d / 'storage'

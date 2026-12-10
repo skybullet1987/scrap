@@ -1,6 +1,6 @@
 """Automated Apify Actor Provisioner, Cloud Builder & 6-Tier PPE Pricing Sync.
 
-Creates or updates all 3 Canadian PPE Actors in Apify Console directly from
+Creates or updates all Canadian PPE Actors in Apify Console directly from
 https://github.com/skybullet1987/scrap.git, sets LIMITED_PERMISSIONS, 256 MB RAM,
 Store SEO metadata, categories, example inputs, and all 6 tiered PPE pricing levels
 (FREE, BRONZE, SILVER, GOLD, PLATINUM, DIAMOND) while omitting apify-default-dataset-item.
@@ -128,6 +128,40 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
             'DIAMOND': 0.0070,
         },
     },
+    {
+        'slug': 'ca-contractors-radar',
+        'default_memory_mbytes': 256,
+        'title': 'Canadian Contractors License & Suspension Radar',
+        'description': (
+            'Tracks newly licensed, restricted, cancelled, inactive, and publicly debarred Canadian '
+            'construction & trade contractors across Quebec (RBQ + surety bonds + RENA NEQ cross-link), '
+            'Toronto, Calgary, Edmonton, and Vancouver with daily status-flip delta alerts.'
+        ),
+        'seo_title': 'Canadian Contractors License & Suspension API',
+        'seo_description': (
+            'Monitor newly licensed, restricted, cancelled & debarred Canadian contractors across '
+            'Quebec RBQ, RENA, Toronto, Calgary, Edmonton & Vancouver.'
+        ),
+        'categories': ['LEAD_GENERATION', 'BUSINESS', 'AUTOMATION'],
+        'example_input': {
+            'mode': 'all_signals',
+            'sources': ['qc_rbq', 'qc_rena', 'on_toronto', 'ab_calgary', 'ab_edmonton', 'bc_vancouver'],
+            'maxItemsPerSource': 25,
+            'maxItems': 25,
+            'onlyNewSinceLastRun': False,
+        },
+        'start_price_usd': 0.015,
+        'result_event_title': 'Verified contractor licence / enforcement signal',
+        'result_event_description': 'Charged per verified newly licensed, restricted, cancelled, or debarred Canadian contractor record.',
+        'result_tiers_usd': {
+            'FREE': 0.0150,
+            'BRONZE': 0.0135,
+            'SILVER': 0.0120,
+            'GOLD': 0.0105,
+            'PLATINUM': 0.0105,
+            'DIAMOND': 0.0105,
+        },
+    },
 ]
 
 
@@ -211,7 +245,7 @@ def sync_actors(*, dry_run: bool, only_slug: str | None, trigger_build: bool, ap
                 f"start=${cfg['start_price_usd']:.3f} | "
                 f"FREE=${cfg['result_tiers_usd']['FREE']:.4f} -> GOLD+=${cfg['result_tiers_usd']['GOLD']:.4f}"
             )
-        print('DRY-RUN PASSED: All 3 Actor manifests & 6-tier PPE payloads match Apify OpenAPI models!')
+        print(f'DRY-RUN PASSED: All {len(selected)} Actor manifests & 6-tier PPE payloads match Apify OpenAPI models!')
         return
 
     token = os.getenv('APIFY_TOKEN', '').strip()

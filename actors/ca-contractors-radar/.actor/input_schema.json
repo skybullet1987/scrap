@@ -1,0 +1,143 @@
+{
+  "title": "Canadian Contractors License & Suspension Radar Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Radar Mode",
+      "sectionCaption": "Registries & Signal Filters",
+      "sectionDescription": "Select whether to monitor both newly licensed contractors and enforcement/cancellation signals, filter by registry or province, and narrow by trade category or issue/event date.",
+      "type": "string",
+      "description": "Controls which licensing signals are returned: 'all_signals' returns a balanced mix of newly licensed, restricted, debarred, and cancelled records; 'newly_licensed' targets fresh licences issued within newlyLicensedDays; 'flagged_enforcement' targets restricted, debarred, cancelled, inactive, closing, and renewal-at-risk contractors.",
+      "editor": "select",
+      "enum": ["all_signals", "newly_licensed", "flagged_enforcement"],
+      "enumTitles": [
+        "All Signals (Newly Licensed + Flagged)",
+        "Newly Licensed Only",
+        "Flagged / Restricted / Debarred / Cancelled"
+      ],
+      "default": "all_signals",
+      "prefill": "all_signals"
+    },
+    "sources": {
+      "title": "Official Registries",
+      "type": "array",
+      "description": "Official Canadian provincial and municipal open-data contractor registries to query.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["qc_rbq", "qc_rena", "on_toronto", "ab_calgary", "ab_edmonton", "bc_vancouver"]
+      },
+      "default": ["qc_rbq", "qc_rena", "on_toronto", "ab_calgary", "ab_edmonton", "bc_vancouver"],
+      "prefill": ["qc_rbq", "qc_rena", "on_toronto", "ab_calgary", "ab_edmonton", "bc_vancouver"]
+    },
+    "provinces": {
+      "title": "Province Filter (Optional)",
+      "type": "array",
+      "description": "Restrict results to selected Canadian provinces. Leave empty to include all selected registries.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["QC", "ON", "AB", "BC"]
+      },
+      "prefill": []
+    },
+    "tradeCategory": {
+      "title": "Trade Category Filter (Optional)",
+      "type": "array",
+      "description": "Filter by normalized construction trade or enforcement category.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "General / Renovation",
+          "Plumbing & Drain",
+          "HVAC / Heating",
+          "Paving & Exterior",
+          "Specialty Trade",
+          "Public Debarment / Integrity"
+        ]
+      },
+      "prefill": []
+    },
+    "query": {
+      "title": "Keyword / Entity Search (Optional)",
+      "type": "string",
+      "description": "Optional case-insensitive filter across company name, operating name, licence number, NEQ, city, trade category, surety bond provider, and enforcement reason (e.g., 'roofing', 'plumbing', 'Montreal', 'APCHQ').",
+      "editor": "textfield",
+      "prefill": ""
+    },
+    "sinceDate": {
+      "title": "Minimum Event Date (YYYY-MM-DD)",
+      "type": "string",
+      "description": "Optional ISO date filter (YYYY-MM-DD). Emits only records whose primary radar date (issue, restriction start, cancellation, or debarment date) is on or after this date.",
+      "editor": "textfield",
+      "prefill": ""
+    },
+    "newlyLicensedDays": {
+      "title": "Newly Licensed Window (Days)",
+      "type": "integer",
+      "description": "Number of calendar days back from today used to flag isNewlyLicensed=true and filter 'newly_licensed' mode.",
+      "minimum": 1,
+      "maximum": 3650,
+      "default": 90,
+      "prefill": 90
+    },
+    "constructionOnlyRena": {
+      "title": "Construction-Only Quebec RENA Debarments",
+      "type": "boolean",
+      "description": "When true, limits standalone qc_rena public-contract debarment records to construction-sector statutes (RBQ/CCQ) or construction/trade business names. Set false to emit the full RENA debarment registry.",
+      "default": true,
+      "prefill": true
+    },
+    "excludeSoleProprietors": {
+      "title": "Exclude Identifiable Sole Proprietors (B2B Only)",
+      "type": "boolean",
+      "description": "When true, filters out entries explicitly marked as individual sole proprietorships (e.g., Quebec NEQ starting with '22', RBQ 'Personne physique', or natural-person Vancouver filings without a trade name).",
+      "default": false,
+      "prefill": false
+    },
+    "maxItemsPerSource": {
+      "title": "Max Candidates Per Registry",
+      "sectionCaption": "Run Limits & Scheduled Delta Alerts",
+      "sectionDescription": "Balance output volume across registries and turn on delta mode so daily or weekly schedules emit only newly licensed firms and status transitions (e.g., ACTIVE to RESTRICTED or CANCELLED).",
+      "type": "integer",
+      "description": "Maximum candidate records fetched per selected official registry before merging and capping at maxItems.",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 25,
+      "prefill": 25
+    },
+    "maxItems": {
+      "title": "Maximum Items",
+      "type": "integer",
+      "description": "Maximum number of billable result-item contractor records emitted per run.",
+      "minimum": 1,
+      "maximum": 5000,
+      "default": 25,
+      "prefill": 25
+    },
+    "onlyNewSinceLastRun": {
+      "title": "Alerts / Delta Mode (New Licences & Status Flips)",
+      "type": "boolean",
+      "description": "Persists seen recordId -> status/date/debarment fingerprints in stateKey and emits only newly licensed contractors, newly restricted/cancelled licences, or status transitions.",
+      "default": false,
+      "prefill": false
+    },
+    "stateKey": {
+      "title": "Delta State Store Name",
+      "type": "string",
+      "description": "Named Key-Value Store used to persist delta tracking fingerprints across scheduled runs.",
+      "editor": "textfield",
+      "default": "ca-contractors-radar-delta",
+      "prefill": "ca-contractors-radar-delta"
+    },
+    "selfCheck": {
+      "title": "Upstream Health Self-Check (Unbilled)",
+      "type": "boolean",
+      "description": "Checks live reachability of the selected official open-data APIs without emitting billable result-item records.",
+      "default": false
+    }
+  },
+  "required": []
+}

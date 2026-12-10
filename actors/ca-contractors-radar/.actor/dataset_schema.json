@@ -1,0 +1,98 @@
+{
+  "actorSpecification": 1,
+  "title": "Canadian Contractor Licence & Enforcement Record",
+  "description": "Normalized Canadian construction/trade contractor licensing, surety bond, cancellation, restriction, or public-contract debarment record.",
+  "fields": {
+    "type": "object",
+    "properties": {
+      "recordId": { "type": "string", "title": "Record ID" },
+      "sourceRegistry": { "type": "string", "title": "Source Registry Code" },
+      "registryName": { "type": "string", "title": "Official Licensing Authority" },
+      "companyName": { "type": "string", "title": "Company / Legal Name" },
+      "operatingName": { "type": "string", "title": "Operating / Trade Name (DBA)" },
+      "licenceNumber": { "type": "string", "title": "Licence Number" },
+      "businessNumber": { "type": "string", "title": "Business Registry ID (e.g. NEQ)" },
+      "province": { "type": "string", "title": "Province" },
+      "city": { "type": "string", "title": "City / Municipality" },
+      "region": { "type": "string", "title": "Region / Ward / District" },
+      "address": { "type": "string", "title": "Commercial Address" },
+      "postalCode": { "type": "string", "title": "Postal Code" },
+      "normalizedStatus": { "type": "string", "title": "Normalized Status" },
+      "rawStatus": { "type": "string", "title": "Official Registry Status" },
+      "signalType": { "type": "string", "title": "Radar Signal Type" },
+      "isFlagged": { "type": "boolean", "title": "Flagged (Enforcement / Risk)" },
+      "isNewlyLicensed": { "type": "boolean", "title": "Newly Licensed" },
+      "isDebarredOnRena": { "type": "boolean", "title": "Cross-Linked on Quebec RENA Debarment List" },
+      "tradeCategory": { "type": "string", "title": "Normalized Trade Category" },
+      "rawCategories": { "type": "string", "title": "Raw Trade Categories / Subcategories" },
+      "legalForm": { "type": "string", "title": "Legal Form / Licence Type" },
+      "issueDate": { "type": "string", "title": "Issue Date (YYYY-MM-DD)" },
+      "expiryOrRenewalDate": { "type": "string", "title": "Expiry / Annual Renewal Date (YYYY-MM-DD)" },
+      "eventDate": { "type": "string", "title": "Primary Radar Event Date (YYYY-MM-DD)" },
+      "restrictionStartDate": { "type": "string", "title": "Restriction / Debarment Start (YYYY-MM-DD)" },
+      "restrictionEndDate": { "type": "string", "title": "Restriction / Debarment End (YYYY-MM-DD)" },
+      "enforcementReason": { "type": "string", "title": "Enforcement / Restriction / Condition Summary" },
+      "suretyBondProvider": { "type": "string", "title": "Surety Bond Provider (RBQ)" },
+      "suretyBondAmountCad": { "type": ["integer", "null"], "title": "Surety Bond Amount (CAD)" },
+      "employeeCount": { "type": ["integer", "null"], "title": "Reported Employees (Vancouver)" },
+      "businessPhone": { "type": "string", "title": "Business Phone" },
+      "contactEmail": { "type": "string", "title": "Business Email (PIPEDA-Sanitized)" },
+      "sourceUrl": { "type": "string", "format": "uri", "title": "Official Registry URL" },
+      "extractedAt": { "type": "string", "title": "Extracted At (ISO-8601)" },
+      "dataLicense": { "type": "string", "title": "Data Licence & Attribution" }
+    },
+    "required": [
+      "recordId",
+      "sourceRegistry",
+      "registryName",
+      "companyName",
+      "province",
+      "normalizedStatus",
+      "rawStatus",
+      "signalType",
+      "isFlagged",
+      "isNewlyLicensed",
+      "isDebarredOnRena",
+      "tradeCategory",
+      "sourceUrl",
+      "extractedAt",
+      "dataLicense"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "companyName",
+          "province",
+          "city",
+          "signalType",
+          "normalizedStatus",
+          "tradeCategory",
+          "eventDate",
+          "licenceNumber",
+          "isDebarredOnRena",
+          "suretyBondAmountCad",
+          "sourceUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "companyName": { "label": "Contractor", "format": "text" },
+          "province": { "label": "Prov", "format": "text" },
+          "city": { "label": "City", "format": "text" },
+          "signalType": { "label": "Signal", "format": "text" },
+          "normalizedStatus": { "label": "Status", "format": "text" },
+          "tradeCategory": { "label": "Trade", "format": "text" },
+          "eventDate": { "label": "Event Date", "format": "date" },
+          "licenceNumber": { "label": "Licence #", "format": "text" },
+          "isDebarredOnRena": { "label": "RENA", "format": "boolean" },
+          "suretyBondAmountCad": { "label": "Bond (CAD)", "format": "number" },
+          "sourceUrl": { "label": "Source", "format": "link" }
+        }
+      }
+    }
+  }
+}

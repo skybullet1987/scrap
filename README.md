@@ -9,6 +9,7 @@ Monorepo for building, testing, and deploying lightweight (`256 MB`–`512 MB` R
 | **1. Health Canada NOC & Clinical Trials Joined Monitor** | `https://github.com/skybullet1987/scrap.git#main:actors/health-canada-noc-trials` | `512 MB` | **$6.00 / 1,000** (`+$0.012` start) |
 | **2. Canadian Municipal `*.bidsandtenders.ca` Aggregator (55 Portals)** | `https://github.com/skybullet1987/scrap.git#main:actors/ca-municipal-bids-tenders` | `256 MB` | **$8.00 / 1,000** Base / **$6.00 / 1,000** Gold (`+$0.015` start) |
 | **3. Canadian Federal & Provincial Business Grants Watch** | `https://github.com/skybullet1987/scrap.git#main:actors/ca-business-grants` | `256 MB` | **$10.00 / 1,000** (`+$0.015` start) |
+| **4. Canadian Contractors License & Suspension Radar** | `https://github.com/skybullet1987/scrap.git#main:actors/ca-contractors-radar` | `256 MB` | **$15.00 / 1,000** Base / **$10.50 / 1,000** Gold+ (`+$0.015` start) |
 
 ## Repository Structure
 
@@ -18,7 +19,8 @@ Monorepo for building, testing, and deploying lightweight (`256 MB`–`512 MB` R
 ├── actors/
 │   ├── health-canada-noc-trials/       # Actor #1: Health Canada NOC + Clinical Trials Joined Monitor
 │   ├── ca-municipal-bids-tenders/      # Actor #2: 55-Portal Canadian *.bidsandtenders.ca Aggregator
-│   └── ca-business-grants/             # Actor #3: Federal & Provincial Canadian Business Grants Watch
+│   ├── ca-business-grants/             # Actor #3: Federal & Provincial Canadian Business Grants Watch
+│   └── ca-contractors-radar/           # Actor #4: Newly Licensed, Restricted & Debarred Canadian Contractors Radar
 ├── scripts/
 │   ├── new-actor.ps1                   # Scaffolds a new Actor in actors/<slug> from the master PPE template
 │   ├── sync-apify-actors.py            # 1-command Apify deploy, Cloud build & 6-tier PPE pricing sync (FREE..DIAMOND)
