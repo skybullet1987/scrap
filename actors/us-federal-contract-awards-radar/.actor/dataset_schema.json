@@ -1,0 +1,89 @@
+{
+  "actorSpecification": 1,
+  "title": "US Federal / SLED Contract Award & Recompete Record",
+  "description": "Normalized US federal (USAspending.gov) or state (Texas DIR / NY State Authorities) contract award or expiring recompete record.",
+  "fields": {
+    "type": "object",
+    "properties": {
+      "recordId": { "type": "string", "title": "Record ID" },
+      "sourcePortal": { "type": "string", "title": "Source Portal Code" },
+      "governmentLevel": { "type": "string", "title": "Level (Federal / State)" },
+      "awardId": { "type": "string", "title": "Contract / Award / PO Number" },
+      "awardType": { "type": "string", "title": "Award / Vehicle Type" },
+      "signalType": { "type": "string", "title": "Radar Signal Type" },
+      "isExpiringRecompete": { "type": "boolean", "title": "In Expiring Recompete Window" },
+      "recompeteWindow": { "type": "string", "title": "Recompete Bucket (<=90d / 91-180d / 181-365d)" },
+      "awardingAgency": { "type": "string", "title": "Awarding Agency / Authority" },
+      "awardingSubAgency": { "type": "string", "title": "Sub-Agency / Division" },
+      "recipientName": { "type": "string", "title": "Incumbent / Recipient Vendor" },
+      "recipientUei": { "type": "string", "title": "Recipient SAM UEI" },
+      "awardAmountUsd": { "type": ["integer", "null"], "title": "Award Amount (USD)" },
+      "naicsCode": { "type": "string", "title": "NAICS Code" },
+      "naicsDescription": { "type": "string", "title": "NAICS / Category Description" },
+      "description": { "type": "string", "title": "Scope / Award Description" },
+      "procurementProcess": { "type": "string", "title": "Procurement Method / Subtype" },
+      "smallBusinessFlag": { "type": "string", "title": "MWBE / HUB / Set-Aside Note" },
+      "startDate": { "type": "string", "title": "Award / Start Date (YYYY-MM-DD)" },
+      "endDate": { "type": "string", "title": "Period of Performance End Date (YYYY-MM-DD)" },
+      "daysUntilExpiration": { "type": ["integer", "null"], "title": "Days Until Expiration" },
+      "state": { "type": "string", "title": "State Code" },
+      "city": { "type": "string", "title": "City" },
+      "contactEmail": { "type": "string", "title": "Contract / Vendor Email (Sanitized)" },
+      "agencyContactEmail": { "type": "string", "title": "Agency Contract Manager Email" },
+      "sourceUrl": { "type": "string", "format": "uri", "title": "Official Award URL" },
+      "extractedAt": { "type": "string", "title": "Extracted At (ISO-8601)" },
+      "dataLicense": { "type": "string", "title": "Data Source & Licence Attribution" }
+    },
+    "required": [
+      "recordId",
+      "sourcePortal",
+      "governmentLevel",
+      "awardId",
+      "awardType",
+      "signalType",
+      "isExpiringRecompete",
+      "awardingAgency",
+      "recipientName",
+      "description",
+      "sourceUrl",
+      "extractedAt",
+      "dataLicense"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "governmentLevel",
+          "signalType",
+          "recipientName",
+          "awardingAgency",
+          "awardAmountUsd",
+          "naicsCode",
+          "state",
+          "startDate",
+          "endDate",
+          "daysUntilExpiration",
+          "sourceUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "governmentLevel": { "label": "Level", "format": "text" },
+          "signalType": { "label": "Signal", "format": "text" },
+          "recipientName": { "label": "Incumbent / Vendor", "format": "text" },
+          "awardingAgency": { "label": "Agency", "format": "text" },
+          "awardAmountUsd": { "label": "Value (USD)", "format": "number" },
+          "naicsCode": { "label": "NAICS", "format": "text" },
+          "state": { "label": "State", "format": "text" },
+          "startDate": { "label": "Start", "format": "date" },
+          "endDate": { "label": "Ends", "format": "date" },
+          "daysUntilExpiration": { "label": "Days Left", "format": "number" },
+          "sourceUrl": { "label": "Award", "format": "link" }
+        }
+      }
+    }
+  }
+}

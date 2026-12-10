@@ -47,6 +47,10 @@ ALL_ACTOR_DIRS = [
     ROOT / 'actors' / 'ca-municipal-bids-tenders',
     ROOT / 'actors' / 'ca-business-grants',
     ROOT / 'actors' / 'ca-contractors-radar',
+    ROOT / 'actors' / 'na-building-permits-radar',
+    ROOT / 'actors' / 'us-contractors-license-radar',
+    ROOT / 'actors' / 'global-regulatory-recalls-watch',
+    ROOT / 'actors' / 'us-federal-contract-awards-radar',
 ]
 
 
@@ -204,6 +208,69 @@ def test_unit_logic() -> None:
         if k == 'src' or k.startswith('src.'):
             del sys.modules[k]
 
+    # Actor #5: North American Building Permits helpers
+    sys.path.insert(0, str(ROOT / 'actors' / 'na-building-permits-radar'))
+    import src.main as bp_main  # type: ignore
+
+    assert bp_main.valuation_tier(1_500_000) == 'MEGA_1M_PLUS'
+    assert bp_main.valuation_tier(300_000) == 'HIGH_250K_TO_1M'
+    assert bp_main.valuation_tier(50_000) == 'MID_50K_TO_250K'
+    assert bp_main.classify_property_class('Commercial', 'Restaurant') == 'Commercial'
+    assert bp_main.classify_property_class('Multifamily 8 units') == 'Multifamily'
+    tags, is_sev = bp_main.detect_signal_tags('New construction with rooftop solar PV and heat pump HVAC')
+    assert is_sev and 'Solar / EV' in tags and 'HVAC / Mechanical' in tags and 'New Construction' in tags
+    assert bp_main.clean_str('"TURNER CONSTRUCTION CO"') == 'TURNER CONSTRUCTION CO'
+    sys.path.pop(0)
+    for k in list(sys.modules):
+        if k == 'src' or k.startswith('src.'):
+            del sys.modules[k]
+
+    # Actor #6: US State Licensed Contractors helpers
+    sys.path.insert(0, str(ROOT / 'actors' / 'us-contractors-license-radar'))
+    import src.main as uc_main  # type: ignore
+
+    assert uc_main.parse_us_date('11/01/2027') == '2027-11-01'
+    assert uc_main.parse_us_date('2026-12-10T00:00:00.000') == '2026-12-10'
+    assert uc_main.classify_us_trade('A/C Contractor') == 'HVAC / Air Conditioning'
+    assert uc_main.classify_us_trade('Electrical Contractor') == 'Electrical'
+    assert uc_main.normalize_us_status('SUSPENDED') == ('SUSPENDED', True)
+    assert uc_main.normalize_us_status('ACTIVE', bond_issue=True) == ('BOND_ALERT', True)
+    assert uc_main.format_zip('064683005') == '06468-3005'
+    sys.path.pop(0)
+    for k in list(sys.modules):
+        if k == 'src' or k.startswith('src.'):
+            del sys.modules[k]
+
+    # Actor #7: Regulatory Recalls & Debarment helpers
+    sys.path.insert(0, str(ROOT / 'actors' / 'global-regulatory-recalls-watch'))
+    import src.main as rr_main  # type: ignore
+
+    assert rr_main.parse_any_date('20261202') == '2026-12-02'
+    assert rr_main.parse_any_date('Thu, 03 Dec 2026 14:00:00 GMT') == '2026-12-03'
+    assert rr_main.normalize_severity('Class I') == 'CRITICAL_CLASS_I'
+    assert rr_main.normalize_severity('Class II') == 'HIGH_CLASS_II'
+    assert rr_main.normalize_severity('Class III') == 'MODERATE_CLASS_III'
+    assert rr_main.normalize_status('Terminated') == 'CLOSED'
+    assert rr_main.extract_first_email('Email support@soundcore.com today') == 'support@soundcore.com'
+    sys.path.pop(0)
+    for k in list(sys.modules):
+        if k == 'src' or k.startswith('src.'):
+            del sys.modules[k]
+
+    # Actor #8: US Federal & SLED Contract Awards helpers
+    sys.path.insert(0, str(ROOT / 'actors' / 'us-federal-contract-awards-radar'))
+    import src.main as fc_main  # type: ignore
+
+    assert fc_main.compute_recompete_bucket(30) == '<=90d'
+    assert fc_main.compute_recompete_bucket(150) == '91-180d'
+    assert fc_main.compute_recompete_bucket(300) == '181-365d'
+    assert fc_main.compute_recompete_bucket(-5) is None
+    assert fc_main.parse_usd_int('1,157,249.92') == 1157250
+    sys.path.pop(0)
+    for k in list(sys.modules):
+        if k == 'src' or k.startswith('src.'):
+            del sys.modules[k]
+
     print('  PASS all unit tests!')
 
 
@@ -334,6 +401,15 @@ def test_offline_edge_cases() -> None:
         max_total_charge_usd='4.00',
     )
     assert 1 <= len(items_c) < 10
+
+    for slug, label, bad_in in (
+        ('na-building-permits-radar', 'Permits Malformed Input + Budget Cap', {'sources': 'us_austin', 'minValuation': 'bad', 'countries': 'XX', 'maxItems': 20}),
+        ('us-contractors-license-radar', 'US Contractors Malformed Input + Budget Cap', {'mode': 'bogus', 'sources': 'us_wa_lni', 'minBondAmountUsd': 'oops', 'maxItems': 20}),
+        ('global-regulatory-recalls-watch', 'Recalls Malformed Input + Budget Cap', {'sources': 'us_cpsc', 'sinceDate': 'bad', 'maxItems': 20}),
+        ('us-federal-contract-awards-radar', 'Federal Contracts Malformed Input + Budget Cap', {'mode': 'bogus', 'naicsCodes': 'abc', 'minAwardAmountUsd': 'nan', 'maxItems': 20}),
+    ):
+        res, _, _ = run_actor(f'actors/{slug}', label, bad_in, offline_fixture=True, max_total_charge_usd='4.00')
+        assert 1 <= len(res) < 10
 
     # Clean up storage
     for d in ALL_ACTOR_DIRS:
@@ -473,6 +549,30 @@ def test_live_integration_matrix() -> None:
         purge_all=False,
     )
     assert len(cd1) >= 10 and len(cd2) == 0
+
+    # --- ACTOR 5: US & Canada Building Permits ---
+    p_def, _, _ = run_actor('actors/na-building-permits-radar', 'Permits Default Prefill (25)', {'minValuation': 50000, 'maxItemsPerSource': 10, 'maxItems': 25})
+    assert len(p_def) == 25 and {'US', 'CA'} == {r['country'] for r in p_def}
+    p_sc, _, _ = run_actor('actors/na-building-permits-radar', 'Permits Self-Check (9 metros)', {'selfCheck': True})
+    assert len(p_sc) == 0
+
+    # --- ACTOR 6: US State Licensed & Bonded Contractors ---
+    u_def, _, _ = run_actor('actors/us-contractors-license-radar', 'US Contractors Default Prefill (25)', {'mode': 'all_signals', 'maxItemsPerSource': 15, 'maxItems': 25})
+    assert len(u_def) == 25 and len({r['licensingState'] for r in u_def}) >= 4
+    u_sc, _, _ = run_actor('actors/us-contractors-license-radar', 'US Contractors Self-Check (5 registries)', {'selfCheck': True})
+    assert len(u_sc) == 0
+
+    # --- ACTOR 7: US & Global Regulatory Recalls & Debarment ---
+    r_def, _, _ = run_actor('actors/global-regulatory-recalls-watch', 'Recalls Default Prefill (25)', {'maxItemsPerSource': 15, 'maxItems': 25})
+    assert len(r_def) == 25 and len({r['sourceFeed'] for r in r_def}) >= 6
+    r_sc, _, _ = run_actor('actors/global-regulatory-recalls-watch', 'Recalls Self-Check (7 feeds)', {'selfCheck': True})
+    assert len(r_sc) == 0
+
+    # --- ACTOR 8: US Federal & Expiring Contract Awards ---
+    f_def, _, _ = run_actor('actors/us-federal-contract-awards-radar', 'Federal Contracts Default Prefill (25)', {'mode': 'all_signals', 'maxItemsPerSource': 15, 'maxItems': 25})
+    assert len(f_def) == 25 and {'Federal', 'State'} == {r['governmentLevel'] for r in f_def}
+    f_sc, _, _ = run_actor('actors/us-federal-contract-awards-radar', 'Federal Contracts Self-Check (4 APIs)', {'selfCheck': True})
+    assert len(f_sc) == 0
 
     for d in ALL_ACTOR_DIRS:
         st = d / 'storage'

@@ -1,0 +1,141 @@
+# US State Licensed & Bonded Contractors Radar
+
+Extracts **350,000+ licensed, bonded, insured, expiring, suspended, and revoked US construction and trade contractors**—plus **cancelled and impaired surety bond alerts**—from **5 live official US state open-data registries** (**Washington L&I**, **Washington L&I Surety Bond Registry**, **Oregon CCB**, **Texas TDLR**, and **Connecticut DCP**) in a single lightweight `256 MB` pure-HTTP Pay-Per-Event Actor.
+
+## Why Use This Actor?
+
+- **Five Official State Datasets Unified (Zero Proxies, Zero API Keys):**
+  - **`us_wa_lni`** — Washington State Dept. of Labor & Industries (`161,000+` contractors: `76,000+` Active, `61,000+` Expired, `9,600+` **Suspended**, `4,600+` Out of Business), **cross-linked live** by licence number with Washington's Surety Bond registry.
+  - **`us_wa_bond_alerts`** — Direct feed of Washington State **cancelled, impaired, or expiring-soon surety bonds** (carrier name, USD bond amount, cancellation/expiration dates).
+  - **`us_or_ccb`** — Oregon Construction Contractors Board active licences with **both surety bond carrier/USD amount AND General Liability insurance carrier/USD coverage + expiry dates**.
+  - **`us_tx_tdlr`** — Texas Dept. of Licensing & Regulation (`36,400+` A/C HVAC, Electrical, Appliance Installation, Electrical Sign, and Elevator Contractors).
+  - **`us_ct_dcp`** — Connecticut Dept. of Consumer Protection (`136,000+` Home Improvement Contractors: `24,700+` Active, plus Suspended, Revoked, Denied, and Active Under Review).
+- **Built for Commercial Insurance, Surety Underwriters, Lenders & B2B Lead Gen:** Target newly licensed LLCs needing first-year policies (`newly_licensed`), policies/licences renewing within 60 days (`expiring_soon`), or suspended licences and cancelled surety bonds for vendor-risk compliance (`flagged_enforcement`).
+- **Business-Focused Privacy Controls:** Intentionally omits individual principal / RMI / owner personal-name columns and scrubs consumer webmail addresses if encountered.
+
+## Connect Instantly via Apify MCP Server (AI Agents & IDEs)
+
+```text
+https://mcp.apify.com/?tools=fetch-actor-details,skybullet/us-contractors-license-radar
+```
+
+Example `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "us-contractors-license-radar": {
+      "url": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet/us-contractors-license-radar"
+    }
+  }
+}
+```
+
+## Pricing (Transparent Pay-Per-Event, Zero Hidden Usage Fees)
+
+| Event | Description | Free | Bronze (Starter) | Silver (Scale) | Gold+ (Business / Enterprise) |
+|---|---|---:|---:|---:|---:|
+| `apify-actor-start` | Flat run start event | `$0.015` | `$0.015` | `$0.015` | `$0.015` |
+| `result-item` | Per verified US contractor / bond signal record | `$15.00 / 1k` (`$0.0150`) | `$13.50 / 1k` (`$0.0135`) | `$12.00 / 1k` (`$0.0120`) | `$10.50 / 1k` (`$0.0105`) |
+
+- **Zero `result-item` charges** on unchanged delta runs or `selfCheck: true` checks.
+
+## Sample Input
+
+```json
+{
+  "mode": "all_signals",
+  "sources": ["us_wa_lni", "us_wa_bond_alerts", "us_or_ccb", "us_tx_tdlr", "us_ct_dcp"],
+  "states": [],
+  "tradeCategory": [],
+  "query": "",
+  "newlyLicensedDays": 90,
+  "expiringWithinDays": 60,
+  "minBondAmountUsd": 0,
+  "maxItemsPerSource": 25,
+  "maxItems": 25,
+  "onlyNewSinceLastRun": true,
+  "stateKey": "us-contractors-license-delta"
+}
+```
+
+### Input Parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `mode` | string | `"all_signals"` | `"all_signals"`, `"newly_licensed"`, `"flagged_enforcement"` (suspended, revoked, denied, under review, cancelled/impaired bond), or `"expiring_soon"` (licence/bond/insurance renewals). |
+| `sources` | array | All 5 sources | Official state APIs: `us_wa_lni`, `us_wa_bond_alerts`, `us_or_ccb`, `us_tx_tdlr`, `us_ct_dcp`. |
+| `states` | array | `[]` | Optional 2-letter US state filter (matches `state` or `licensingState`). |
+| `tradeCategory` | array | `[]` | Filter by normalized trade (`General / Home Improvement`, `Electrical`, `HVAC / Air Conditioning`, `Plumbing & Mechanical`, `Roofing & Exterior`, `Painting & Finishing`, `Elevator / Industrial`, `Specialty Trade`). |
+| `query` | string | `""` | Keyword filter across business name, licence number, WA UBI, city, county, specialty, bond carrier, or GL insurer. |
+| `newlyLicensedDays` | integer | `90` | Lookback window in days (`1`–`3650`) for `isNewlyLicensed` and `newly_licensed` mode. |
+| `expiringWithinDays` | integer | `60` | Lookahead window in days (`1`–`730`) for `expiring_soon` mode. |
+| `minBondAmountUsd` | integer | `0` | Minimum USD surety bond filter (`us_wa_lni`, `us_wa_bond_alerts`, `us_or_ccb`). |
+| `maxItemsPerSource` | integer | `25` | Candidate cap per state registry before interleaving (`1`–`1000`). |
+| `maxItems` | integer | `25` | Max billable `result-item` records emitted per run (`1`–`5000`). |
+| `onlyNewSinceLastRun` | boolean | `false` | Delta mode emitting only newly licensed contractors, bond cancellations, or status/expiration transitions. |
+| `stateKey` | string | `"us-contractors-license-delta"` | Named Key-Value Store for scheduled delta tracking. |
+| `selfCheck` | boolean | `false` | Unbilled live reachability check across selected state registries. |
+
+## Sample Output
+
+```json
+{
+  "recordId": "US-OR-238289",
+  "sourceRegistry": "us_or_ccb",
+  "registryName": "Oregon Construction Contractors Board (CCB)",
+  "licensingState": "OR",
+  "companyName": "RESPECT THE SIGN LLC",
+  "licenceNumber": "238289",
+  "entityType": "Nonexempt",
+  "tradeCategory": "Specialty Trade",
+  "rawLicenseType": "Residential Specialty Contractor",
+  "normalizedStatus": "ACTIVE",
+  "rawStatus": "Active (Bonded & Insured)",
+  "signalType": "ACTIVE_LICENSED",
+  "isFlagged": false,
+  "isNewlyLicensed": false,
+  "bondImpairedOrCancelled": false,
+  "issueDate": "2021-11-01",
+  "expirationDate": "2027-11-01",
+  "daysUntilExpiration": 326,
+  "eventDate": "2021-11-01",
+  "bondCompany": "WESTERN SURETY COMPANY",
+  "bondAmountUsd": 20000,
+  "bondExpirationDate": "2027-11-01",
+  "insuranceCompany": "RED SHIELD INS CO",
+  "insuranceAmountUsd": 1000000,
+  "insuranceExpirationDate": "2027-08-13",
+  "address": "5901 NE 91ST AVE",
+  "city": "Vancouver",
+  "state": "WA",
+  "zipCode": "98662",
+  "businessPhone": "360-241-2100",
+  "sourceUrl": "https://search.ccb.state.or.us/search/",
+  "extractedAt": "2026-12-10T21:45:00+00:00",
+  "dataLicense": "Public state open data — Oregon Construction Contractors Board (data.oregon.gov)."
+}
+```
+
+## API Quickstart (Python)
+
+```python
+from apify_client import ApifyClient
+
+client = ApifyClient("YOUR_APIFY_TOKEN")
+run = client.actor("skybullet/us-contractors-license-radar").call(
+    run_input={
+        "mode": "flagged_enforcement",
+        "sources": ["us_wa_lni", "us_wa_bond_alerts", "us_ct_dcp"],
+        "maxItems": 50,
+    }
+)
+items = client.dataset(run["defaultDatasetId"]).list_items().items
+print(f"Found {len(items)} flagged US contractors & bond cancellation alerts")
+```
+
+## Compliance & Source Coverage Notes
+
+- `us_or_ccb` publishes currently active bonded/insured licences only (skipped in `flagged_enforcement`).
+- `us_tx_tdlr` publishes active contractor licences with expiration dates only (skipped in `newly_licensed` and `flagged_enforcement`).
+- Every record carries explicit `dataLicense` attribution to Washington L&I (`data.wa.gov`), Oregon CCB (`data.oregon.gov`), Texas TDLR (`data.texas.gov`), or Connecticut DCP (`data.ct.gov`).

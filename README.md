@@ -10,17 +10,26 @@ Monorepo for building, testing, and deploying lightweight (`256 MB`–`512 MB` R
 | **2. Canadian Municipal `*.bidsandtenders.ca` Aggregator (55 Portals)** | `https://github.com/skybullet1987/scrap.git#main:actors/ca-municipal-bids-tenders` | `256 MB` | **$8.00 / 1,000** Base / **$6.00 / 1,000** Gold (`+$0.015` start) |
 | **3. Canadian Federal & Provincial Business Grants Watch** | `https://github.com/skybullet1987/scrap.git#main:actors/ca-business-grants` | `256 MB` | **$10.00 / 1,000** (`+$0.015` start) |
 | **4. Canadian Contractors License & Suspension Radar** | `https://github.com/skybullet1987/scrap.git#main:actors/ca-contractors-radar` | `256 MB` | **$15.00 / 1,000** Base / **$10.50 / 1,000** Gold+ (`+$0.015` start) |
+| **5. US & Canada High-Value Building Permits Radar (9 Metros)** | `https://github.com/skybullet1987/scrap.git#main:actors/na-building-permits-radar` | `256 MB` | **$12.00 / 1,000** Base / **$8.40 / 1,000** Gold+ (`+$0.015` start) |
+| **6. US State Licensed & Bonded Contractors Radar (WA/OR/TX/CT)** | `https://github.com/skybullet1987/scrap.git#main:actors/us-contractors-license-radar` | `256 MB` | **$15.00 / 1,000** Base / **$10.50 / 1,000** Gold+ (`+$0.015` start) |
+| **7. US & Global Regulatory Recalls & Debarment Watch (7 Feeds)** | `https://github.com/skybullet1987/scrap.git#main:actors/global-regulatory-recalls-watch` | `256 MB` | **$15.00 / 1,000** Base / **$10.50 / 1,000** Gold+ (`+$0.015` start) |
+| **8. US Federal & Expiring Contract Awards Radar** | `https://github.com/skybullet1987/scrap.git#main:actors/us-federal-contract-awards-radar` | `256 MB` | **$12.00 / 1,000** Base / **$8.40 / 1,000** Gold+ (`+$0.015` start) |
 
 ## Repository Structure
 
 ```text
 .
 ├── .github/workflows/qa.yml            # CI: static contracts, unit/edge-case QA, pricing dry-run & Apify CLI schema validation
+├── .github/workflows/live-health.yml   # Scheduled Mon/Thu live open-data QA across all 8 Actors (emails on failure only)
 ├── actors/
 │   ├── health-canada-noc-trials/       # Actor #1: Health Canada NOC + Clinical Trials Joined Monitor
 │   ├── ca-municipal-bids-tenders/      # Actor #2: 55-Portal Canadian *.bidsandtenders.ca Aggregator
 │   ├── ca-business-grants/             # Actor #3: Federal & Provincial Canadian Business Grants Watch
-│   └── ca-contractors-radar/           # Actor #4: Newly Licensed, Restricted & Debarred Canadian Contractors Radar
+│   ├── ca-contractors-radar/           # Actor #4: Newly Licensed, Restricted & Debarred Canadian Contractors Radar
+│   ├── na-building-permits-radar/      # Actor #5: US & Canada High-Value Building Permits Radar (9 Metros)
+│   ├── us-contractors-license-radar/   # Actor #6: US State Licensed, Bonded & Suspended Contractors (WA/OR/TX/CT)
+│   ├── global-regulatory-recalls-watch/# Actor #7: US & Global Regulatory Recalls & Debarment Watch (7 Feeds)
+│   └── us-federal-contract-awards-radar/# Actor #8: US Federal (USAspending) & SLED Contract Awards / Recompete Radar
 ├── scripts/
 │   ├── new-actor.ps1                   # Scaffolds a new Actor in actors/<slug> from the master PPE template
 │   ├── sync-apify-actors.py            # 1-command Apify deploy, Cloud build & 6-tier PPE pricing sync (FREE..DIAMOND)

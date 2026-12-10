@@ -1,0 +1,143 @@
+{
+  "title": "US State Licensed & Bonded Contractors Radar Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Radar Mode",
+      "sectionCaption": "State Registries & Licensing Filters",
+      "sectionDescription": "Monitor newly licensed US contractors, suspended/revoked/expired licences, and impaired or cancelled surety bonds across official state open-data registries.",
+      "type": "string",
+      "description": "Select 'all_signals' for a balanced cross-state mix, 'newly_licensed' for active licences issued/effective within newlyLicensedDays, 'flagged_enforcement' for suspended, revoked, denied, expired, under-review, or impaired/cancelled bond records, or 'expiring_soon' for active licences/bonds expiring within expiringWithinDays.",
+      "editor": "select",
+      "enum": ["all_signals", "newly_licensed", "flagged_enforcement", "expiring_soon"],
+      "enumTitles": [
+        "All Signals (Balanced Cross-State)",
+        "Newly Licensed Only",
+        "Flagged (Suspended / Revoked / Bond Cancelled)",
+        "Expiring Soon (Renewal / Bond Leads)"
+      ],
+      "default": "all_signals",
+      "prefill": "all_signals"
+    },
+    "sources": {
+      "title": "Official State Registries",
+      "type": "array",
+      "description": "Official US state licensing and surety bond open-data APIs to query.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["us_wa_lni", "us_wa_bond_alerts", "us_or_ccb", "us_tx_tdlr", "us_ct_dcp"]
+      },
+      "default": ["us_wa_lni", "us_wa_bond_alerts", "us_or_ccb", "us_tx_tdlr", "us_ct_dcp"],
+      "prefill": ["us_wa_lni", "us_wa_bond_alerts", "us_or_ccb", "us_tx_tdlr", "us_ct_dcp"]
+    },
+    "states": {
+      "title": "State Filter (Optional)",
+      "type": "array",
+      "description": "Restrict output to selected US 2-letter mailing state codes (e.g., 'WA', 'OR', 'TX', 'CT'). Note: out-of-state licensed contractors match their business mailing state when set.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["WA", "OR", "TX", "CT", "CA", "ID", "NY", "MA", "RI", "NJ"]
+      },
+      "prefill": []
+    },
+    "tradeCategory": {
+      "title": "Trade Category Filter (Optional)",
+      "type": "array",
+      "description": "Filter by normalized US construction or trade category.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "General / Home Improvement",
+          "Electrical",
+          "HVAC / Air Conditioning",
+          "Plumbing & Mechanical",
+          "Roofing & Exterior",
+          "Painting & Finishing",
+          "Elevator / Industrial",
+          "Specialty Trade"
+        ]
+      },
+      "prefill": []
+    },
+    "query": {
+      "title": "Keyword / Entity Search (Optional)",
+      "type": "string",
+      "description": "Case-insensitive filter across company name, licence number, UBI, city, county, specialty, surety bond carrier, and GL insurer (e.g., 'solar', 'roofing', 'Seattle', 'HARTFORD', 'WESTERN SURETY').",
+      "editor": "textfield",
+      "prefill": ""
+    },
+    "newlyLicensedDays": {
+      "title": "Newly Licensed Window (Days)",
+      "type": "integer",
+      "description": "Calendar days back from today used to flag isNewlyLicensed=true and filter 'newly_licensed' mode.",
+      "minimum": 1,
+      "maximum": 3650,
+      "default": 90,
+      "prefill": 90
+    },
+    "expiringWithinDays": {
+      "title": "Expiring Soon Window (Days)",
+      "type": "integer",
+      "description": "Upcoming calendar days window for 'expiring_soon' mode (matches licence, bond, or insurance expiration dates).",
+      "minimum": 1,
+      "maximum": 730,
+      "default": 60,
+      "prefill": 60
+    },
+    "minBondAmountUsd": {
+      "title": "Minimum Surety Bond (USD, Optional)",
+      "type": "integer",
+      "description": "Emit only bonded contractors whose reported surety bond amount is at least this USD figure (applies to WA L&I and OR CCB records).",
+      "minimum": 0,
+      "maximum": 10000000,
+      "default": 0,
+      "prefill": 0
+    },
+    "maxItemsPerSource": {
+      "title": "Max Candidates Per Registry",
+      "sectionCaption": "Run Limits & Scheduled Delta Alerts",
+      "sectionDescription": "Balance records across state registries and enable delta tracking so daily schedules deliver only newly licensed contractors, bond cancellations, and status flips.",
+      "type": "integer",
+      "description": "Maximum candidate records fetched per state registry before interleaving and capping at maxItems.",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 25,
+      "prefill": 25
+    },
+    "maxItems": {
+      "title": "Maximum Items",
+      "type": "integer",
+      "description": "Maximum billable result-item contractor records emitted per run.",
+      "minimum": 1,
+      "maximum": 5000,
+      "default": 25,
+      "prefill": 25
+    },
+    "onlyNewSinceLastRun": {
+      "title": "Alerts / Delta Mode (New Licences & Status/Bond Flips)",
+      "type": "boolean",
+      "description": "Persists recordId -> status|expiration|bondStatus fingerprints in stateKey so scheduled runs emit only new licences, bond cancellations, or status changes.",
+      "default": false,
+      "prefill": false
+    },
+    "stateKey": {
+      "title": "Delta State Store Name",
+      "type": "string",
+      "description": "Named Key-Value Store used to persist delta fingerprints across runs.",
+      "editor": "textfield",
+      "default": "us-contractors-license-delta",
+      "prefill": "us-contractors-license-delta"
+    },
+    "selfCheck": {
+      "title": "Upstream Health Self-Check (Unbilled)",
+      "type": "boolean",
+      "description": "Probes official state Socrata endpoints without emitting billable result-item records.",
+      "default": false
+    }
+  },
+  "required": []
+}

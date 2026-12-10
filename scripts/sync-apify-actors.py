@@ -162,6 +162,160 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
             'DIAMOND': 0.0105,
         },
     },
+    {
+        'slug': 'na-building-permits-radar',
+        'default_memory_mbytes': 256,
+        'title': 'US & Canada High-Value Building Permits Radar',
+        'description': (
+            'Extracts newly issued commercial, residential, multifamily, solar & EV building permits '
+            'across 9 North American metros (LA, Austin, Seattle, Cincinnati, DC Metro MD, Toronto, '
+            'Calgary, Edmonton & Vancouver) with valuation tiers, contractor phones & delta alerts.'
+        ),
+        'seo_title': 'US & Canada Building Permits API Scraper',
+        'seo_description': (
+            'Scrape high-value US & Canada building permits across LA, Austin, Seattle, Cincinnati, '
+            'Toronto, Calgary, Edmonton & Vancouver with valuation & solar/EV tags.'
+        ),
+        'categories': ['LEAD_GENERATION', 'REAL_ESTATE', 'BUSINESS'],
+        'example_input': {
+            'sources': [
+                'us_los_angeles',
+                'us_austin',
+                'us_seattle',
+                'us_cincinnati',
+                'us_montgomery_md',
+                'ca_toronto',
+                'ca_calgary',
+                'ca_edmonton',
+                'ca_vancouver',
+            ],
+            'minValuation': 50000,
+            'maxItemsPerSource': 15,
+            'maxItems': 25,
+            'onlyNewSinceLastRun': False,
+        },
+        'start_price_usd': 0.015,
+        'result_event_title': 'Verified building permit record',
+        'result_event_description': 'Charged per verified US or Canadian municipal building permit pushed to the dataset.',
+        'result_tiers_usd': {
+            'FREE': 0.0120,
+            'BRONZE': 0.0108,
+            'SILVER': 0.0096,
+            'GOLD': 0.0084,
+            'PLATINUM': 0.0084,
+            'DIAMOND': 0.0084,
+        },
+    },
+    {
+        'slug': 'us-contractors-license-radar',
+        'default_memory_mbytes': 256,
+        'title': 'US State Licensed & Bonded Contractors Radar',
+        'description': (
+            'Monitors 350,000+ licensed, bonded, insured, expiring & suspended US contractors across '
+            'Washington L&I (plus live cancelled/impaired surety bond alerts), Oregon CCB (bond + GL '
+            'insurance), Texas TDLR (HVAC/electrical/elevator) & Connecticut DCP.'
+        ),
+        'seo_title': 'US State Licensed Contractors & Bond API',
+        'seo_description': (
+            'Extract 350k+ US licensed, bonded, insured & suspended contractors across WA L&I, '
+            'OR CCB, TX TDLR & CT DCP with bond cancellation and expiry alerts.'
+        ),
+        'categories': ['LEAD_GENERATION', 'BUSINESS', 'AUTOMATION'],
+        'example_input': {
+            'mode': 'all_signals',
+            'sources': ['us_wa_lni', 'us_wa_bond_alerts', 'us_or_ccb', 'us_tx_tdlr', 'us_ct_dcp'],
+            'maxItemsPerSource': 25,
+            'maxItems': 25,
+            'onlyNewSinceLastRun': False,
+        },
+        'start_price_usd': 0.015,
+        'result_event_title': 'Verified US contractor / bond signal',
+        'result_event_description': 'Charged per verified US state contractor licence or surety bond alert pushed to the dataset.',
+        'result_tiers_usd': {
+            'FREE': 0.0150,
+            'BRONZE': 0.0135,
+            'SILVER': 0.0120,
+            'GOLD': 0.0105,
+            'PLATINUM': 0.0105,
+            'DIAMOND': 0.0105,
+        },
+    },
+    {
+        'slug': 'global-regulatory-recalls-watch',
+        'default_memory_mbytes': 256,
+        'title': 'US & Global Regulatory Recalls & Debarment Watch',
+        'description': (
+            'Unifies 92,000+ official recalls, enforcement alerts & debarments across US openFDA '
+            '(Food, Drug & Medical Device Class I/II/III), US CPSC, USDA FSIS, CFIA Canada live RSS '
+            '& Quebec AMP RENA debarments with normalized severity & MCP delta alerts.'
+        ),
+        'seo_title': 'FDA, CPSC, USDA, CFIA Recalls & Debarment API',
+        'seo_description': (
+            'Monitor US openFDA food/drug/device recalls, CPSC, USDA FSIS, CFIA Canada & RENA '
+            'debarments with normalized Class I severity tiers & MCP integration.'
+        ),
+        'categories': ['BUSINESS', 'AUTOMATION', 'AI'],
+        'example_input': {
+            'sources': [
+                'us_fda_food',
+                'us_fda_drug',
+                'us_fda_device',
+                'us_cpsc',
+                'us_usda_fsis',
+                'ca_cfia_recalls',
+                'ca_qc_rena',
+            ],
+            'maxItemsPerSource': 20,
+            'maxItems': 25,
+            'onlyNewSinceLastRun': False,
+        },
+        'start_price_usd': 0.015,
+        'result_event_title': 'Verified recall / debarment record',
+        'result_event_description': 'Charged per verified regulatory recall, safety alert, or debarment record pushed to the dataset.',
+        'result_tiers_usd': {
+            'FREE': 0.0150,
+            'BRONZE': 0.0135,
+            'SILVER': 0.0120,
+            'GOLD': 0.0105,
+            'PLATINUM': 0.0105,
+            'DIAMOND': 0.0105,
+        },
+    },
+    {
+        'slug': 'us-federal-contract-awards-radar',
+        'default_memory_mbytes': 256,
+        'title': 'US Federal & Expiring Contract Awards Radar',
+        'description': (
+            'Tracks US federal contract awards & IDVs/GWACs/BPAs (USAspending.gov API v2), Texas DIR '
+            'IT cooperative contracts & NY State Authority awards—with an Expiring / Recompete radar '
+            '(daysUntilExpiration), NAICS, SAM UEI & small-business set-aside filters.'
+        ),
+        'seo_title': 'USAspending Federal Awards & Recompete API',
+        'seo_description': (
+            'Search US federal contract awards, IDVs, Texas DIR & NY State contracts with expiring '
+            'recompete countdowns, NAICS codes, SAM UEI & set-aside filters.'
+        ),
+        'categories': ['LEAD_GENERATION', 'BUSINESS', 'AUTOMATION'],
+        'example_input': {
+            'mode': 'all_signals',
+            'sources': ['us_federal_contracts', 'us_federal_idvs', 'us_tx_dir', 'us_ny_state'],
+            'minAwardAmountUsd': 0,
+            'maxItemsPerSource': 25,
+            'maxItems': 25,
+            'onlyNewSinceLastRun': False,
+        },
+        'start_price_usd': 0.015,
+        'result_event_title': 'Verified federal / state contract award',
+        'result_event_description': 'Charged per verified US federal or state contract award / recompete record pushed to the dataset.',
+        'result_tiers_usd': {
+            'FREE': 0.0120,
+            'BRONZE': 0.0108,
+            'SILVER': 0.0096,
+            'GOLD': 0.0084,
+            'PLATINUM': 0.0084,
+            'DIAMOND': 0.0084,
+        },
+    },
 ]
 
 

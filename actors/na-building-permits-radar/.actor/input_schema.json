@@ -1,0 +1,159 @@
+{
+  "title": "US & Canada High-Value Building Permits Radar Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "sources": {
+      "title": "Metro Permit Portals",
+      "sectionCaption": "Cities, Valuation & Project Signal Filters",
+      "sectionDescription": "Select official US and Canadian municipal building-permit open-data APIs and filter by minimum project valuation, property class, trade signal tags (Solar/EV, HVAC, Roofing, Commercial TI, Multifamily), or issue date.",
+      "type": "array",
+      "description": "Official US and Canadian metro open-data building permit portals to aggregate.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "us_los_angeles",
+          "us_austin",
+          "us_seattle",
+          "us_cincinnati",
+          "us_montgomery_md",
+          "ca_toronto",
+          "ca_calgary",
+          "ca_edmonton",
+          "ca_vancouver"
+        ]
+      },
+      "default": [
+        "us_los_angeles",
+        "us_austin",
+        "us_seattle",
+        "us_cincinnati",
+        "us_montgomery_md",
+        "ca_toronto",
+        "ca_calgary",
+        "ca_edmonton",
+        "ca_vancouver"
+      ],
+      "prefill": [
+        "us_los_angeles",
+        "us_austin",
+        "us_seattle",
+        "us_cincinnati",
+        "us_montgomery_md",
+        "ca_toronto",
+        "ca_calgary",
+        "ca_edmonton",
+        "ca_vancouver"
+      ]
+    },
+    "countries": {
+      "title": "Country Filter (Optional)",
+      "type": "array",
+      "description": "Filter by country code ('US', 'CA'). Leave empty for both US and Canada.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["US", "CA"]
+      },
+      "prefill": []
+    },
+    "propertyClasses": {
+      "title": "Property Class Filter (Optional)",
+      "type": "array",
+      "description": "Filter by normalized property class.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["Commercial", "Residential", "Multifamily", "Industrial", "Other"]
+      },
+      "prefill": []
+    },
+    "signalTags": {
+      "title": "Project / Trade Signal Filter (Optional)",
+      "type": "array",
+      "description": "Emit only permits tagged with at least one matching trade/project signal.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "New Construction",
+          "Solar / EV",
+          "HVAC / Mechanical",
+          "Electrical",
+          "Plumbing",
+          "Roofing",
+          "Commercial TI",
+          "Multifamily / ADU",
+          "Demolition"
+        ]
+      },
+      "prefill": []
+    },
+    "minValuation": {
+      "title": "Minimum Estimated Valuation (Local Currency)",
+      "type": "integer",
+      "description": "Minimum declared construction cost (USD for US metros, CAD for Canadian metros). Defaults to 50000 to surface high-value projects.",
+      "minimum": 0,
+      "maximum": 10000000000,
+      "default": 50000,
+      "prefill": 50000
+    },
+    "query": {
+      "title": "Keyword / Contractor / Address Search (Optional)",
+      "type": "string",
+      "description": "Case-insensitive filter across description, contractor/builder name, address, permit type, neighborhood, and permit number (e.g., 'solar', 'restaurant', 'warehouse', 'Turner', 'heat pump').",
+      "editor": "textfield",
+      "prefill": ""
+    },
+    "sinceDate": {
+      "title": "Minimum Issue Date (YYYY-MM-DD)",
+      "type": "string",
+      "description": "Optional ISO date filter (YYYY-MM-DD). Returns only permits issued on or after this date.",
+      "editor": "textfield",
+      "prefill": ""
+    },
+    "maxItemsPerSource": {
+      "title": "Max Candidates Per Metro",
+      "sectionCaption": "Run Limits & Daily Permit Alerts",
+      "sectionDescription": "Balance output across metros and enable delta mode so daily schedules deliver only newly issued permits.",
+      "type": "integer",
+      "description": "Maximum candidate permits fetched per metro portal before interleaving and capping at maxItems.",
+      "minimum": 1,
+      "maximum": 500,
+      "default": 15,
+      "prefill": 15
+    },
+    "maxItems": {
+      "title": "Maximum Items",
+      "type": "integer",
+      "description": "Maximum billable result-item permit records emitted per run.",
+      "minimum": 1,
+      "maximum": 5000,
+      "default": 25,
+      "prefill": 25
+    },
+    "onlyNewSinceLastRun": {
+      "title": "Alerts / Delta Mode (Newly Issued & Status Changes)",
+      "type": "boolean",
+      "description": "Persists recordId -> status|estimatedValuation fingerprints in stateKey so daily schedules emit only new permits or revised statuses/valuations.",
+      "default": false,
+      "prefill": false
+    },
+    "stateKey": {
+      "title": "Delta State Store Name",
+      "type": "string",
+      "description": "Named Key-Value Store used to persist delta fingerprints across runs.",
+      "editor": "textfield",
+      "default": "na-building-permits-delta",
+      "prefill": "na-building-permits-delta"
+    },
+    "selfCheck": {
+      "title": "Upstream Health Self-Check (Unbilled)",
+      "type": "boolean",
+      "description": "Verifies live reachability of all selected municipal permit APIs without emitting billable result-item records.",
+      "default": false
+    }
+  },
+  "required": []
+}

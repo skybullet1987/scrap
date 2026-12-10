@@ -1,0 +1,146 @@
+{
+  "title": "US Federal & Expiring Contract Awards Radar Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Radar Mode",
+      "sectionCaption": "Procurement Sources & Recompete Filters",
+      "sectionDescription": "Track fresh US federal & state contract awards or hunt expiring contracts entering their recompete capture window.",
+      "type": "string",
+      "description": "'all_signals' returns a balanced mix of recent awards and upcoming expiring/recompete contracts; 'newly_awarded' targets newly obligated contracts within lookbackDays; 'expiring_recompetes' targets contracts ending within recompeteWithinDays.",
+      "editor": "select",
+      "enum": ["all_signals", "newly_awarded", "expiring_recompetes"],
+      "enumTitles": [
+        "All Signals (New Awards + Expiring Recompetes)",
+        "Newly Awarded Contracts",
+        "Expiring / Recompete Window"
+      ],
+      "default": "all_signals",
+      "prefill": "all_signals"
+    },
+    "sources": {
+      "title": "Government Procurement Sources",
+      "type": "array",
+      "description": "Official US federal and SLED open-data award APIs to query.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["us_federal_contracts", "us_federal_idvs", "us_tx_dir", "us_ny_state"]
+      },
+      "default": ["us_federal_contracts", "us_federal_idvs", "us_tx_dir", "us_ny_state"],
+      "prefill": ["us_federal_contracts", "us_federal_idvs", "us_tx_dir", "us_ny_state"]
+    },
+    "naicsCodes": {
+      "title": "NAICS Codes (Optional, Federal)",
+      "type": "array",
+      "description": "Filter USAspending.gov federal contracts/IDVs by 2- to 6-digit NAICS codes (e.g., ['541511', '541512', '236220']).",
+      "editor": "stringList",
+      "prefill": []
+    },
+    "states": {
+      "title": "State Filter (Optional)",
+      "type": "array",
+      "description": "Filter by 2-letter US place-of-performance or state code (e.g., ['VA', 'MD', 'TX', 'CA', 'NY']).",
+      "editor": "stringList",
+      "prefill": []
+    },
+    "setAsideTypes": {
+      "title": "Small-Business Set-Aside (Optional, Federal)",
+      "type": "array",
+      "description": "Filter USAspending.gov awards by federal set-aside code.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["SBA", "8A", "8AN", "SDVOSBC", "WOSB", "EDWOSB", "HZC", "VSA"],
+        "enumTitles": [
+          "Total Small Business (SBA)",
+          "8(a) Competed (8A)",
+          "8(a) Sole Source (8AN)",
+          "SDVOSB Set-Aside (SDVOSBC)",
+          "Women-Owned Small Business (WOSB)",
+          "Economically Disadvantaged WOSB (EDWOSB)",
+          "HUBZone Set-Aside (HZC)",
+          "Veteran-Owned Set-Aside (VSA)"
+        ]
+      },
+      "prefill": []
+    },
+    "minAwardAmountUsd": {
+      "title": "Minimum Award Value (USD)",
+      "type": "integer",
+      "description": "Minimum obligated/contract amount in USD (applied to sources reporting dollar values; Texas DIR cooperative contracts omit fixed ceilings and are retained when minAwardAmountUsd is 0).",
+      "minimum": 0,
+      "maximum": 100000000000,
+      "default": 0,
+      "prefill": 0
+    },
+    "query": {
+      "title": "Keyword / Vendor / Agency Filter (Optional)",
+      "type": "string",
+      "description": "Case-insensitive keyword filter across description, recipient/vendor name, awarding agency, NAICS description, or award ID (e.g., 'cybersecurity', 'cloud', 'construction', 'staffing', 'AI').",
+      "editor": "textfield",
+      "prefill": ""
+    },
+    "lookbackDays": {
+      "title": "New Award Lookback Window (Days)",
+      "type": "integer",
+      "description": "Calendar days back from today used when searching recent federal awards in 'all_signals' and 'newly_awarded' modes.",
+      "minimum": 1,
+      "maximum": 1095,
+      "default": 45,
+      "prefill": 45
+    },
+    "recompeteWithinDays": {
+      "title": "Expiring / Recompete Window (Days)",
+      "type": "integer",
+      "description": "Upcoming days ahead from today defining the expiring/recompete capture window (e.g., 180 or 365 days).",
+      "minimum": 7,
+      "maximum": 1095,
+      "default": 180,
+      "prefill": 180
+    },
+    "maxItemsPerSource": {
+      "title": "Max Candidates Per Source",
+      "sectionCaption": "Run Limits & Weekly GovCon Alerts",
+      "sectionDescription": "Balance federal and SLED sources and turn on delta mode so weekly runs charge only for newly signed awards or newly entering recompete contracts.",
+      "type": "integer",
+      "description": "Maximum candidate records fetched per source before interleaving and capping at maxItems.",
+      "minimum": 1,
+      "maximum": 500,
+      "default": 25,
+      "prefill": 25
+    },
+    "maxItems": {
+      "title": "Maximum Items",
+      "type": "integer",
+      "description": "Maximum billable result-item award records emitted per run.",
+      "minimum": 1,
+      "maximum": 5000,
+      "default": 25,
+      "prefill": 25
+    },
+    "onlyNewSinceLastRun": {
+      "title": "Alerts / Delta Mode (New Awards & Amount/Window Changes)",
+      "type": "boolean",
+      "description": "Persists recordId -> signalType|awardAmountUsd|endDate fingerprints in stateKey so scheduled runs deliver only new awards, modifications, or recompete entries.",
+      "default": false,
+      "prefill": false
+    },
+    "stateKey": {
+      "title": "Delta State Store Name",
+      "type": "string",
+      "description": "Named Key-Value Store used to persist delta fingerprints across runs.",
+      "editor": "textfield",
+      "default": "us-federal-contracts-delta",
+      "prefill": "us-federal-contracts-delta"
+    },
+    "selfCheck": {
+      "title": "Upstream Health Self-Check (Unbilled)",
+      "type": "boolean",
+      "description": "Checks live reachability of USAspending.gov, Texas DIR, and NY State procurement APIs without billing result-item rows.",
+      "default": false
+    }
+  },
+  "required": []
+}

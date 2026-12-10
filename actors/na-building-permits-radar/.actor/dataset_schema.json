@@ -1,0 +1,97 @@
+{
+  "actorSpecification": 1,
+  "title": "US & Canada High-Value Building Permit Record",
+  "description": "Normalized municipal building permit lead with declared construction valuation, valuation tier, contractor details, trade signal tags, and official portal link.",
+  "fields": {
+    "type": "object",
+    "properties": {
+      "recordId": { "type": "string", "title": "Record ID" },
+      "sourceMetro": { "type": "string", "title": "Source Metro Code" },
+      "country": { "type": "string", "title": "Country (US / CA)" },
+      "city": { "type": "string", "title": "City / Metro" },
+      "stateOrProvince": { "type": "string", "title": "State / Province" },
+      "neighborhood": { "type": "string", "title": "Neighborhood / Area" },
+      "address": { "type": "string", "title": "Project Site Address" },
+      "postalOrZip": { "type": "string", "title": "ZIP / Postal Code" },
+      "permitNumber": { "type": "string", "title": "Permit Number" },
+      "status": { "type": "string", "title": "Permit Status" },
+      "propertyClass": { "type": "string", "title": "Property Class" },
+      "permitType": { "type": "string", "title": "Permit Type" },
+      "workClass": { "type": "string", "title": "Work Type / Class" },
+      "estimatedValuation": { "type": ["integer", "null"], "title": "Estimated Cost" },
+      "currency": { "type": "string", "title": "Currency (USD / CAD)" },
+      "valuationTier": { "type": "string", "title": "Valuation Tier" },
+      "signalTags": { "type": "array", "items": { "type": "string" }, "title": "Trade / Project Signal Tags" },
+      "isSolarOrEv": { "type": "boolean", "title": "Solar / EV Flag" },
+      "housingUnitsAdded": { "type": ["integer", "null"], "title": "Housing Units Added" },
+      "contractorName": { "type": "string", "title": "Contractor / Builder / Applicant" },
+      "contractorPhone": { "type": "string", "title": "Contractor Phone" },
+      "description": { "type": "string", "title": "Scope of Work Description" },
+      "appliedDate": { "type": "string", "title": "Applied Date (YYYY-MM-DD)" },
+      "issueDate": { "type": "string", "title": "Issued Date (YYYY-MM-DD)" },
+      "expirationDate": { "type": "string", "title": "Expiration Date (YYYY-MM-DD)" },
+      "latitude": { "type": ["number", "null"], "title": "Latitude" },
+      "longitude": { "type": ["number", "null"], "title": "Longitude" },
+      "contactEmail": { "type": "string", "title": "Organizational Email (Sanitized)" },
+      "sourceUrl": { "type": "string", "format": "uri", "title": "Official Permit URL" },
+      "extractedAt": { "type": "string", "title": "Extracted At (ISO-8601)" },
+      "dataLicense": { "type": "string", "title": "Data Licence & Attribution" }
+    },
+    "required": [
+      "recordId",
+      "sourceMetro",
+      "country",
+      "city",
+      "stateOrProvince",
+      "address",
+      "permitNumber",
+      "status",
+      "propertyClass",
+      "permitType",
+      "currency",
+      "valuationTier",
+      "signalTags",
+      "isSolarOrEv",
+      "description",
+      "sourceUrl",
+      "extractedAt",
+      "dataLicense"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "country",
+          "city",
+          "stateOrProvince",
+          "estimatedValuation",
+          "currency",
+          "valuationTier",
+          "propertyClass",
+          "contractorName",
+          "address",
+          "issueDate",
+          "sourceUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "country": { "label": "Ctry", "format": "text" },
+          "city": { "label": "City", "format": "text" },
+          "stateOrProvince": { "label": "St/Pr", "format": "text" },
+          "estimatedValuation": { "label": "Valuation", "format": "number" },
+          "currency": { "label": "Cur", "format": "text" },
+          "valuationTier": { "label": "Tier", "format": "text" },
+          "propertyClass": { "label": "Class", "format": "text" },
+          "contractorName": { "label": "Contractor / Builder", "format": "text" },
+          "address": { "label": "Site Address", "format": "text" },
+          "issueDate": { "label": "Issued", "format": "date" },
+          "sourceUrl": { "label": "Link", "format": "link" }
+        }
+      }
+    }
+  }
+}

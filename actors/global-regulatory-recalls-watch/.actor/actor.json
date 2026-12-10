@@ -1,0 +1,17 @@
+{
+  "actorSpecification": 1,
+  "name": "global-regulatory-recalls-watch",
+  "title": "US & Global Regulatory Recalls & Debarment Watch",
+  "description": "Monitors 92,000+ official product recalls, enforcement actions, and public-contract debarments across US openFDA (Food, Drug & Medical Device Class I/II/III), US CPSC, USDA FSIS, CFIA Canada live alerts, and Quebec AMP RENA debarments—normalized for supply-chain risk, QA, legal intake, and MCP compliance agents.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512,
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

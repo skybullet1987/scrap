@@ -35,7 +35,7 @@ jobs:
       - name: Validate Apify auto-deploy & 6-tier PPE pricing payloads (--dry-run)
         run: .venv/bin/python scripts/sync-apify-actors.py --dry-run
 
-      - name: Validate all 5 input_schema.json files via official Apify CLI
+      - name: Validate all 9 input_schema.json files via official Apify CLI
         env:
           APIFY_CLI_DISABLE_TELEMETRY: "1"
         run: |
@@ -44,7 +44,11 @@ jobs:
             actors/health-canada-noc-trials/.actor/input_schema.json \
             actors/ca-municipal-bids-tenders/.actor/input_schema.json \
             actors/ca-business-grants/.actor/input_schema.json \
-            actors/ca-contractors-radar/.actor/input_schema.json; do
+            actors/ca-contractors-radar/.actor/input_schema.json \
+            actors/na-building-permits-radar/.actor/input_schema.json \
+            actors/us-contractors-license-radar/.actor/input_schema.json \
+            actors/global-regulatory-recalls-watch/.actor/input_schema.json \
+            actors/us-federal-contract-awards-radar/.actor/input_schema.json; do
             echo "Validating $schema"
             npx --yes apify-cli@latest validate-schema "$schema"
           done

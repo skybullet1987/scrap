@@ -1,0 +1,102 @@
+{
+  "actorSpecification": 1,
+  "title": "US State Licensed & Bonded Contractor Record",
+  "description": "Normalized US state contractor licensing, surety bond, general liability insurance, expiration, and suspension/revocation record.",
+  "fields": {
+    "type": "object",
+    "properties": {
+      "recordId": { "type": "string", "title": "Record ID" },
+      "sourceRegistry": { "type": "string", "title": "Source Registry Code" },
+      "registryName": { "type": "string", "title": "Official State Licensing Authority" },
+      "licensingState": { "type": "string", "title": "Licensing State" },
+      "companyName": { "type": "string", "title": "Business Name" },
+      "licenceNumber": { "type": "string", "title": "Licence / Credential Number" },
+      "businessId": { "type": "string", "title": "State Business ID (e.g. WA UBI)" },
+      "entityType": { "type": "string", "title": "Legal Entity Type" },
+      "tradeCategory": { "type": "string", "title": "Normalized Trade Category" },
+      "rawLicenseType": { "type": "string", "title": "Official Licence Type / Specialty" },
+      "normalizedStatus": { "type": "string", "title": "Normalized Status" },
+      "rawStatus": { "type": "string", "title": "Official Registry Status" },
+      "signalType": { "type": "string", "title": "Radar Signal Type" },
+      "isFlagged": { "type": "boolean", "title": "Flagged (Suspended / Revoked / Bond Issue)" },
+      "isNewlyLicensed": { "type": "boolean", "title": "Newly Licensed" },
+      "bondImpairedOrCancelled": { "type": "boolean", "title": "Surety Bond Impaired or Cancelled" },
+      "issueDate": { "type": "string", "title": "Issue / Effective Date (YYYY-MM-DD)" },
+      "expirationDate": { "type": "string", "title": "Licence Expiration Date (YYYY-MM-DD)" },
+      "daysUntilExpiration": { "type": ["integer", "null"], "title": "Days Until Licence Expiration" },
+      "eventDate": { "type": "string", "title": "Primary Radar Event Date (YYYY-MM-DD)" },
+      "bondCompany": { "type": "string", "title": "Surety Bond Carrier" },
+      "bondAmountUsd": { "type": ["integer", "null"], "title": "Surety Bond Amount (USD)" },
+      "bondExpirationDate": { "type": "string", "title": "Bond Expiration Date (YYYY-MM-DD)" },
+      "bondCancelDate": { "type": "string", "title": "Bond Cancellation / Impairment Date (YYYY-MM-DD)" },
+      "insuranceCompany": { "type": "string", "title": "General Liability Insurer (OR CCB)" },
+      "insuranceAmountUsd": { "type": ["integer", "null"], "title": "GL Insurance Coverage (USD)" },
+      "insuranceExpirationDate": { "type": "string", "title": "Insurance Expiration Date (YYYY-MM-DD)" },
+      "address": { "type": "string", "title": "Business Street Address" },
+      "city": { "type": "string", "title": "City" },
+      "county": { "type": "string", "title": "County" },
+      "state": { "type": "string", "title": "Business State" },
+      "zipCode": { "type": "string", "title": "ZIP Code" },
+      "businessPhone": { "type": "string", "title": "Business Phone" },
+      "contactEmail": { "type": "string", "title": "Business Email (Sanitized)" },
+      "sourceUrl": { "type": "string", "format": "uri", "title": "Official Registry URL" },
+      "extractedAt": { "type": "string", "title": "Extracted At (ISO-8601)" },
+      "dataLicense": { "type": "string", "title": "Data Source & Licence Attribution" }
+    },
+    "required": [
+      "recordId",
+      "sourceRegistry",
+      "registryName",
+      "licensingState",
+      "companyName",
+      "licenceNumber",
+      "tradeCategory",
+      "normalizedStatus",
+      "rawStatus",
+      "signalType",
+      "isFlagged",
+      "isNewlyLicensed",
+      "bondImpairedOrCancelled",
+      "state",
+      "sourceUrl",
+      "extractedAt",
+      "dataLicense"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "companyName",
+          "licensingState",
+          "city",
+          "signalType",
+          "normalizedStatus",
+          "tradeCategory",
+          "bondAmountUsd",
+          "insuranceAmountUsd",
+          "expirationDate",
+          "licenceNumber",
+          "sourceUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "companyName": { "label": "Contractor", "format": "text" },
+          "licensingState": { "label": "State", "format": "text" },
+          "city": { "label": "City", "format": "text" },
+          "signalType": { "label": "Signal", "format": "text" },
+          "normalizedStatus": { "label": "Status", "format": "text" },
+          "tradeCategory": { "label": "Trade", "format": "text" },
+          "bondAmountUsd": { "label": "Bond (USD)", "format": "number" },
+          "insuranceAmountUsd": { "label": "GL Ins (USD)", "format": "number" },
+          "expirationDate": { "label": "Expires", "format": "date" },
+          "licenceNumber": { "label": "Licence #", "format": "text" },
+          "sourceUrl": { "label": "Source", "format": "link" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "actorSpecification": 1,
+  "title": "Regulatory Recall, Enforcement & Debarment Record",
+  "description": "Normalized food, drug, medical-device, consumer-product recall, safety alert, or public-contract debarment record.",
+  "fields": {
+    "type": "object",
+    "properties": {
+      "recordId": { "type": "string", "title": "Record ID" },
+      "sourceFeed": { "type": "string", "title": "Source Feed Code" },
+      "agency": { "type": "string", "title": "Issuing Regulatory Agency" },
+      "jurisdiction": { "type": "string", "title": "Jurisdiction (US / CA / QC)" },
+      "actionType": { "type": "string", "title": "Action Type" },
+      "sector": { "type": "string", "title": "Sector" },
+      "severity": { "type": "string", "title": "Normalized Severity" },
+      "rawClassification": { "type": "string", "title": "Official Classification" },
+      "status": { "type": "string", "title": "Normalized Status" },
+      "rawStatus": { "type": "string", "title": "Official Status" },
+      "referenceNumber": { "type": "string", "title": "Recall / Case / Registry Number" },
+      "entityName": { "type": "string", "title": "Recalling Firm / Entity" },
+      "businessId": { "type": "string", "title": "Business Registry ID (e.g. NEQ)" },
+      "title": { "type": "string", "title": "Product / Notice Summary" },
+      "hazardOrReason": { "type": "string", "title": "Hazard / Reason / Statutory Infraction" },
+      "distributionPattern": { "type": "string", "title": "Distribution / Affected Regions" },
+      "productQuantity": { "type": "string", "title": "Affected Quantity" },
+      "voluntaryOrMandated": { "type": "string", "title": "Initiation Type" },
+      "city": { "type": "string", "title": "City" },
+      "stateOrProvince": { "type": "string", "title": "State / Province" },
+      "country": { "type": "string", "title": "Country" },
+      "reportDate": { "type": "string", "title": "Report / Published Date (YYYY-MM-DD)" },
+      "initiationDate": { "type": "string", "title": "Initiation / Effective Date (YYYY-MM-DD)" },
+      "endDate": { "type": "string", "title": "Debarment End Date (YYYY-MM-DD)" },
+      "contactEmail": { "type": "string", "title": "Organizational Contact Email (Sanitized)" },
+      "sourceUrl": { "type": "string", "format": "uri", "title": "Official Notice / Portal URL" },
+      "extractedAt": { "type": "string", "title": "Extracted At (ISO-8601)" },
+      "dataLicense": { "type": "string", "title": "Data Source & Licence Attribution" }
+    },
+    "required": [
+      "recordId",
+      "sourceFeed",
+      "agency",
+      "jurisdiction",
+      "actionType",
+      "sector",
+      "severity",
+      "status",
+      "referenceNumber",
+      "entityName",
+      "title",
+      "hazardOrReason",
+      "sourceUrl",
+      "extractedAt",
+      "dataLicense"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "agency",
+          "jurisdiction",
+          "severity",
+          "status",
+          "sector",
+          "entityName",
+          "title",
+          "reportDate",
+          "referenceNumber",
+          "sourceUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "agency": { "label": "Agency", "format": "text" },
+          "jurisdiction": { "label": "Region", "format": "text" },
+          "severity": { "label": "Severity", "format": "text" },
+          "status": { "label": "Status", "format": "text" },
+          "sector": { "label": "Sector", "format": "text" },
+          "entityName": { "label": "Entity / Firm", "format": "text" },
+          "title": { "label": "Product / Notice", "format": "text" },
+          "reportDate": { "label": "Date", "format": "date" },
+          "referenceNumber": { "label": "Ref #", "format": "text" },
+          "sourceUrl": { "label": "Link", "format": "link" }
+        }
+      }
+    }
+  }
+}

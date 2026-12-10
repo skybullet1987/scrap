@@ -1,0 +1,17 @@
+{
+  "actorSpecification": 1,
+  "name": "us-contractors-license-radar",
+  "title": "US State Licensed & Bonded Contractors Radar",
+  "description": "Tracks 350,000+ licensed, bonded, insured, expired, suspended, and revoked US construction and trade contractors across Washington (L&I + live surety bond & impairment cross-link), Oregon (CCB bond + GL insurance), Texas (TDLR HVAC/electrical/elevator), and Connecticut (DCP HIC) with daily delta alerts.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512,
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

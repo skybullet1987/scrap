@@ -1,0 +1,17 @@
+{
+  "actorSpecification": 1,
+  "name": "na-building-permits-radar",
+  "title": "US & Canada High-Value Building Permits Radar",
+  "description": "Extracts newly issued high-value commercial, residential, multifamily, solar, and EV building permits across 9 major North American metros (Los Angeles, Austin, Seattle, Cincinnati, DC Metro/Montgomery MD, Toronto, Calgary, Edmonton, and Vancouver) with valuation tiers, contractor names/phones, and daily delta alerts.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512,
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

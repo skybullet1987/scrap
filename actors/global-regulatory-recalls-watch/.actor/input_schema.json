@@ -1,0 +1,130 @@
+{
+  "title": "US & Global Regulatory Recalls & Debarment Watch Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "sources": {
+      "title": "Regulatory & Enforcement Sources",
+      "sectionCaption": "Agencies, Severity & Keyword Filters",
+      "sectionDescription": "Select official food, pharma, medical-device, consumer-product recall feeds and public-contract debarment registries. Filter by hazard severity, sector, status, country, or keywords.",
+      "type": "array",
+      "description": "Official government regulatory recall and debarment APIs/feeds to aggregate.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "us_fda_food",
+          "us_fda_drug",
+          "us_fda_device",
+          "us_cpsc",
+          "us_usda_fsis",
+          "ca_cfia_recalls",
+          "ca_qc_rena"
+        ]
+      },
+      "default": [
+        "us_fda_food",
+        "us_fda_drug",
+        "us_fda_device",
+        "us_cpsc",
+        "us_usda_fsis",
+        "ca_cfia_recalls",
+        "ca_qc_rena"
+      ],
+      "prefill": [
+        "us_fda_food",
+        "us_fda_drug",
+        "us_fda_device",
+        "us_cpsc",
+        "us_usda_fsis",
+        "ca_cfia_recalls",
+        "ca_qc_rena"
+      ]
+    },
+    "severities": {
+      "title": "Severity Filter (Optional)",
+      "type": "array",
+      "description": "Filter by normalized hazard/enforcement severity level.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["CRITICAL_CLASS_I", "HIGH_CLASS_II", "MODERATE_CLASS_III", "SAFETY_ALERT", "DEBARMENT"]
+      },
+      "prefill": []
+    },
+    "sectors": {
+      "title": "Sector Filter (Optional)",
+      "type": "array",
+      "description": "Restrict output to specific product or compliance sectors.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["Food & Beverage", "Pharmaceuticals", "Medical Devices", "Consumer Products", "Meat / Poultry / Egg", "Public Procurement Debarment"]
+      },
+      "prefill": []
+    },
+    "onlyOngoing": {
+      "title": "Only Active / Ongoing Notices",
+      "type": "boolean",
+      "description": "When true, excludes recalls explicitly marked Terminated, Completed, or Closed.",
+      "default": false,
+      "prefill": false
+    },
+    "query": {
+      "title": "Keyword / Entity / Hazard Filter (Optional)",
+      "type": "string",
+      "description": "Case-insensitive search across firm name, product/title, hazard/reason, recall number, business ID, and distribution pattern (e.g., 'Salmonella', 'Listeria', 'lithium', 'battery', 'fire', 'sterility').",
+      "editor": "textfield",
+      "prefill": ""
+    },
+    "sinceDate": {
+      "title": "Minimum Report Date (YYYY-MM-DD)",
+      "type": "string",
+      "description": "Optional ISO date filter (YYYY-MM-DD). Returns only actions reported/published on or after this date.",
+      "editor": "textfield",
+      "prefill": ""
+    },
+    "maxItemsPerSource": {
+      "title": "Max Candidates Per Source",
+      "sectionCaption": "Run Limits & Daily Compliance Alerts",
+      "sectionDescription": "Balance output across agencies and enable delta tracking so daily schedules deliver only brand-new recalls, Class I escalations, and newly debarred vendors.",
+      "type": "integer",
+      "description": "Maximum candidate records fetched per agency before interleaving and capping at maxItems.",
+      "minimum": 1,
+      "maximum": 500,
+      "default": 20,
+      "prefill": 20
+    },
+    "maxItems": {
+      "title": "Maximum Items",
+      "type": "integer",
+      "description": "Maximum billable result-item records emitted per run.",
+      "minimum": 1,
+      "maximum": 5000,
+      "default": 25,
+      "prefill": 25
+    },
+    "onlyNewSinceLastRun": {
+      "title": "Alerts / Delta Mode (New Recalls & Status Escalations)",
+      "type": "boolean",
+      "description": "Persists recordId -> status|severity fingerprints in stateKey so scheduled runs charge only for new recalls, escalations, or status changes.",
+      "default": false,
+      "prefill": false
+    },
+    "stateKey": {
+      "title": "Delta State Store Name",
+      "type": "string",
+      "description": "Named Key-Value Store used to persist delta fingerprints across runs.",
+      "editor": "textfield",
+      "default": "global-regulatory-recalls-delta",
+      "prefill": "global-regulatory-recalls-delta"
+    },
+    "selfCheck": {
+      "title": "Upstream Health Self-Check (Unbilled)",
+      "type": "boolean",
+      "description": "Verifies live reachability of all selected regulatory APIs/feeds with 0 billable charges.",
+      "default": false
+    }
+  },
+  "required": []
+}
