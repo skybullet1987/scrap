@@ -18,7 +18,7 @@
       "publishedAt": { "type": "string", "title": "Published At (ISO-8601)" },
       "closingAt": { "type": "string", "title": "Closing At (ISO-8601)" },
       "closingDisplay": { "type": "string", "title": "Closing Date Display" },
-      "daysLeft": { "type": "integer", "title": "Days Left" },
+      "daysLeft": { "type": ["integer", "null"], "title": "Days Left" },
       "documentsCount": { "type": "integer", "title": "Documents Count" },
       "addendumsCount": { "type": "integer", "title": "Addendums Count" },
       "planTakersCount": { "type": "integer", "title": "Plan Takers Count" },

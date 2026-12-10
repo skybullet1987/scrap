@@ -43,8 +43,8 @@ def attach_license_and_sanitize(
     *,
     license_text: str = DEFAULT_OPEN_GOV_CANADA_LICENSE,
 ) -> dict[str, object]:
-    """Attach mandatory open-data licence attribution and strip personal consumer email fields."""
-    cleaned = dict(record)
+    """Attach mandatory open-data licence attribution, strip consumer PII, and omit None values."""
+    cleaned = {k: v for k, v in record.items() if v is not None}
     if 'contactEmail' in cleaned:
         sanitized = sanitize_business_email(str(cleaned['contactEmail']) if cleaned['contactEmail'] else None)
         if sanitized:

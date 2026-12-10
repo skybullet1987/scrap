@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from datetime import UTC, date, datetime
 from typing import Any
-from urllib.parse import urljoin
+from urllib.parse import quote, urljoin
 
 import httpx
 from apify import Actor
@@ -66,6 +66,14 @@ _PROVINCE_HINTS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ('NT', re.compile(r'\bNorthwest Territories\b', re.I)),
     ('NU', re.compile(r'\bNunavut\b', re.I)),
 )
+
+
+def sanitize_uri(raw_url: str | None, fallback: str) -> str:
+    """Return a clean, RFC-valid HTTP(S) URI with spaces percent-encoded for strict JSON Schema checks."""
+    candidate = (raw_url or '').strip()
+    if not candidate.startswith(('http://', 'https://')):
+        return fallback
+    return quote(candidate, safe=":/?#[]@!$&'()*+,;=%-_~.")
 
 
 def clean_html_text(fragment: str | None, max_len: int = 1200) -> str:
@@ -237,7 +245,7 @@ async def fetch_ontario_grants(client: httpx.AsyncClient) -> list[dict[str, Any]
                 'closingWithin14Days': closing_soon,
                 'summary': desc_text,
                 'eligibilitySummary': elig_text,
-                'sourceUrl': prog_url,
+                'sourceUrl': sanitize_uri(prog_url, ONTARIO_GRANTS_URL),
                 'updatedAt': deadline_iso or now_iso,
                 'extractedAt': now_iso,
                 'dataLicense': ONTARIO_LICENSE,
@@ -312,7 +320,7 @@ async def fetch_agcanada_grants(client: httpx.AsyncClient) -> list[dict[str, Any
                 'closingWithin14Days': closing_soon,
                 'summary': full_offer[:1200],
                 'eligibilitySummary': elig_text,
-                'sourceUrl': prog_url,
+                'sourceUrl': sanitize_uri(prog_url, AGCANADA_PROGRAMS_URL),
                 'updatedAt': deadline_iso or now_iso,
                 'extractedAt': now_iso,
                 'dataLicense': DEFAULT_OPEN_GOV_CANADA_LICENSE,
@@ -406,7 +414,7 @@ async def fetch_ised_bbf_catalog(client: httpx.AsyncClient) -> list[dict[str, An
                 'closingWithin14Days': closing_soon,
                 'summary': full_summary,
                 'eligibilitySummary': short_desc,
-                'sourceUrl': prog_url if prog_url.startswith('http') else 'https://innovation.ised-isde.canada.ca/s/?language=en_CA',
+                'sourceUrl': sanitize_uri(prog_url, 'https://innovation.ised-isde.canada.ca/s/?language=en_CA'),
                 'updatedAt': res_updated or now_iso,
                 'extractedAt': now_iso,
                 'dataLicense': DEFAULT_OPEN_GOV_CANADA_LICENSE,

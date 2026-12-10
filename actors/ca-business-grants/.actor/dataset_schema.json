@@ -15,7 +15,7 @@
       "fundingCapSummary": { "type": "string", "title": "Funding Cap / Amount Highlight" },
       "deadlineText": { "type": "string", "title": "Deadline Text" },
       "deadlineDate": { "type": "string", "title": "Parsed Deadline Date (YYYY-MM-DD)" },
-      "daysUntilDeadline": { "type": "integer", "title": "Days Until Deadline" },
+      "daysUntilDeadline": { "type": ["integer", "null"], "title": "Days Until Deadline" },
       "closingWithin14Days": { "type": "boolean", "title": "Closing Within 14 Days" },
       "summary": { "type": "string", "title": "Program Summary" },
       "eligibilitySummary": { "type": "string", "title": "Eligibility Summary" },

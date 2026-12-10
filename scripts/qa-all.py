@@ -242,9 +242,23 @@ def run_actor(
     if validate_required and items:
         ds_schema = json.loads((actor_path / '.actor' / 'dataset_schema.json').read_text(encoding='utf-8'))
         req_fields = ds_schema['fields'].get('required', [])
+        prop_defs = ds_schema['fields'].get('properties', {})
         for row in items:
             for rf in req_fields:
                 assert rf in row and row[rf] not in (None, ''), f'{label}: missing required field "{rf}" in {row.get("recordId")}'
+            # Strictly validate field types & URI formats matching Apify Cloud's server-side dataset validator
+            for k, val in row.items():
+                if k not in prop_defs:
+                    continue
+                expected_types = prop_defs[k].get('type')
+                if isinstance(expected_types, str):
+                    expected_types = [expected_types]
+                if val is None:
+                    assert 'null' in (expected_types or []), f'{label}: field "{k}" is None but schema forbids null!'
+                elif 'integer' in (expected_types or []) and 'string' not in (expected_types or []):
+                    assert isinstance(val, int) and not isinstance(val, bool), f'{label}: field "{k}" expected int, got {type(val)}'
+                elif prop_defs[k].get('format') == 'uri':
+                    assert isinstance(val, str) and val.startswith(('http://', 'https://')) and ' ' not in val, f'{label}: invalid URI in "{k}": {val!r}'
 
     print(f'  PASS [{label}]: {len(items)} items, {res_charges} charges in {elapsed:.1f}s')
     return items, res_charges, elapsed
