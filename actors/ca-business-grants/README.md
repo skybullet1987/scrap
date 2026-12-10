@@ -11,7 +11,7 @@ Extracts active **Canadian federal and provincial business grants, non-repayable
 ## Connect Instantly via Apify MCP Server (AI Agents & IDEs)
 
 ```text
-https://mcp.apify.com/?tools=fetch-actor-details,skybullet1987/ca-business-grants
+https://mcp.apify.com/?tools=fetch-actor-details,skybullet/ca-business-grants
 ```
 
 Example `.mcp.json`:
@@ -20,7 +20,7 @@ Example `.mcp.json`:
 {
   "mcpServers": {
     "ca-business-grants": {
-      "url": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet1987/ca-business-grants"
+      "url": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet/ca-business-grants"
     }
   }
 }
@@ -109,7 +109,7 @@ Example `.mcp.json`:
 from apify_client import ApifyClient
 
 client = ApifyClient("YOUR_APIFY_TOKEN")
-run = client.actor("skybullet1987/ca-business-grants").call(
+run = client.actor("skybullet/ca-business-grants").call(
     run_input={
         "sources": ["ontario", "agcanada", "ised_catalog"],
         "jurisdictions": ["Federal", "ON"],
@@ -128,7 +128,7 @@ print(f"Fetched {len(items)} active Canadian funding programs")
 import { ApifyClient } from 'apify-client';
 
 const client = new ApifyClient({ token: 'YOUR_APIFY_TOKEN' });
-const run = await client.actor('skybullet1987/ca-business-grants').call({
+const run = await client.actor('skybullet/ca-business-grants').call({
     sources: ['ontario', 'agcanada'],
     onlyOpen: true,
     onlyClosingWithin14Days: true,

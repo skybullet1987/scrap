@@ -7,7 +7,7 @@ Lightweight (`256 MB`–`512 MB` RAM), pure-HTTP Apify Pay-Per-Event Actor built
 Use the hosted Apify MCP endpoint to expose this Actor directly to **Google Antigravity**, **Claude Desktop**, **Claude Code**, **Cursor**, or **OpenAI Agents SDK**:
 
 ```text
-https://mcp.apify.com/?tools=fetch-actor-details,skybullet1987/python-ppe-master
+https://mcp.apify.com/?tools=fetch-actor-details,skybullet/python-ppe-master
 ```
 
 Example `.mcp.json` snippet:
@@ -16,7 +16,7 @@ Example `.mcp.json` snippet:
 {
   "mcpServers": {
     "apify-actor": {
-      "url": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet1987/python-ppe-master"
+      "url": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet/python-ppe-master"
     }
   }
 }

@@ -11,7 +11,7 @@ Aggregates live public RFPs, RFQs, RFTs, and municipal tenders across **55 verif
 ## Connect Instantly via Apify MCP Server (AI Agents & IDEs)
 
 ```text
-https://mcp.apify.com/?tools=fetch-actor-details,skybullet1987/ca-municipal-bids-tenders
+https://mcp.apify.com/?tools=fetch-actor-details,skybullet/ca-municipal-bids-tenders
 ```
 
 Example `.mcp.json`:
@@ -20,7 +20,7 @@ Example `.mcp.json`:
 {
   "mcpServers": {
     "ca-municipal-bids-tenders": {
-      "url": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet1987/ca-municipal-bids-tenders"
+      "url": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet/ca-municipal-bids-tenders"
     }
   }
 }
@@ -125,7 +125,7 @@ Example `.mcp.json`:
 from apify_client import ApifyClient
 
 client = ApifyClient("YOUR_APIFY_TOKEN")
-run = client.actor("skybullet1987/ca-municipal-bids-tenders").call(
+run = client.actor("skybullet/ca-municipal-bids-tenders").call(
     run_input={
         "provinces": ["ON"],
         "status": "Open",
@@ -144,7 +144,7 @@ print(f"Fetched {len(items)} open Ontario municipal tenders")
 import { ApifyClient } from 'apify-client';
 
 const client = new ApifyClient({ token: 'YOUR_APIFY_TOKEN' });
-const run = await client.actor('skybullet1987/ca-municipal-bids-tenders').call({
+const run = await client.actor('skybullet/ca-municipal-bids-tenders').call({
     subdomains: [],
     status: 'Open',
     onlyNewSinceLastRun: true,

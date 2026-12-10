@@ -33,16 +33,16 @@ GITHUB_REPO_BASE = 'https://github.com/skybullet1987/scrap.git'
 ACTOR_CATALOG: list[dict[str, Any]] = [
     {
         'slug': 'health-canada-noc-trials',
-        'title': 'Health Canada Drug Approvals (NOC) & Clinical Trials Monitor',
+        'title': 'Health Canada NOC & Clinical Trials Monitor',
         'description': (
             'Cross-links Health Canada Notice of Compliance (NOC) drug approvals, DINs, generics, '
             'and biosimilars with Health Canada Clinical Trials (CTDB) protocols, sponsors, and status '
             'transitions (PENDING -> ONGOING -> CLOSED). Built for pharma CI, CROs, and daily delta alerts.'
         ),
-        'seo_title': 'Health Canada NOC Drug Approvals & Clinical Trials API Scraper',
+        'seo_title': 'Health Canada NOC & Clinical Trials API Scraper',
         'seo_description': (
-            'Extract and cross-link Health Canada NOC drug approvals, DINs, medicinal ingredients, and '
-            'Clinical Trials protocols with daily delta alerts and MCP support.'
+            'Extract & cross-link Health Canada NOC drug approvals, DINs, medicinal ingredients & '
+            'Clinical Trials with daily delta alerts and MCP.'
         ),
         'categories': ['BUSINESS', 'AUTOMATION', 'AI'],
         'example_input': {
@@ -64,16 +64,16 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
     },
     {
         'slug': 'ca-municipal-bids-tenders',
-        'title': 'Canadian Municipal Bids & Tenders Aggregator (55+ Portals)',
+        'title': 'Canadian Municipal Bids & Tenders (55+ Portals)',
         'description': (
             'Aggregates live open RFPs, RFQs, and tenders across 55+ Canadian municipal, regional, and '
             'school-board *.bidsandtenders.ca portals (Oakville, Hamilton, York, Peel, Mississauga, London, '
             'Halifax, Saskatoon, BC & more) with Buy Ontario detection and daily new-addendum delta alerts.'
         ),
-        'seo_title': 'Canadian Municipal bids&tenders RFP & Tender Aggregator API',
+        'seo_title': 'Canadian Municipal bids&tenders RFP Aggregator API',
         'seo_description': (
             'Scrape open Canadian municipal tenders across 55+ *.bidsandtenders.ca portals with Buy Ontario '
-            'detection, closing deadlines, and daily addendum alerts.'
+            'detection, deadlines & addendum alerts.'
         ),
         'categories': ['BUSINESS', 'LEAD_GENERATION', 'AUTOMATION'],
         'example_input': {
@@ -96,16 +96,16 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
     },
     {
         'slug': 'ca-business-grants',
-        'title': 'Canadian Federal & Provincial Business Grants Monitor',
+        'title': 'Canadian Federal & Provincial Business Grants',
         'description': (
             'Extracts active Canadian federal and provincial business grants, wage subsidies, loans, and '
             'tax credits from Ontario Funding Opportunities, Agriculture Canada, and the 1,600+ program '
             'ISED Business Benefits Finder catalog—with closing-within-14-days deadline alerts.'
         ),
-        'seo_title': 'Canadian Federal & Provincial Business Grants Scraper API',
+        'seo_title': 'Canadian Federal & Provincial Business Grants API',
         'seo_description': (
-            'Track active Canadian business grants, tax credits, loans, and 14-day closing deadlines '
-            'across Ontario, Agriculture Canada, and ISED Business Benefits Finder.'
+            'Track active Canadian business grants, tax credits, loans & 14-day closing deadlines '
+            'across Ontario, Agriculture Canada & ISED.'
         ),
         'categories': ['BUSINESS', 'LEAD_GENERATION', 'AUTOMATION'],
         'example_input': {
@@ -193,6 +193,10 @@ def sync_actors(*, dry_run: bool, only_slug: str | None, trigger_build: bool, ap
     if dry_run:
         print('=== DRY-RUN: VALIDATING APIFY CREATE/UPDATE & 6-TIER PRICING PAYLOADS ===')
         for cfg in selected:
+            assert len(cfg['title']) <= 60, f"title too long ({len(cfg['title'])}): {cfg['title']}"
+            assert len(cfg['seo_title']) <= 60, f"seo_title too long ({len(cfg['seo_title'])}): {cfg['seo_title']}"
+            assert len(cfg['seo_description']) <= 160, f"seo_description too long ({len(cfg['seo_description'])})"
+            assert len(cfg['description']) <= 300, f"description too long ({len(cfg['description'])})"
             ver = build_git_version_spec(cfg['slug'])
             pricing = build_ppe_pricing_entry(cfg, is_already_public=False)
             assert 'apify-default-dataset-item' not in pricing['pricingPerEvent']['actorChargeEvents']

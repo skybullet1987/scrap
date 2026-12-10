@@ -13,7 +13,7 @@ Cross-links **Health Canada Notice of Compliance (NOC)** drug approvals (DINs, b
 Expose this Actor directly to **Google Antigravity**, **Claude Desktop**, **Claude Code**, **Cursor**, **ChatGPT**, or **OpenAI Agents SDK**:
 
 ```text
-https://mcp.apify.com/?tools=fetch-actor-details,skybullet1987/health-canada-noc-trials
+https://mcp.apify.com/?tools=fetch-actor-details,skybullet/health-canada-noc-trials
 ```
 
 Example `.mcp.json`:
@@ -22,7 +22,7 @@ Example `.mcp.json`:
 {
   "mcpServers": {
     "health-canada-noc-trials": {
-      "url": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet1987/health-canada-noc-trials"
+      "url": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet/health-canada-noc-trials"
     }
   }
 }
@@ -119,7 +119,7 @@ Example `.mcp.json`:
 from apify_client import ApifyClient
 
 client = ApifyClient("YOUR_APIFY_TOKEN")
-run = client.actor("skybullet1987/health-canada-noc-trials").call(
+run = client.actor("skybullet/health-canada-noc-trials").call(
     run_input={
         "mode": "joined_noc_approvals",
         "nocDateFrom": "2026-01-01",
@@ -137,7 +137,7 @@ print(f"Fetched {len(items)} joined Health Canada records")
 import { ApifyClient } from 'apify-client';
 
 const client = new ApifyClient({ token: 'YOUR_APIFY_TOKEN' });
-const run = await client.actor('skybullet1987/health-canada-noc-trials').call({
+const run = await client.actor('skybullet/health-canada-noc-trials').call({
     mode: 'both',
     maxItems: 25,
     onlyNewSinceLastRun: true,
