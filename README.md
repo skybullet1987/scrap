@@ -6,7 +6,7 @@ Monorepo for building, testing, and deploying lightweight (`256 MB`–`512 MB` R
 
 | Actor | Apify Console Git URL (`Source → Git repository`) | RAM Cap | Recommended PPE Pricing |
 |---|---|---|---|
-| **1. Health Canada NOC & Clinical Trials Joined Monitor** | `https://github.com/skybullet1987/scrap.git#main:actors/health-canada-noc-trials` | `256 MB` | **$6.00 / 1,000** (`+$0.012` start) |
+| **1. Health Canada NOC & Clinical Trials Joined Monitor** | `https://github.com/skybullet1987/scrap.git#main:actors/health-canada-noc-trials` | `512 MB` | **$6.00 / 1,000** (`+$0.012` start) |
 | **2. Canadian Municipal `*.bidsandtenders.ca` Aggregator (55 Portals)** | `https://github.com/skybullet1987/scrap.git#main:actors/ca-municipal-bids-tenders` | `256 MB` | **$8.00 / 1,000** Base / **$6.00 / 1,000** Gold (`+$0.015` start) |
 | **3. Canadian Federal & Provincial Business Grants Watch** | `https://github.com/skybullet1987/scrap.git#main:actors/ca-business-grants` | `256 MB` | **$10.00 / 1,000** (`+$0.015` start) |
 

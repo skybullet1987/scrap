@@ -33,6 +33,7 @@ GITHUB_REPO_BASE = 'https://github.com/skybullet1987/scrap.git'
 ACTOR_CATALOG: list[dict[str, Any]] = [
     {
         'slug': 'health-canada-noc-trials',
+        'default_memory_mbytes': 512,
         'title': 'Health Canada NOC & Clinical Trials Monitor',
         'description': (
             'Cross-links Health Canada Notice of Compliance (NOC) drug approvals, DINs, generics, '
@@ -64,6 +65,7 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
     },
     {
         'slug': 'ca-municipal-bids-tenders',
+        'default_memory_mbytes': 256,
         'title': 'Canadian Municipal Bids & Tenders (55+ Portals)',
         'description': (
             'Aggregates live open RFPs, RFQs, and tenders across 55+ Canadian municipal, regional, and '
@@ -96,6 +98,7 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
     },
     {
         'slug': 'ca-business-grants',
+        'default_memory_mbytes': 256,
         'title': 'Canadian Federal & Provincial Business Grants',
         'description': (
             'Extracts active Canadian federal and provincial business grants, wage subsidies, loans, and '
@@ -240,7 +243,7 @@ def sync_actors(*, dry_run: bool, only_slug: str | None, trigger_build: bool, ap
             'categories': cfg['categories'],
             'versions': [ver_spec],
             'default_run_build': 'latest',
-            'default_run_memory_mbytes': 256,
+            'default_run_memory_mbytes': int(cfg.get('default_memory_mbytes', 256)),
             'default_run_timeout': timedelta(minutes=5),
             'actor_permission_level': 'LIMITED_PERMISSIONS',
             'example_run_input_body': example_body,

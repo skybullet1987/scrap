@@ -1,12 +1,12 @@
 # Health Canada Drug Approvals (NOC) & Clinical Trials Joined Monitor
 
-Cross-links **Health Canada Notice of Compliance (NOC)** drug approvals (DINs, brand names, medicinal ingredients, generics, biosimilars, and NOC/c conditions) with **Health Canada Clinical Trials Database (CTDB)** protocols, sponsors, medical conditions, and trial status transitions (`PENDING → ONGOING → CLOSED`) in a single lightweight `256 MB` pure-HTTP Actor.
+Cross-links **Health Canada Notice of Compliance (NOC)** drug approvals (DINs, brand names, medicinal ingredients, generics, biosimilars, and NOC/c conditions) with **Health Canada Clinical Trials Database (CTDB)** protocols, sponsors, medical conditions, and trial status transitions (`PENDING → ONGOING → CLOSED`) in a single lightweight `512 MB` pure-HTTP Actor.
 
 ## Why Use This Actor?
 
 - **Joined Regulatory Intelligence:** Existing Health Canada datasets separate NOC drug approvals from Clinical Trials. This Actor automatically cross-links NOCs and Clinical Trials by normalized brand name and active medicinal ingredient across all `38,000+` NOCs, `96,000+` medicinal ingredients, and `9,900+` CTDB drug entries.
 - **Built for Pharma CI, CROs & Biotech Investors:** Track newly approved generics (ANDS), biosimilars, new drugs (NDS), NOC/c conditional approvals, and daily clinical trial status changes (`PENDING → ONGOING → CLOSED`).
-- **Fast & Transparent All-Inclusive Pricing:** Runs in ~5 seconds at `256 MB` RAM with zero proxy fees and zero hidden platform usage pass-through.
+- **Fast & Transparent All-Inclusive Pricing:** Runs in ~7 seconds at `512 MB` RAM with zero proxy fees and zero hidden platform usage pass-through.
 
 ## Connect Instantly via Apify MCP Server (AI Agents & IDEs)
 

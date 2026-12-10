@@ -80,8 +80,8 @@ def test_static_contracts() -> None:
 
             if fname == 'actor.json':
                 assert parsed['actorSpecification'] == 1
-                assert parsed['minMemoryMbytes'] == 256
-                assert parsed['maxMemoryMbytes'] == 512
+                assert parsed['minMemoryMbytes'] in (256, 512)
+                assert parsed['maxMemoryMbytes'] in (512, 1024)
                 assert (d / '.actor' / parsed['dockerfile']).exists()
                 assert (d / '.actor' / parsed['readme']).exists()
                 assert (d / '.actor' / parsed['input']).exists()
