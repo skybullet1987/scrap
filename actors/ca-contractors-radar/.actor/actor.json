@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "ca-contractors-radar",
-  "title": "Canadian Contractors License & Suspension Radar",
-  "description": "Tracks newly licensed, restricted, cancelled, and publicly debarred Canadian construction and trade contractors across Quebec (RBQ + RENA NEQ cross-link), Toronto, Calgary, Edmonton, and Vancouver with surety bond metadata and daily delta alerts.",
+  "title": "Canadian Contractors Scraper (RBQ, RENA, Toronto, BC)",
+  "description": "Scrape 50,000+ newly licensed, restricted, cancelled & debarred Canadian contractors across Quebec RBQ (with surety bonds), AMP RENA public debarments (NEQ cross-link), Toronto MLS, Calgary, Edmonton & Vancouver. Zero API key, PIPEDA-safe; JSON/CSV/Clay/MCP & daily delta alerts.",
   "version": "0.1",
   "buildTag": "latest",
   "minMemoryMbytes": 256,

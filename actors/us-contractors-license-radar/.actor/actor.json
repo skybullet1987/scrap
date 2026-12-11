@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "us-contractors-license-radar",
-  "title": "US State Licensed & Bonded Contractors Radar",
-  "description": "Tracks 350,000+ licensed, bonded, insured, expired, suspended, and revoked US construction and trade contractors across Washington (L&I + live surety bond & impairment cross-link), Oregon (CCB bond + GL insurance), Texas (TDLR HVAC/electrical/elevator), and Connecticut (DCP HIC) with daily delta alerts.",
+  "title": "US Licensed Contractors Scraper (WA L&I, OR CCB, TX, CT)",
+  "description": "Scrape 350,000+ US licensed, bonded, insured, expiring & suspended contractors across Washington L&I (live surety bond cross-link + cancelled bonds), Oregon CCB (bond + $1M GL insurance), Texas TDLR (HVAC/electrical/elevator) & Connecticut DCP. Zero API key; JSON/CSV/Clay/n8n & MCP.",
   "version": "0.1",
   "buildTag": "latest",
   "minMemoryMbytes": 256,

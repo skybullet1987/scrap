@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "na-building-permits-radar",
-  "title": "US & Canada High-Value Building Permits Radar",
-  "description": "Extracts newly issued high-value commercial, residential, multifamily, solar, and EV building permits across 9 major North American metros (Los Angeles, Austin, Seattle, Cincinnati, DC Metro/Montgomery MD, Toronto, Calgary, Edmonton, and Vancouver) with valuation tiers, contractor names/phones, and daily delta alerts.",
+  "title": "US & Canada Building Permits Scraper & API (9 Metros)",
+  "description": "Scrape newly issued commercial, residential, multifamily, solar & EV building permits across 9 metros: Los Angeles (solar/EV flags), Austin (contractor phones), Seattle, Cincinnati, DC Metro MD, Toronto, Calgary, Edmonton & Vancouver. No API key; valuation tiers, JSON/CSV/Clay/n8n & MCP.",
   "version": "0.1",
   "buildTag": "latest",
   "minMemoryMbytes": 256,

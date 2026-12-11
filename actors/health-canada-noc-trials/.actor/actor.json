@@ -1,17 +1,17 @@
 {
-    "actorSpecification":  1,
-    "name":  "health-canada-noc-trials",
-    "title":  "Health Canada NOC \u0026 Clinical Trials Joined Monitor",
-    "description":  "Cross-links Health Canada Notice of Compliance (NOC) drug approvals, DINs, and medicinal ingredients with Health Canada Clinical Trials (CTDB) protocols, sponsors, and status updates.",
-    "version":  "0.1",
-    "buildTag":  "latest",
-    "minMemoryMbytes":  512,
-    "maxMemoryMbytes":  1024,
-    "dockerfile":  "../Dockerfile",
-    "readme":  "../README.md",
-    "input":  "./input_schema.json",
-    "output":  "./output_schema.json",
-    "storages":  {
-                     "dataset":  "./dataset_schema.json"
-                 }
+  "actorSpecification": 1,
+  "name": "health-canada-noc-trials",
+  "title": "Health Canada NOC & Clinical Trials Scraper (DIN API)",
+  "description": "Extract & cross-link Health Canada Notice of Compliance (NOC) drug approvals, DINs, generics, and biosimilars with CTDB Clinical Trials protocols, sponsors, and status changes. Zero API key required; outputs clean JSON, CSV, Excel & MCP with daily delta alerts.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "minMemoryMbytes": 512,
+  "maxMemoryMbytes": 1024,
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
 }

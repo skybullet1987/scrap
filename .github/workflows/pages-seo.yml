@@ -1,0 +1,86 @@
+name: Build & Deploy Auto-Updated SEO Catalog (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "actors/**"
+      - "assets/icons/**"
+      - "examples/**"
+      - "scripts/build-site.py"
+      - "scripts/refresh-samples.py"
+      - "scripts/sync-apify-actors.py"
+      - ".github/workflows/pages-seo.yml"
+  schedule:
+    # Twice weekly (Mon & Thu 09:30 UTC): refresh live sample CSVs + JSON-LD dateModified and redeploy
+    - cron: "30 9 * * 1,4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh live 25-row sample CSVs on scheduled/manual runs
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install "apify>=4.3.0,<5.0.0" "httpx[http2]>=0.28.0,<1.0.0"
+          .venv/bin/python scripts/refresh-samples.py
+
+      - name: Generate static programmatic SEO site (_site/)
+        run: python3 scripts/build-site.py
+
+      - name: Validate generated HTML JSON-LD blocks & sitemap
+        run: |
+          python3 - <<'EOF'
+          import json, pathlib, re, xml.etree.ElementTree as ET
+          site = pathlib.Path('_site')
+          html_files = list(site.rglob('*.html'))
+          assert len(html_files) == 35, f'Expected 35 HTML pages, got {len(html_files)}'
+          ld_count = 0
+          for f in html_files:
+              txt = f.read_text(encoding='utf-8')
+              blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', txt, re.S)
+              assert blocks, f'Missing JSON-LD in {f}'
+              for b in blocks:
+                  json.loads(b)
+                  ld_count += 1
+          ET.fromstring((site / 'sitemap.xml').read_text(encoding='utf-8'))
+          assert (site / 'robots.txt').exists() and (site / 'llms.txt').exists() and (site / 'llms-full.txt').exists()
+          print(f'Verified {len(html_files)} pages and {ld_count} valid JSON-LD blocks.')
+          EOF
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

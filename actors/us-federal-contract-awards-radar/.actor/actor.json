@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "us-federal-contract-awards-radar",
-  "title": "US Federal & Expiring Contract Awards Radar",
-  "description": "Tracks US federal contract awards, IDVs/GWACs/BPAs (USAspending.gov official API v2), Texas DIR active IT cooperative contracts, and NY State Authority procurements—featuring an Expiring / Recompete Contracts radar with daysUntilExpiration, NAICS, UEI, set-aside & agency filters.",
+  "title": "USAspending Federal Contracts & Recompetes Scraper",
+  "description": "Scrape US federal contract awards & IDVs/GWACs/BPAs via USAspending.gov API v2, Texas DIR active IT contracts (with emails) & NY State Authority awards. Zero API key; expiring recompete countdowns, NAICS, SAM UEI, 8(a)/SDVOSB/WOSB set-aside filters, JSON/CSV/n8n & MCP.",
   "version": "0.1",
   "buildTag": "latest",
   "minMemoryMbytes": 256,

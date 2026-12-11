@@ -28,3 +28,6 @@ Thumbs.db
 .vs/
 .vscode/
 .idea/
+
+# Generated static GitHub Pages SEO site (deployed via GitHub Actions)
+_site/

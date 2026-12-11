@@ -1,17 +1,17 @@
 {
-    "actorSpecification":  1,
-    "name":  "ca-municipal-bids-tenders",
-    "title":  "Canadian Municipal bids\u0026tenders Multi-Portal Aggregator",
-    "description":  "Aggregates live public RFPs, RFQs, and tenders across dozens of Canadian municipal, regional, and school-board *.bidsandtenders.ca portals with Buy Ontario detection and daily delta alerts.",
-    "version":  "0.1",
-    "buildTag":  "latest",
-    "minMemoryMbytes":  256,
-    "maxMemoryMbytes":  512,
-    "dockerfile":  "../Dockerfile",
-    "readme":  "../README.md",
-    "input":  "./input_schema.json",
-    "output":  "./output_schema.json",
-    "storages":  {
-                     "dataset":  "./dataset_schema.json"
-                 }
+  "actorSpecification": 1,
+  "name": "ca-municipal-bids-tenders",
+  "title": "bids&tenders Canadian Municipal RFP Scraper (55+)",
+  "description": "Scrape open, closed & awarded RFPs, RFQs, and tenders across 55+ Canadian municipal, regional, and school-board *.bidsandtenders.ca portals (Oakville, Hamilton, York, Peel, Mississauga, London, Halifax, Saskatoon, BC). No API key; Buy Ontario tags, JSON/CSV/MCP & addendum delta alerts.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512,
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
 }

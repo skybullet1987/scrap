@@ -34,16 +34,16 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
     {
         'slug': 'health-canada-noc-trials',
         'default_memory_mbytes': 512,
-        'title': 'Health Canada NOC & Clinical Trials Monitor',
+        'title': 'Health Canada NOC & Clinical Trials Scraper (DIN API)',
         'description': (
-            'Cross-links Health Canada Notice of Compliance (NOC) drug approvals, DINs, generics, '
-            'and biosimilars with Health Canada Clinical Trials (CTDB) protocols, sponsors, and status '
-            'transitions (PENDING -> ONGOING -> CLOSED). Built for pharma CI, CROs, and daily delta alerts.'
+            'Extract & cross-link Health Canada Notice of Compliance (NOC) drug approvals, DINs, '
+            'generics, and biosimilars with CTDB Clinical Trials protocols, sponsors, and status '
+            'changes. Zero API key required; outputs clean JSON, CSV, Excel & MCP with daily delta alerts.'
         ),
-        'seo_title': 'Health Canada NOC & Clinical Trials API Scraper',
+        'seo_title': 'Health Canada NOC, DIN & Clinical Trials Scraper API',
         'seo_description': (
-            'Extract & cross-link Health Canada NOC drug approvals, DINs, medicinal ingredients & '
-            'Clinical Trials with daily delta alerts and MCP.'
+            'Scrape Health Canada NOC drug approvals, DINs, ingredients & CTDB Clinical Trials as '
+            'JSON, CSV or MCP. No API key, daily delta alerts.'
         ),
         'categories': ['BUSINESS', 'AUTOMATION', 'AI'],
         'example_input': {
@@ -66,16 +66,16 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
     {
         'slug': 'ca-municipal-bids-tenders',
         'default_memory_mbytes': 256,
-        'title': 'Canadian Municipal Bids & Tenders (55+ Portals)',
+        'title': 'bids&tenders Canadian Municipal RFP Scraper (55+)',
         'description': (
-            'Aggregates live open RFPs, RFQs, and tenders across 55+ Canadian municipal, regional, and '
-            'school-board *.bidsandtenders.ca portals (Oakville, Hamilton, York, Peel, Mississauga, London, '
-            'Halifax, Saskatoon, BC & more) with Buy Ontario detection and daily new-addendum delta alerts.'
+            'Scrape open, closed & awarded RFPs, RFQs, and tenders across 55+ Canadian municipal, '
+            'regional, and school-board *.bidsandtenders.ca portals (Oakville, Hamilton, York, Peel, '
+            'Mississauga, London, Halifax, Saskatoon, BC). No API key; Buy Ontario tags, JSON/CSV/MCP & addendum delta alerts.'
         ),
-        'seo_title': 'Canadian Municipal bids&tenders RFP Aggregator API',
+        'seo_title': 'bids&tenders Scraper — Canadian Municipal RFP API',
         'seo_description': (
-            'Scrape open Canadian municipal tenders across 55+ *.bidsandtenders.ca portals with Buy Ontario '
-            'detection, deadlines & addendum alerts.'
+            'Extract live RFPs & addendums from 55+ Canadian *.bidsandtenders.ca municipal & '
+            'school-board portals as JSON, CSV, n8n or MCP.'
         ),
         'categories': ['BUSINESS', 'LEAD_GENERATION', 'AUTOMATION'],
         'example_input': {
@@ -99,16 +99,16 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
     {
         'slug': 'ca-business-grants',
         'default_memory_mbytes': 256,
-        'title': 'Canadian Federal & Provincial Business Grants',
+        'title': 'Canadian Business Grants & Subsidies Scraper (1,600+)',
         'description': (
-            'Extracts active Canadian federal and provincial business grants, wage subsidies, loans, and '
-            'tax credits from Ontario Funding Opportunities, Agriculture Canada, and the 1,600+ program '
-            'ISED Business Benefits Finder catalog—with closing-within-14-days deadline alerts.'
+            'Scrape 1,600+ active Canadian federal and provincial business grants, wage subsidies, '
+            'loans, and tax credits from Ontario Funding Opportunities, Agriculture Canada & ISED '
+            'Business Benefits Finder. Zero API key; parsed deadlines, 14-day closing alerts, JSON/CSV & MCP.'
         ),
-        'seo_title': 'Canadian Federal & Provincial Business Grants API',
+        'seo_title': 'Canadian Business Grants & ISED Finder Scraper API',
         'seo_description': (
-            'Track active Canadian business grants, tax credits, loans & 14-day closing deadlines '
-            'across Ontario, Agriculture Canada & ISED.'
+            'Extract 1,600+ Canadian business grants, wage subsidies, loans & tax credits across '
+            'ISED, Ontario & AgCanada with 14-day alerts.'
         ),
         'categories': ['BUSINESS', 'LEAD_GENERATION', 'AUTOMATION'],
         'example_input': {
@@ -131,16 +131,16 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
     {
         'slug': 'ca-contractors-radar',
         'default_memory_mbytes': 256,
-        'title': 'Canadian Contractors License & Suspension Radar',
+        'title': 'Canadian Contractors Scraper (RBQ, RENA, Toronto, BC)',
         'description': (
-            'Tracks newly licensed, restricted, cancelled, inactive, and publicly debarred Canadian '
-            'construction & trade contractors across Quebec (RBQ + surety bonds + RENA NEQ cross-link), '
-            'Toronto, Calgary, Edmonton, and Vancouver with daily status-flip delta alerts.'
+            'Scrape 50,000+ newly licensed, restricted, cancelled & debarred Canadian contractors '
+            'across Quebec RBQ (with surety bonds), AMP RENA public debarments (NEQ cross-link), '
+            'Toronto MLS, Calgary, Edmonton & Vancouver. Zero API key, PIPEDA-safe; JSON/CSV/Clay/MCP & daily delta alerts.'
         ),
-        'seo_title': 'Canadian Contractors License & Suspension API',
+        'seo_title': 'Quebec RBQ, RENA & Canadian Contractors Scraper API',
         'seo_description': (
-            'Monitor newly licensed, restricted, cancelled & debarred Canadian contractors across '
-            'Quebec RBQ, RENA, Toronto, Calgary, Edmonton & Vancouver.'
+            'Extract Quebec RBQ licences & surety bonds, RENA debarments, Toronto, Calgary, '
+            'Edmonton & Vancouver contractors as CSV, JSON or MCP.'
         ),
         'categories': ['LEAD_GENERATION', 'BUSINESS', 'AUTOMATION'],
         'example_input': {
@@ -165,16 +165,16 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
     {
         'slug': 'na-building-permits-radar',
         'default_memory_mbytes': 256,
-        'title': 'US & Canada High-Value Building Permits Radar',
+        'title': 'US & Canada Building Permits Scraper & API (9 Metros)',
         'description': (
-            'Extracts newly issued commercial, residential, multifamily, solar & EV building permits '
-            'across 9 North American metros (LA, Austin, Seattle, Cincinnati, DC Metro MD, Toronto, '
-            'Calgary, Edmonton & Vancouver) with valuation tiers, contractor phones & delta alerts.'
+            'Scrape newly issued commercial, residential, multifamily, solar & EV building permits '
+            'across 9 metros: Los Angeles (solar/EV flags), Austin (contractor phones), Seattle, '
+            'Cincinnati, DC Metro MD, Toronto, Calgary, Edmonton & Vancouver. No API key; valuation tiers, JSON/CSV/Clay/n8n & MCP.'
         ),
-        'seo_title': 'US & Canada Building Permits API Scraper',
+        'seo_title': 'US & Canada Building Permits Scraper — CSV & API',
         'seo_description': (
-            'Scrape high-value US & Canada building permits across LA, Austin, Seattle, Cincinnati, '
-            'Toronto, Calgary, Edmonton & Vancouver with valuation & solar/EV tags.'
+            'Extract high-value US & Canada building permits in LA, Austin, Seattle, Cincinnati, '
+            'MD, Toronto, Calgary, Edmonton & Vancouver as CSV/API.'
         ),
         'categories': ['LEAD_GENERATION', 'REAL_ESTATE', 'BUSINESS'],
         'example_input': {
@@ -209,16 +209,16 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
     {
         'slug': 'us-contractors-license-radar',
         'default_memory_mbytes': 256,
-        'title': 'US State Licensed & Bonded Contractors Radar',
+        'title': 'US Licensed Contractors Scraper (WA L&I, OR CCB, TX, CT)',
         'description': (
-            'Monitors 350,000+ licensed, bonded, insured, expiring & suspended US contractors across '
-            'Washington L&I (plus live cancelled/impaired surety bond alerts), Oregon CCB (bond + GL '
-            'insurance), Texas TDLR (HVAC/electrical/elevator) & Connecticut DCP.'
+            'Scrape 350,000+ US licensed, bonded, insured, expiring & suspended contractors across '
+            'Washington L&I (live surety bond cross-link + cancelled bonds), Oregon CCB (bond + $1M '
+            'GL insurance), Texas TDLR (HVAC/electrical/elevator) & Connecticut DCP. Zero API key; JSON/CSV/Clay/n8n & MCP.'
         ),
-        'seo_title': 'US State Licensed Contractors & Bond API',
+        'seo_title': 'WA L&I, OR CCB, TX TDLR & CT Contractors Scraper API',
         'seo_description': (
-            'Extract 350k+ US licensed, bonded, insured & suspended contractors across WA L&I, '
-            'OR CCB, TX TDLR & CT DCP with bond cancellation and expiry alerts.'
+            'Extract 350k+ US licensed, bonded & suspended contractors from WA L&I, OR CCB (GL '
+            'insurance), TX TDLR & CT DCP. JSON, CSV, n8n & MCP.'
         ),
         'categories': ['LEAD_GENERATION', 'BUSINESS', 'AUTOMATION'],
         'example_input': {
@@ -243,16 +243,16 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
     {
         'slug': 'global-regulatory-recalls-watch',
         'default_memory_mbytes': 256,
-        'title': 'US & Global Regulatory Recalls & Debarment Watch',
+        'title': 'FDA, CPSC, USDA & CFIA Recalls Scraper & API',
         'description': (
-            'Unifies 92,000+ official recalls, enforcement alerts & debarments across US openFDA '
-            '(Food, Drug & Medical Device Class I/II/III), US CPSC, USDA FSIS, CFIA Canada live RSS '
-            '& Quebec AMP RENA debarments with normalized severity & MCP delta alerts.'
+            'Scrape 92,000+ official product recalls, safety alerts & debarments across US openFDA '
+            '(Food, Drug & Device Class I–III), US CPSC, USDA FSIS, CFIA Canada live RSS & Quebec '
+            'AMP RENA (corporate-only). Zero API key; normalized severity tiers, JSON/CSV/n8n & MCP compliance alerts.'
         ),
-        'seo_title': 'FDA, CPSC, USDA, CFIA Recalls & Debarment API',
+        'seo_title': 'openFDA, CPSC, USDA & CFIA Recalls API Scraper',
         'seo_description': (
-            'Monitor US openFDA food/drug/device recalls, CPSC, USDA FSIS, CFIA Canada & RENA '
-            'debarments with normalized Class I severity tiers & MCP integration.'
+            'Extract openFDA food/drug/device Class I-III recalls, CPSC, USDA FSIS, CFIA Canada & '
+            'RENA debarments as JSON, CSV, webhook or MCP.'
         ),
         'categories': ['BUSINESS', 'AUTOMATION', 'AI'],
         'example_input': {
@@ -284,16 +284,16 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
     {
         'slug': 'us-federal-contract-awards-radar',
         'default_memory_mbytes': 256,
-        'title': 'US Federal & Expiring Contract Awards Radar',
+        'title': 'USAspending Federal Contracts & Recompetes Scraper',
         'description': (
-            'Tracks US federal contract awards & IDVs/GWACs/BPAs (USAspending.gov API v2), Texas DIR '
-            'IT cooperative contracts & NY State Authority awards—with an Expiring / Recompete radar '
-            '(daysUntilExpiration), NAICS, SAM UEI & small-business set-aside filters.'
+            'Scrape US federal contract awards & IDVs/GWACs/BPAs via USAspending.gov API v2, Texas '
+            'DIR active IT contracts (with emails) & NY State Authority awards. Zero API key; '
+            'expiring recompete countdowns, NAICS, SAM UEI, 8(a)/SDVOSB/WOSB set-aside filters, JSON/CSV/n8n & MCP.'
         ),
-        'seo_title': 'USAspending Federal Awards & Recompete API',
+        'seo_title': 'USAspending Scraper — Expiring Federal Contracts API',
         'seo_description': (
-            'Search US federal contract awards, IDVs, Texas DIR & NY State contracts with expiring '
-            'recompete countdowns, NAICS codes, SAM UEI & set-aside filters.'
+            'Extract USAspending federal contracts, IDVs, Texas DIR & NY State awards with expiring '
+            'recompete countdowns, NAICS, UEI & set-asides.'
         ),
         'categories': ['LEAD_GENERATION', 'BUSINESS', 'AUTOMATION'],
         'example_input': {

@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "global-regulatory-recalls-watch",
-  "title": "US & Global Regulatory Recalls & Debarment Watch",
-  "description": "Monitors 92,000+ official product recalls, enforcement actions, and public-contract debarments across US openFDA (Food, Drug & Medical Device Class I/II/III), US CPSC, USDA FSIS, CFIA Canada live alerts, and Quebec AMP RENA debarments—normalized for supply-chain risk, QA, legal intake, and MCP compliance agents.",
+  "title": "FDA, CPSC, USDA & CFIA Recalls Scraper & API",
+  "description": "Scrape 92,000+ official product recalls, safety alerts & debarments across US openFDA (Food, Drug & Device Class I–III), US CPSC, USDA FSIS, CFIA Canada live RSS & Quebec AMP RENA (corporate-only). Zero API key; normalized severity tiers, JSON/CSV/n8n & MCP compliance alerts.",
   "version": "0.1",
   "buildTag": "latest",
   "minMemoryMbytes": 256,

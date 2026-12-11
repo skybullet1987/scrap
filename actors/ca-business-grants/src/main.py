@@ -219,6 +219,8 @@ async def fetch_ontario_grants(client: httpx.AsyncClient) -> list[dict[str, Any]
         desc_text = extract_h3('Description')
         elig_text = extract_h3('Eligibility')
         deadline_iso, days_until, closing_soon = parse_deadline(deadline_text)
+        if raw_status == 'OPEN' and days_until is not None and days_until < 0:
+            raw_status = 'EXPIRED'
 
         # Find best official link inside section (prefer /document/ or /page/ guideline URL)
         hrefs = re.findall(r'href="([^"]+)"', section)

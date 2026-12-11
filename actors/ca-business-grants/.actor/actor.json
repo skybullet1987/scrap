@@ -1,17 +1,17 @@
 {
-    "actorSpecification":  1,
-    "name":  "ca-business-grants",
-    "title":  "Canadian Federal \u0026 Provincial Business Grants Watch",
-    "description":  "Extracts active Canadian federal and provincial business grants, funding caps, eligibility criteria, and closing-soon deadlines across official Government of Canada and provincial grant boards.",
-    "version":  "0.1",
-    "buildTag":  "latest",
-    "minMemoryMbytes":  256,
-    "maxMemoryMbytes":  512,
-    "dockerfile":  "../Dockerfile",
-    "readme":  "../README.md",
-    "input":  "./input_schema.json",
-    "output":  "./output_schema.json",
-    "storages":  {
-                     "dataset":  "./dataset_schema.json"
-                 }
+  "actorSpecification": 1,
+  "name": "ca-business-grants",
+  "title": "Canadian Business Grants & Subsidies Scraper (1,600+)",
+  "description": "Scrape 1,600+ active Canadian federal and provincial business grants, wage subsidies, loans, and tax credits from Ontario Funding Opportunities, Agriculture Canada & ISED Business Benefits Finder. Zero API key; parsed deadlines, 14-day closing alerts, JSON/CSV & MCP.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512,
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
 }
