@@ -111,7 +111,16 @@ Example `.mcp.json`:
 }
 ```
 
-## API Quickstart (Python)
+## Example AI Agent / MCP Prompts (Claude, Cursor & Windsurf)
+
+Once connected via `mcp.apify.com`, prompt your agent directly:
+- *"Pull the newest `$250k+` commercial and multifamily building permits in Austin, Seattle, and Toronto with contractor names."*
+- *"Find recent Los Angeles and Vancouver building permits tagged `Solar / EV` issued this month."*
+- *"Show all `$1M+` (`MEGA_1M_PLUS`) construction permits across the US and Canada and summarize top builders."*
+
+## API Quickstart (Python, JavaScript & cURL / Clay HTTP API)
+
+### Python (`apify-client`)
 
 ```python
 from apify_client import ApifyClient
@@ -128,6 +137,38 @@ run = client.actor("skybullet/na-building-permits-radar").call(
 items = client.dataset(run["defaultDatasetId"]).list_items().items
 print(f"Fetched {len(items)} $250k+ commercial/multifamily building permits")
 ```
+
+### JavaScript / Node.js (`apify-client`)
+
+```javascript
+import { ApifyClient } from 'apify-client';
+
+const client = new ApifyClient({ token: 'YOUR_APIFY_TOKEN' });
+const run = await client.actor('skybullet/na-building-permits-radar').call({
+    countries: ['US', 'CA'],
+    signalTags: ['Solar / EV', 'New Construction'],
+    minValuation: 100000,
+    maxItems: 50,
+});
+const { items } = await client.dataset(run.defaultDatasetId).listItems();
+console.log(`Found ${items.length} high-value construction leads`);
+```
+
+### cURL / Clay.com / Make.com Direct HTTP
+
+```bash
+curl -X POST "https://api.apify.com/v2/acts/skybullet~na-building-permits-radar/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"minValuation": 250000, "maxItemsPerSource": 25, "maxItems": 100, "onlyNewSinceLastRun": true}'
+```
+
+## Frequently Asked Questions (FAQ)
+
+- **Why are US and Canadian currencies kept separate?** Declared costs stay faithful to each city's official record (`USD` for US metros, `CAD` for Canadian metros) in `estimatedValuation` + `currency` so valuation audits never drift from FX rounding.
+- **Which metros include contractor names and phone numbers?** Austin publishes both `contractorName` and `contractorPhone`; Seattle, Cincinnati, Toronto, Calgary, and Vancouver publish `contractorName` / builder / applicant fields whenever declared on the permit; Los Angeles and Montgomery County publish site-level permits (with LA adding native `solar` and `ev` booleans) ready to enrich in Clay or Apollo.
+- **Can I get live daily permit alerts without paying twice for the same project?** Yes. Enable `onlyNewSinceLastRun: true` and schedule daily in Apify Schedules, Make.com, or n8n—previously emitted permits with unchanged status and valuation are skipped for `$0`.
+- **Are there proxy fees or browser compute surcharges?** No. All 9 metros are fetched directly over official open-data APIs at `256 MB` RAM with `"Pay per event + usage"` turned off.
+- **Where can I preview a real CSV export?** Browse [`examples/samples/na-building-permits-sample.csv`](https://github.com/skybullet1987/scrap/blob/main/examples/samples/na-building-permits-sample.csv) for live normalized output.
 
 ## Compliance & Attribution
 

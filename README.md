@@ -1,80 +1,82 @@
-# Apify Pay-Per-Event (PPE) Actor Monorepo (`scrap`)
+# North American & Regulatory Public-Data APIs for Apify, n8n, Clay & AI Agents (MCP)
 
-Monorepo for building, testing, and deploying lightweight (`256 MB`–`512 MB` RAM), high-margin **Apify Pay-Per-Event (PPE)** Python Actors using **Google Antigravity**.
+Eight lightweight (`256 MB`–`512 MB` RAM), pure-HTTP, **zero-API-key**, **Pay-Per-Event (PPE)** Python Actors pulling live B2B trigger data directly from official US, Canadian, and municipal open-data registries — with **1:1 billing parity**, **scheduled delta alerts** (`$0` on unchanged rows), **PIPEDA-safe business-email scrubbing**, and instant **MCP server** support (`mcp.apify.com`).
 
-## Live Production Actors (`actors/`)
+## Production Apify Store Actors (`skybullet/*`)
 
-| Actor | Apify Console Git URL (`Source → Git repository`) | RAM Cap | Recommended PPE Pricing |
-|---|---|---|---|
-| **1. Health Canada NOC & Clinical Trials Joined Monitor** | `https://github.com/skybullet1987/scrap.git#main:actors/health-canada-noc-trials` | `512 MB` | **$6.00 / 1,000** (`+$0.012` start) |
-| **2. Canadian Municipal `*.bidsandtenders.ca` Aggregator (55 Portals)** | `https://github.com/skybullet1987/scrap.git#main:actors/ca-municipal-bids-tenders` | `256 MB` | **$8.00 / 1,000** Base / **$6.00 / 1,000** Gold (`+$0.015` start) |
-| **3. Canadian Federal & Provincial Business Grants Watch** | `https://github.com/skybullet1987/scrap.git#main:actors/ca-business-grants` | `256 MB` | **$10.00 / 1,000** (`+$0.015` start) |
-| **4. Canadian Contractors License & Suspension Radar** | `https://github.com/skybullet1987/scrap.git#main:actors/ca-contractors-radar` | `256 MB` | **$15.00 / 1,000** Base / **$10.50 / 1,000** Gold+ (`+$0.015` start) |
-| **5. US & Canada High-Value Building Permits Radar (9 Metros)** | `https://github.com/skybullet1987/scrap.git#main:actors/na-building-permits-radar` | `256 MB` | **$12.00 / 1,000** Base / **$8.40 / 1,000** Gold+ (`+$0.015` start) |
-| **6. US State Licensed & Bonded Contractors Radar (WA/OR/TX/CT)** | `https://github.com/skybullet1987/scrap.git#main:actors/us-contractors-license-radar` | `256 MB` | **$15.00 / 1,000** Base / **$10.50 / 1,000** Gold+ (`+$0.015` start) |
-| **7. US & Global Regulatory Recalls & Debarment Watch (7 Feeds)** | `https://github.com/skybullet1987/scrap.git#main:actors/global-regulatory-recalls-watch` | `256 MB` | **$15.00 / 1,000** Base / **$10.50 / 1,000** Gold+ (`+$0.015` start) |
-| **8. US Federal & Expiring Contract Awards Radar** | `https://github.com/skybullet1987/scrap.git#main:actors/us-federal-contract-awards-radar` | `256 MB` | **$12.00 / 1,000** Base / **$8.40 / 1,000** Gold+ (`+$0.015` start) |
+| # | Actor (Apify Store) | Official Registries Covered | PPE Price (`Free → Gold+` / 1k + start) | Live Sample CSV |
+|---|---|---|---|---|
+| **1** | [**Health Canada NOC & Clinical Trials Monitor**](https://apify.com/skybullet/health-canada-noc-trials) | Health Canada NOC drug approvals, DINs, generics/biosimilars cross-linked with CTDB Clinical Trials (`38k+` NOCs) | `$6.00 → $4.20` (`+$0.012`) | — |
+| **2** | [**Canadian Municipal Bids & Tenders (55+ Portals)**](https://apify.com/skybullet/ca-municipal-bids-tenders) | 55+ `*.bidsandtenders.ca` municipalities, regions & school boards with Buy Ontario tagging & addendum tracking | `$8.00 → $6.00` (`+$0.015`) | — |
+| **3** | [**Canadian Federal & Provincial Business Grants**](https://apify.com/skybullet/ca-business-grants) | Ontario Funding Opportunities, Agriculture Canada & `1,600+` program ISED Business Benefits Finder + 14-day deadlines | `$10.00 → $7.00` (`+$0.015`) | — |
+| **4** | [**Canadian Contractors License & Suspension Radar**](https://apify.com/skybullet/ca-contractors-radar) | Quebec RBQ (`937k+` rows, surety bonds) × AMP RENA debarments (NEQ cross-link), Toronto MLS, Calgary, Edmonton & Vancouver | `$15.00 → $10.50` (`+$0.015`) | — |
+| **5** | [**US & Canada High-Value Building Permits Radar**](https://apify.com/skybullet/na-building-permits-radar) | **9 metros:** Los Angeles *(native `solar`/`ev` flags)*, Austin *(contractor phones)*, Seattle, Cincinnati, DC Metro MD, Toronto, Calgary, Edmonton & Vancouver | `$12.00 → $8.40` (`+$0.015`) | [CSV](./examples/samples/na-building-permits-sample.csv) |
+| **6** | [**US State Licensed & Bonded Contractors Radar**](https://apify.com/skybullet/us-contractors-license-radar) | **350k+ contractors:** Washington L&I (live surety bond cross-link), WA cancelled/impaired bond alerts, Oregon CCB (bond + `$1M` GL insurance), Texas TDLR & Connecticut DCP | `$15.00 → $10.50` (`+$0.015`) | [CSV](./examples/samples/us-contractors-sample.csv) |
+| **7** | [**US & Global Regulatory Recalls & Debarment Watch**](https://apify.com/skybullet/global-regulatory-recalls-watch) | **92k+ records:** openFDA Food/Drug/Device (`Class I–III`), US CPSC, USDA FSIS, CFIA Canada live RSS & Quebec AMP RENA *(corporate-only)* | `$15.00 → $10.50` (`+$0.015`) | [CSV](./examples/samples/regulatory-recalls-sample.csv) |
+| **8** | [**US Federal & Expiring Contract Awards Radar**](https://apify.com/skybullet/us-federal-contract-awards-radar) | USAspending.gov API v2 Contracts (`A–D`) & IDVs (`IDV_A–E`), Texas DIR active IT cooperative contracts & NY State Authority awards with recompete countdowns | `$12.00 → $8.40` (`+$0.015`) | [CSV](./examples/samples/us-federal-contracts-sample.csv) |
 
-## Repository Structure
+> **Built for Lead-Gen Agencies (Clay.com / Apollo), Insurance & Surety Brokers, GovCon Capture Teams, Automation Builders (n8n / Make.com), and AI Agents (Claude / Cursor MCP).**
+
+## Ready-to-Import n8n Workflow Blueprints ([`examples/n8n/`](./examples/n8n/README.md))
+
+Five zero-dependency n8n workflows using built-in nodes (`Schedule Trigger`, `HTTP Request`, `IF`, `Google Sheets`) with delta mode pre-enabled:
+- **Daily `$250k+` Building Permits → Sheets & `$1M+` Slack Alerts** ([JSON](./examples/n8n/high-value-building-permits-to-slack-sheets.json))
+- **Daily US Contractor Bond Cancellation & Suspension Alerts → Slack** ([JSON](./examples/n8n/us-contractor-bond-cancellation-alerts.json))
+- **Weekly US Federal Expiring Recompetes (180d, `NAICS 541512`) → Sheets & Slack** ([JSON](./examples/n8n/us-federal-expiring-recompetes-tracker.json))
+- **Daily FDA Class I & CPSC Fire/Safety Recalls → Sheets & Slack** ([JSON](./examples/n8n/fda-cpsc-class1-recall-alerts.json))
+- **Daily Canadian Municipal RFPs & Addendums (55 Portals) → Sheets & Slack** ([JSON](./examples/n8n/ca-municipal-rfp-addendum-alerts.json))
+
+## Connect All Actors via Apify MCP (Claude, Cursor, Windsurf)
+
+```json
+{
+  "mcpServers": {
+    "north-america-public-data": {
+      "url": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet/na-building-permits-radar,skybullet/us-contractors-license-radar,skybullet/ca-contractors-radar,skybullet/us-federal-contract-awards-radar,skybullet/ca-municipal-bids-tenders,skybullet/global-regulatory-recalls-watch,skybullet/health-canada-noc-trials,skybullet/ca-business-grants"
+    }
+  }
+}
+```
+
+## Direct Maintainer Tooling & Repository Structure
 
 ```text
 .
 ├── .github/workflows/qa.yml            # CI: static contracts, unit/edge-case QA, pricing dry-run & Apify CLI schema validation
-├── .github/workflows/live-health.yml   # Scheduled Mon/Thu live open-data QA across all 8 Actors (emails on failure only)
-├── actors/
-│   ├── health-canada-noc-trials/       # Actor #1: Health Canada NOC + Clinical Trials Joined Monitor
-│   ├── ca-municipal-bids-tenders/      # Actor #2: 55-Portal Canadian *.bidsandtenders.ca Aggregator
-│   ├── ca-business-grants/             # Actor #3: Federal & Provincial Canadian Business Grants Watch
-│   ├── ca-contractors-radar/           # Actor #4: Newly Licensed, Restricted & Debarred Canadian Contractors Radar
-│   ├── na-building-permits-radar/      # Actor #5: US & Canada High-Value Building Permits Radar (9 Metros)
-│   ├── us-contractors-license-radar/   # Actor #6: US State Licensed, Bonded & Suspended Contractors (WA/OR/TX/CT)
-│   ├── global-regulatory-recalls-watch/# Actor #7: US & Global Regulatory Recalls & Debarment Watch (7 Feeds)
-│   └── us-federal-contract-awards-radar/# Actor #8: US Federal (USAspending) & SLED Contract Awards / Recompete Radar
+├── .github/workflows/live-health.yml   # Scheduled Mon/Thu 08:00 UTC live open-data QA across all 8 Actors (emails on failure only)
+├── actors/                             # 8 standalone Python 3.12 async HTTP PPE Actors (256-512 MB RAM)
+│   ├── health-canada-noc-trials/
+│   ├── ca-municipal-bids-tenders/
+│   ├── ca-business-grants/
+│   ├── ca-contractors-radar/
+│   ├── na-building-permits-radar/
+│   ├── us-contractors-license-radar/
+│   ├── global-regulatory-recalls-watch/
+│   └── us-federal-contract-awards-radar/
+├── assets/icons/                       # Matching 512x512 PNG Apify Store icons for all 8 Actors
+├── examples/
+│   ├── n8n/                            # 5 ready-to-import n8n delta-alert workflow JSON blueprints
+│   └── samples/                        # Fresh sanitized 25-row sample CSV exports from live open-data APIs
 ├── scripts/
-│   ├── new-actor.ps1                   # Scaffolds a new Actor in actors/<slug> from the master PPE template
-│   ├── sync-apify-actors.py            # 1-command Apify deploy, Cloud build & 6-tier PPE pricing sync (FREE..DIAMOND)
-│   ├── qa-all.py                       # Full static, unit, malformed-input, 55-portal & live integration QA suite
+│   ├── new-actor.ps1                   # Scaffolds a new Actor from templates/python-ppe-master
+│   ├── sync-apify-actors.py            # Apify create/update, Cloud build & 6-tier PPE pricing sync (FREE..DIAMOND)
+│   ├── deploy-actor.ps1                # Safe single-Actor idempotent deploy + cloud smoke test helper
+│   ├── qa-all.py                       # Static, unit, malformed-input & live end-to-end QA suite
 │   └── test-ppe.ps1                    # Local $0 4-gate PPE billing verification script
-└── templates/
-    └── python-ppe-master/              # Reusable Python 3.12 HTTP PPE master template (Apify SDK v4.3+)
+└── templates/python-ppe-master/        # Reusable Python 3.12 HTTP PPE master template (Apify SDK v4.3+)
 ```
 
-## 1-Command Automated Apify Provisioning, Build & 6-Tier Pricing Sync
+### Quick Local Verification & Rebuild Commands
 
 ```powershell
-# 1. Validate all API & 6-tier PPE payloads locally (no token needed):
+# Offline CI checks + OpenAPI pricing payload dry-run (no token needed):
+.\.venv\Scripts\python.exe .\scripts\qa-all.py --fast
 .\.venv\Scripts\python.exe .\scripts\sync-apify-actors.py --dry-run
 
-# 2. Create/update all 3 Actors on Apify from GitHub + run Cloud builds (unlocks KYC after Actor #1):
+# Local $0 4-gate PPE billing test (1:1 parity, delta dedupe, PIPEDA, budget-cap shutdown):
+powershell -ExecutionPolicy Bypass -File .\scripts\test-ppe.ps1 -ActorDir "actors/na-building-permits-radar"
+
+# Rebuild existing Actors on Apify Cloud after docs/code updates (without touching existing pricing):
 $env:APIFY_TOKEN = "apify_api_..."
 .\.venv\Scripts\python.exe .\scripts\sync-apify-actors.py --build
-
-# 3. Push 6-tier PPE pricing (FREE/BRONZE/SILVER/GOLD/PLATINUM/DIAMOND) + remove apify-default-dataset-item:
-.\.venv\Scripts\python.exe .\scripts\sync-apify-actors.py --apply-pricing
 ```
-
-## Creating a New Actor (Actors 4–10) From the Master Template
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\new-actor.ps1 -Slug "your-new-actor" -Title "Your New Actor Title"
-```
-
-## Running the Local $0 PPE Billing Verification Gate
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\test-ppe.ps1 -ActorDir "actors/health-canada-noc-trials"
-```
-
-Verifies all four mandatory PPE invariants locally before every push:
-1. Default run emits items with exact 1:1 `result-item` charging and PIPEDA consumer-email scrubbing.
-2. Repeat run with `onlyNewSinceLastRun=true` emits **0** duplicate items and **0** duplicate charges.
-3. Unbilled `selfCheck=true` validates upstream reachability with **0** `result-item` charges.
-4. `ACTOR_MAX_TOTAL_CHARGE_USD` triggers immediate graceful budget-cap shutdown.
-
-## Apify Console Production Checklist (Configure on Every Actor Before Publishing)
-
-- **Permissions:** Set strictly to **Limited permissions** (required for top Quality Score, `mcp.apify.com` discovery, and `x402` / `MPP` / `Apify AGI` agentic payments).
-- **Memory limit:** Cap default/max RAM at `256 MB`–`512 MB`.
-- **Pay per event + usage:** Keep **OFF** in production.
-- **Events:** Keep `apify-actor-start`, add `result-item`, and **remove/unprice `apify-default-dataset-item`** to prevent synthetic double-billing.
-- **Tiered Pricing:** Configure `eventTieredPricingUsd` (20%–30% off for Bronze/Silver/Gold+ plans).

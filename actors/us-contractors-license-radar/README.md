@@ -117,7 +117,16 @@ Example `.mcp.json`:
 }
 ```
 
-## API Quickstart (Python)
+## Example AI Agent / MCP Prompts (Claude, Cursor & Windsurf)
+
+Once connected via `mcp.apify.com`, ask your agent:
+- *"List newly licensed Washington and Oregon contractors from the past 30 days with at least a `$25,000` surety bond."*
+- *"Pull the latest cancelled or impaired Washington L&I surety bonds so our underwriting team can follow up."*
+- *"Find active Texas HVAC (`A/C Contractor`) and Oregon CCB licences expiring within the next 60 days."*
+
+## API Quickstart (Python, JavaScript & cURL / Clay HTTP API)
+
+### Python (`apify-client`)
 
 ```python
 from apify_client import ApifyClient
@@ -133,6 +142,38 @@ run = client.actor("skybullet/us-contractors-license-radar").call(
 items = client.dataset(run["defaultDatasetId"]).list_items().items
 print(f"Found {len(items)} flagged US contractors & bond cancellation alerts")
 ```
+
+### JavaScript / Node.js (`apify-client`)
+
+```javascript
+import { ApifyClient } from 'apify-client';
+
+const client = new ApifyClient({ token: 'YOUR_APIFY_TOKEN' });
+const run = await client.actor('skybullet/us-contractors-license-radar').call({
+    mode: 'expiring_soon',
+    sources: ['us_wa_lni', 'us_or_ccb', 'us_tx_tdlr'],
+    expiringWithinDays: 60,
+    maxItems: 100,
+});
+const { items } = await client.dataset(run.defaultDatasetId).listItems();
+console.log(`Found ${items.length} contractors expiring within 60 days`);
+```
+
+### cURL / Clay.com / Make.com Direct HTTP
+
+```bash
+curl -X POST "https://api.apify.com/v2/acts/skybullet~us-contractors-license-radar/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"mode": "newly_licensed", "newlyLicensedDays": 30, "minBondAmountUsd": 20000, "maxItems": 100}'
+```
+
+## Frequently Asked Questions (FAQ)
+
+- **Which registries include surety bond and general liability insurance details?** Washington (`us_wa_lni` and `us_wa_bond_alerts`) includes `bondCompany`, `bondAmountUsd`, `bondExpirationDate`, `bondCancelDate`, and `bondImpairedOrCancelled` cross-linked live from L&I's bond registry. Oregon (`us_or_ccb`) includes both surety bond fields **and** `insuranceCompany`, `insuranceAmountUsd` (commonly `$500k–$2M`), and `insuranceExpirationDate`.
+- **How are newly licensed Oregon contractors sorted?** Records are filtered to bonded numeric CCB licences and sorted numerically descending (`license_number::number DESC`), surfacing the freshest registrations with complete bond and insurance details.
+- **How does delta mode avoid duplicate charges?** Enable `onlyNewSinceLastRun: true`—each record stores `normalizedStatus|expirationDate|bondImpairedOrCancelled` in `stateKey`, skipping unchanged firms for `$0` and re-emitting only when a contractor gets newly licensed, flips status, or has a bond cancelled/impaired.
+- **Can I export a real sample CSV before running a large batch?** Yes—see [`examples/samples/us-contractors-sample.csv`](https://github.com/skybullet1987/scrap/blob/main/examples/samples/us-contractors-sample.csv) in the repository.
+- **Are personal principal or owner names exported?** No. Individual principal / RMI / owner personal-name columns are intentionally omitted for cleaner B2B privacy compliance.
 
 ## Compliance & Source Coverage Notes
 

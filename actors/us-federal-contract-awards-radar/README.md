@@ -106,7 +106,16 @@ Example `.mcp.json`:
 }
 ```
 
-## API Quickstart (Python)
+## Example AI Agent / MCP Prompts (Claude, Cursor & Windsurf)
+
+Once connected via `mcp.apify.com`, ask your agent:
+- *"Find US federal IT contracts (`NAICS 541512`) over `$500,000` expiring in the next 180 days and group them by awarding agency."*
+- *"Pull recent `SDVOSBC` and `8A` set-aside cybersecurity awards in Virginia and Maryland with incumbent SAM UEIs."*
+- *"List Texas DIR active IT staffing contracts terminating within 90 days along with contract manager and vendor emails."*
+
+## API Quickstart (Python, JavaScript & cURL / Clay HTTP API)
+
+### Python (`apify-client`)
 
 ```python
 from apify_client import ApifyClient
@@ -124,6 +133,38 @@ run = client.actor("skybullet/us-federal-contract-awards-radar").call(
 items = client.dataset(run["defaultDatasetId"]).list_items().items
 print(f"Found {len(items)} expiring federal IT contracts up for recompete")
 ```
+
+### JavaScript / Node.js (`apify-client`)
+
+```javascript
+import { ApifyClient } from 'apify-client';
+
+const client = new ApifyClient({ token: 'YOUR_APIFY_TOKEN' });
+const run = await client.actor('skybullet/us-federal-contract-awards-radar').call({
+    mode: 'newly_awarded',
+    setAsideTypes: ['8A', 'SDVOSBC', 'WOSB'],
+    states: ['VA', 'MD', 'TX'],
+    minAwardAmountUsd: 100000,
+    maxItems: 50,
+});
+const { items } = await client.dataset(run.defaultDatasetId).listItems();
+console.log(`Found ${items.length} small-business federal contract awards`);
+```
+
+### cURL / Clay.com / Make.com Direct HTTP
+
+```bash
+curl -X POST "https://api.apify.com/v2/acts/skybullet~us-federal-contract-awards-radar/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"mode": "expiring_recompetes", "naicsCodes": ["541512"], "recompeteWithinDays": 180, "maxItems": 50}'
+```
+
+## Frequently Asked Questions (FAQ)
+
+- **Do I need a SAM.gov or USAspending API key?** No. USAspending.gov API v2, Texas DIR (`data.texas.gov`), and NY State Authorities (`data.ny.gov`) are queried directly with zero user API keys required.
+- **How does `expiring_recompetes` calculate countdown windows?** Every record with a valid period-of-performance end date computes `daysUntilExpiration` relative to today (UTC) and tags `recompeteWindow` as `<=90d`, `91-180d`, `181-365d`, or `>365d`.
+- **Why are Texas DIR rows skipped when `minAwardAmountUsd > 0`?** Cooperative IT contracts on Texas DIR do not publish fixed ceiling values in the open-data table. Keep `minAwardAmountUsd: 0` (or run `sources: ["us_tx_dir"]` separately) to capture DIR termination dates and contact emails.
+- **Can I inspect real output before running?** See [`examples/samples/us-federal-contracts-sample.csv`](https://github.com/skybullet1987/scrap/blob/main/examples/samples/us-federal-contracts-sample.csv).
 
 ## Compliance & Attribution
 

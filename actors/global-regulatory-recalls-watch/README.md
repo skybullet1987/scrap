@@ -106,7 +106,16 @@ Example `.mcp.json`:
 }
 ```
 
-## API Quickstart (Python)
+## Example AI Agent / MCP Prompts (Claude, Cursor & Windsurf)
+
+Once connected via `mcp.apify.com`, ask your agent:
+- *"Check whether any supplier named 'Natural Food' or 'Diversatek' has an active FDA, CPSC, USDA, or CFIA recall."*
+- *"Summarize all ongoing `CRITICAL_CLASS_I` food and medical-device recalls reported this month."*
+- *"Screen `9502-0335 Québec inc.` against Quebec's AMP RENA public-contract debarment registry."*
+
+## API Quickstart (Python, JavaScript & cURL / Clay HTTP API)
+
+### Python (`apify-client`)
 
 ```python
 from apify_client import ApifyClient
@@ -123,6 +132,36 @@ items = client.dataset(run["defaultDatasetId"]).list_items().items
 print(f"Fetched {len(items)} ongoing Class I recalls")
 ```
 
+### JavaScript / Node.js (`apify-client`)
+
+```javascript
+import { ApifyClient } from 'apify-client';
+
+const client = new ApifyClient({ token: 'YOUR_APIFY_TOKEN' });
+const run = await client.actor('skybullet/global-regulatory-recalls-watch').call({
+    query: 'lithium',
+    onlyOngoing: true,
+    maxItems: 50,
+});
+const { items } = await client.dataset(run.defaultDatasetId).listItems();
+console.log(`Found ${items.length} matching safety recalls`);
+```
+
+### cURL / Clay.com / Make.com Direct HTTP
+
+```bash
+curl -X POST "https://api.apify.com/v2/acts/skybullet~global-regulatory-recalls-watch/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"severities": ["CRITICAL_CLASS_I", "DEBARMENT"], "onlyOngoing": true, "maxItems": 50, "onlyNewSinceLastRun": true}'
+```
+
+## Frequently Asked Questions (FAQ)
+
+- **How are severity levels normalized across 7 agencies?** FDA and USDA `Class I` recalls (plus CPSC recalls citing death, fire, choking, burn, electrocution, or carbon monoxide hazards, and CFIA alerts citing Salmonella/Listeria/E. coli/botulinum/undeclared allergens/metal/glass) map to `CRITICAL_CLASS_I`; `Class II` maps to `HIGH_CLASS_II`; `Class III` maps to `MODERATE_CLASS_III`; advisories map to `SAFETY_ALERT`; RENA listings map to `DEBARMENT`.
+- **Does `ca_qc_rena` expose individual sole proprietors?** No. Entries with `NEQ` starting with `22` or matching `Nom_personne_physique`, along with individual shareholder/residence columns, are excluded so output contains corporate entities only.
+- **How much does a daily Class I alert workflow cost?** With `onlyNewSinceLastRun: true`, unchanged recalls and debarments are skipped for `$0`—only brand-new actions or status/severity changes trigger a `result-item` event.
+- **Where can I preview sample output?** Check [`examples/samples/regulatory-recalls-sample.csv`](https://github.com/skybullet1987/scrap/blob/main/examples/samples/regulatory-recalls-sample.csv).
+
 ## Compliance & Attribution
 
 - Publishes strictly official public safety recall and corporate debarment notices; scrubs personal consumer email domains and omits RENA personal-owner/shareholder fields.
@@ -134,6 +173,8 @@ Raise `maxItems` (up to `5000`) and `maxItemsPerSource` (up to `500`) for backte
 
 - **500 recall, safety alert & debarment notices:** `~$5.27–$7.52` depending on plan tier (Gold+ → Free)
 - **2,000 multi-agency enforcement records:** `~$21.02–$30.02`
+
+> **Ready-to-import n8n template:** Import [`fda-cpsc-class1-recall-alerts.json`](https://github.com/skybullet1987/scrap/blob/main/examples/n8n/fda-cpsc-class1-recall-alerts.json) to monitor ongoing Class I recalls and debarments daily into Google Sheets and Slack.
 
 Common searches solved: *openFDA recalls API webhook*, *FDA Class I food drug device recall scraper*, *CPSC product safety recall JSON feed*, *USDA FSIS meat recall API*, *CFIA Canada food recall alerts RSS to JSON*, *Quebec RENA debarment KYB check*, *supply-chain risk MCP server*.
 

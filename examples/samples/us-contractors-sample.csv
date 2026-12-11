@@ -1,0 +1,26 @@
+licensingState,sourceRegistry,companyName,licenceNumber,signalType,normalizedStatus,tradeCategory,bondCompany,bondAmountUsd,bondCancelDate,insuranceCompany,insuranceAmountUsd,issueDate,expirationDate,city,state,businessPhone,sourceUrl
+WA,us_wa_lni,ZRM PAINTING,ZRMPAP*749RS,NEWLY_LICENSED,ACTIVE,Painting & Finishing,AMHERST NATIONAL INSURANCE COMPANY,15000,,,,2026-12-10,2028-12-10,Seattle,WA,509-899-5830,https://secure.lni.wa.gov/verify/
+WA,us_wa_bond_alerts,3 POINT CONSTRUCTION,3POINC*979Q6,BOND_CANCELLED_OR_IMPAIRED,BOND_ALERT,Electrical,Lexon Ins Co,4000,2026-12-11,,,2012-11-20,,,WA,,https://secure.lni.wa.gov/verify/
+OR,us_or_ccb,SUNRISE BUILDERS LLC,264759,NEWLY_LICENSED,ACTIVE,General / Home Improvement,ALLEGHENY CASUALTY COMPANY,25000,,NEXT INSURANCE US COMPANY,1000000,2026-12-09,2028-12-09,Eagle Point,OR,145-827-4616,https://search.ccb.state.or.us/search/
+TX,us_tx_tdlr,ROYALTY SIGNS & LIGHTING,19313,ACTIVE_LICENSED,ACTIVE,Electrical,,,,,,,2027-11-09,Brazos County,TX,,https://www.tdlr.texas.gov/LicenseSearch/
+CT,us_ct_dcp,TERRACE BUILDERS LLC,HIC.0644210,ACTIVE_LICENSED,ACTIVE,General / Home Improvement,,,,,,2027-03-31,2027-03-31,Deep River,CT,,https://www.elicense.ct.gov/Lookup/LicenseLookup.aspx
+WA,us_wa_lni,BONAFIDE ROOFING LLC,BONAFRL748QL,SUSPENDED_LICENSE,SUSPENDED,Roofing & Exterior,,,,,,2026-11-13,2028-11-13,Beaverton,OR,503-428-7900,https://secure.lni.wa.gov/verify/
+WA,us_wa_bond_alerts,Myers Electric & Auto Inc,MYERSEA878J4,BOND_CANCELLED_OR_IMPAIRED,BOND_ALERT,Electrical,Ohio Cas Ins Co,4000,2026-12-11,,,2022-08-15,,,WA,,https://secure.lni.wa.gov/verify/
+OR,us_or_ccb,ROYAL TEMP HVAC LLC,264714,NEWLY_LICENSED,ACTIVE,HVAC / Air Conditioning,WESTERN SURETY COMPANY,25000,,FIDELITY & GUARANTY INS CO,1000000,2026-12-09,2028-12-09,Vancouver,WA,503-998-3275,https://search.ccb.state.or.us/search/
+TX,us_tx_tdlr,CEG ELECTRIC,19312,ACTIVE_LICENSED,ACTIVE,Electrical,,,,,,,2027-10-29,Cameron County,TX,,https://www.tdlr.texas.gov/LicenseSearch/
+CT,us_ct_dcp,J & S CONCRETE CONSTRUCTION LLC,HIC.0575179,SUSPENDED_LICENSE,SUSPENDED,Roofing & Exterior,,,,,,,2016-11-30,Enfield,CT,,https://www.elicense.ct.gov/Lookup/LicenseLookup.aspx
+WA,us_wa_lni,VMR WINDOW TINTING LLC,VMRWIWT740RS,NEWLY_LICENSED,ACTIVE,Painting & Finishing,Nationwide Mutual Ins Co,30000,,,,2026-12-10,2028-12-10,Kennewick,WA,509-221-1153,https://secure.lni.wa.gov/verify/
+WA,us_wa_bond_alerts,PRINT NW LLC,PRINTNL811D9,BOND_CANCELLED_OR_IMPAIRED,BOND_ALERT,Specialty Trade,RLI Ins Co,15000,2026-12-11,,,2024-12-11,,,WA,,https://secure.lni.wa.gov/verify/
+TX,us_tx_tdlr,DON SCHIMMELS ELECTRIC INC,19311,ACTIVE_LICENSED,ACTIVE,Electrical,,,,,,,2027-10-28,Out Of State County,TX,,https://www.tdlr.texas.gov/LicenseSearch/
+CT,us_ct_dcp,BUILT RIGHT LLC,HIC.0707928,NEWLY_LICENSED,ACTIVE,General / Home Improvement,,,,,,2026-12-09,2027-03-31,Seymour,CT,,https://www.elicense.ct.gov/Lookup/LicenseLookup.aspx
+WA,us_wa_lni,JOHN MICHAEL ROOFING LLC,JOHNMMR742QS,SUSPENDED_LICENSE,SUSPENDED,Roofing & Exterior,,,,,,2026-11-12,2028-11-12,Seattle,WA,206-909-7778,https://secure.lni.wa.gov/verify/
+WA,us_wa_bond_alerts,SLOAN'S PLUMBING INC,SLOANPI791MB,BOND_CANCELLED_OR_IMPAIRED,BOND_ALERT,Plumbing & Mechanical,Western Surety Co,6000,2026-12-11,,,2021-10-01,,,WA,,https://secure.lni.wa.gov/verify/
+OR,us_or_ccb,TRUMBLY CONSTRUCTION LLC,264710,NEWLY_LICENSED,ACTIVE,General / Home Improvement,ALLEGHENY CASUALTY COMPANY,25000,,SL - ACCEPTANCE CASUALTY INSURANCE COMPANY,1000000,2026-12-09,2028-12-09,Central Point,OR,541-621-5616,https://search.ccb.state.or.us/search/
+TX,us_tx_tdlr,G GONZALEZ INC DBA G SIGNS CREATIVE,19310,ACTIVE_LICENSED,ACTIVE,Electrical,,,,,,,2027-10-22,Dallas County,TX,,https://www.tdlr.texas.gov/LicenseSearch/
+CT,us_ct_dcp,DOMESTIC SPECIALTIES,HIC.0563309,SUSPENDED_LICENSE,SUSPENDED,General / Home Improvement,,,,,,2004-12-01,2014-11-30,Gales Ferry,CT,,https://www.elicense.ct.gov/Lookup/LicenseLookup.aspx
+WA,us_wa_lni,VAK CONSTRUCTION LLC,VAKCOCL741RS,NEWLY_LICENSED,ACTIVE,General / Home Improvement,WESTERN NATIONAL MUTUAL INS CO,30000,,,,2026-12-10,2028-12-10,Pacific,WA,253-886-6473,https://secure.lni.wa.gov/verify/
+WA,us_wa_bond_alerts,TILE AND STYLE LLC,TILESSL871RU,BOND_CANCELLED_OR_IMPAIRED,BOND_ALERT,Painting & Finishing,Western Surety Co,15000,2026-12-11,,,2026-01-11,,,WA,,https://secure.lni.wa.gov/verify/
+OR,us_or_ccb,MSL CUSTOM CABINETS & CONSTRUCTION LLC,264708,NEWLY_LICENSED,ACTIVE,Painting & Finishing,WESTERN SURETY COMPANY,25000,,NATIONWIDE ASSURANCE COMPANY,1000000,2026-12-09,2028-12-09,Glide,OR,541-733-6411,https://search.ccb.state.or.us/search/
+TX,us_tx_tdlr,OK ELECTRIC,19309,ACTIVE_LICENSED,ACTIVE,Electrical,,,,,,,2027-10-22,Travis County,TX,,https://www.tdlr.texas.gov/LicenseSearch/
+CT,us_ct_dcp,MOUNT CARMEL MILLWORK LLC,HIC.0707929,NEWLY_LICENSED,ACTIVE,General / Home Improvement,,,,,,2026-12-09,2027-03-31,Hamden,CT,,https://www.elicense.ct.gov/Lookup/LicenseLookup.aspx
+WA,us_wa_lni,CITY GARAGE DOOR,CITYGGD749QZ,SUSPENDED_LICENSE,SUSPENDED,Specialty Trade,,,,,,2026-11-09,2028-11-09,Lynnwood,WA,425-772-9730,https://secure.lni.wa.gov/verify/
