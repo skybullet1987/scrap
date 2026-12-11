@@ -177,3 +177,21 @@ console.log(`Found ${items.length} newly licensed contractors in the last 30 day
   - **Open Government Licence – City of Calgary**
   - **Open Data Terms of Use – City of Edmonton**
   - **Open Government Licence – Vancouver**
+
+## Typical Bulk Run Costs & Export Formats
+
+Set `maxItems` up to `5000` (and raise `maxItemsPerSource` up to `1000`) to build fresh B2B lead lists for **Clay, HubSpot, Salesforce, Apollo enrichment, CSV, Excel, or JSON**:
+
+- **500 newly licensed / flagged contractors:** `~$5.27–$7.52` depending on plan tier (Gold+ → Free)
+- **2,000 licensed Canadian contractors:** `~$21.02–$30.02`
+- **5,000 licensed Canadian contractors:** `~$52.52–$75.02`
+
+Common searches solved: *RBQ licence list scraper*, *Quebec RENA debarred contractors API*, *RBQ surety bond database CSV*, *Toronto building renovator licences open data*, *Calgary and Edmonton licensed contractors list*, *Vancouver general contractor directory API*.
+
+## Related Official-Data Actors by `skybullet`
+
+| Actor | Best Paired For | Link |
+|---|---|---|
+| **US State Licensed & Bonded Contractors Radar** | Pull `350,000+` US licensed, bonded, insured & suspended contractors across WA L&I (plus cancelled bond alerts), OR CCB, TX TDLR & CT DCP | [apify.com/skybullet/us-contractors-license-radar](https://apify.com/skybullet/us-contractors-license-radar) |
+| **US & Canada High-Value Building Permits Radar** | Pair newly licensed contractors with active `$50k–$1M+` permits in Toronto, Calgary, Edmonton, Vancouver & 5 US metros | [apify.com/skybullet/na-building-permits-radar](https://apify.com/skybullet/na-building-permits-radar) |
+| **Canadian Municipal Bids & Tenders (55+ Portals)** | Match licensed trades and check RENA/RBQ standing against live open municipal RFPs across Canada | [apify.com/skybullet/ca-municipal-bids-tenders](https://apify.com/skybullet/ca-municipal-bids-tenders) |

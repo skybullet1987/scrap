@@ -1,0 +1,94 @@
+{
+  "name": "Daily US Contractor Bond Cancellation & Suspension Alerts -> Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "bonds-schedule",
+      "name": "Daily 9 AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/skybullet~us-contractors-license-radar/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"mode\": \"flagged_enforcement\",\n  \"sources\": [\"us_wa_bond_alerts\", \"us_wa_lni\", \"us_ct_dcp\"],\n  \"maxItemsPerSource\": 50,\n  \"maxItems\": 100,\n  \"onlyNewSinceLastRun\": true,\n  \"stateKey\": \"n8n-us-contractor-alerts-delta\"\n}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "bonds-apify",
+      "name": "Fetch Flagged US Contractors (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"[{{ $json.signalType }}] {{ $json.companyName }} ({{ $json.licensingState }} #{{ $json.licenceNumber }}) — Status: {{ $json.normalizedStatus }} | Bond: {{ $json.bondAmountUsd ? '$' + $json.bondAmountUsd + ' (' + ($json.bondCompany || 'Carrier N/A') + ')' : 'N/A' }} | Event Date: {{ $json.eventDate || 'N/A' }} | Phone: {{ $json.businessPhone || 'N/A' }}\"\n}",
+        "options": {}
+      },
+      "id": "bonds-slack",
+      "name": "Send Slack Risk / Surety Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 300]
+    }
+  ],
+  "connections": {
+    "Daily 9 AM Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Flagged US Contractors (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Flagged US Contractors (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Risk / Surety Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

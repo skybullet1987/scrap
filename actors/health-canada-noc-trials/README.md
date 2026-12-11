@@ -159,3 +159,20 @@ console.log(`Fetched ${items.length} joined Health Canada records`);
 
 - Outputs strictly commercial regulatory records (PIPEDA-safe, zero personal consumer PII).
 - Contains information licensed under the **Open Government Licence – Canada**.
+
+## Typical Bulk Run Costs & Export Formats
+
+Raise `maxItems` beyond the 25-record default preview for historical backfills, pharma competitive-intelligence databases, or Clay / Snowflake / BigQuery syncs (exportable as **JSON, CSV, Excel, Parquet, or RSS**):
+
+- **1,000 joined NOC / clinical trial records:** `~$4.21–$6.01` depending on plan tier (Gold+ → Free)
+- **5,000 records (multi-year DIN / generic / biosimilar sync):** `~$21.01–$30.01`
+
+Common searches solved: *Health Canada NOC database scraper*, *Health Canada DIN API*, *Health Canada Clinical Trials Database (CTDB) CSV export*, *Canadian generic and biosimilar drug approval webhook*, *pharma regulatory intelligence MCP tool*.
+
+## Related Official-Data Actors by `skybullet`
+
+| Actor | Best Paired For | Link |
+|---|---|---|
+| **US & Global Regulatory Recalls & Debarment Watch** | Pair Health Canada drug approvals with live openFDA Food/Drug/Device Class I–III recalls, CPSC, USDA FSIS & CFIA Canada alerts | [apify.com/skybullet/global-regulatory-recalls-watch](https://apify.com/skybullet/global-regulatory-recalls-watch) |
+| **Canadian Federal & Provincial Business Grants** | Track SR&ED tax credits, IRAP-adjacent life-sciences grants & closing-within-14-day Canadian funding intakes | [apify.com/skybullet/ca-business-grants](https://apify.com/skybullet/ca-business-grants) |
+| **US Federal & Expiring Contract Awards Radar** | Monitor HHS / FDA / VA federal pharmaceutical & medical research contracts and expiring recompetes | [apify.com/skybullet/us-federal-contract-awards-radar](https://apify.com/skybullet/us-federal-contract-awards-radar) |

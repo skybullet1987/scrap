@@ -1,0 +1,163 @@
+{
+  "name": "Daily $250k+ US & Canada Building Permits -> Google Sheets & Slack ($1M+ Alerts)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "permits-schedule",
+      "name": "Daily 8 AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/skybullet~na-building-permits-radar/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"minValuation\": 250000,\n  \"maxItemsPerSource\": 25,\n  \"maxItems\": 100,\n  \"onlyNewSinceLastRun\": true,\n  \"stateKey\": \"n8n-permits-250k-delta\"\n}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "permits-apify",
+      "name": "Fetch New $250k+ Permits (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Permits",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "permits-sheets",
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [720, 200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "mega-check",
+              "leftValue": "={{ $json.valuationTier }}",
+              "rightValue": "MEGA_1M_PLUS",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "permits-if-mega",
+      "name": "Is $1M+ Permit?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [720, 400]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"New $1M+ Permit: {{ $json.city }}, {{ $json.stateOrProvince }} ({{ $json.country }}) — {{ $json.estimatedValuation }} {{ $json.currency }} | {{ $json.propertyClass }} | Contractor: {{ $json.contractorName || 'Not listed' }} | {{ $json.address }} | {{ $json.sourceUrl }}\"\n}",
+        "options": {}
+      },
+      "id": "permits-slack",
+      "name": "Slack Alert ($1M+ Permit)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 380]
+    }
+  ],
+  "connections": {
+    "Daily 8 AM Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch New $250k+ Permits (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch New $250k+ Permits (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Is $1M+ Permit?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is $1M+ Permit?": {
+      "main": [
+        [
+          {
+            "node": "Slack Alert ($1M+ Permit)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

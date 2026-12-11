@@ -129,3 +129,23 @@ print(f"Found {len(items)} expiring federal IT contracts up for recompete")
 
 - Strictly public government procurement contract awards (zero personal consumer PII; consumer webmail addresses scrubbed).
 - Data attributed on every record to **USAspending.gov** (U.S. Dept. of the Treasury), **Texas DIR** (`data.texas.gov`), and **NY State Authorities Budget Office** (`data.ny.gov`).
+
+## Typical Bulk Run Costs & Export Formats
+
+Increase `maxItems` (up to `5000`) and `maxItemsPerSource` (up to `500`) for GovCon capture pipelines, incumbent tracking, market sizing, or **HubSpot / Salesforce / Clay / Google Sheets / CSV / Excel / JSON** syncs:
+
+- **500 federal & state awards / expiring recompetes:** `~$4.22–$6.02` depending on plan tier (Gold+ → Free)
+- **2,000 targeted NAICS / set-aside awards:** `~$16.82–$24.02`
+- **5,000 multi-agency contract records:** `~$42.02–$60.02`
+
+> **Ready-to-import n8n template:** Import [`us-federal-expiring-recompetes-tracker.json`](https://github.com/skybullet1987/scrap/blob/main/examples/n8n/us-federal-expiring-recompetes-tracker.json) to send a weekly Google Sheets + Slack digest of federal IT (`NAICS 541512`) and Texas DIR contracts expiring within 180 days.
+
+Common searches solved: *USAspending scraper*, *expiring federal contracts recompete list*, *USAspending API v2 IDV GWAC export CSV*, *8(a) SDVOSB WOSB contract awards API*, *Texas DIR active IT contracts and vendor emails CSV*, *NY State Authority procurement contracts data*, *GovCon capture intelligence MCP*.
+
+## Related Official-Data Actors by `skybullet`
+
+| Actor | Best Paired For | Link |
+|---|---|---|
+| **Canadian Municipal Bids & Tenders (55+ Portals)** | Monitor live open Canadian municipal, regional & school-board RFPs with daily addendum delta tracking | [apify.com/skybullet/ca-municipal-bids-tenders](https://apify.com/skybullet/ca-municipal-bids-tenders) |
+| **US & Canada High-Value Building Permits Radar** | Track private commercial & multifamily construction permits (`$50k–$1M+`) across 9 US & Canadian metros | [apify.com/skybullet/na-building-permits-radar](https://apify.com/skybullet/na-building-permits-radar) |
+| **US State Licensed & Bonded Contractors Radar** | Identify and vet bonded/insured US subcontractor partners in WA, OR, TX & CT for teaming agreements | [apify.com/skybullet/us-contractors-license-radar](https://apify.com/skybullet/us-contractors-license-radar) |

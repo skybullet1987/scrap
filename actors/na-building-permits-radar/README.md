@@ -132,3 +132,23 @@ print(f"Fetched {len(items)} $250k+ commercial/multifamily building permits")
 ## Compliance & Attribution
 
 - Outputs strictly official municipal open-data construction permits with explicit `dataLicense` attribution per city and consumer email sanitization.
+
+## Typical Bulk Run Costs & Export Formats
+
+Increase `maxItems` (up to `5000`) and `maxItemsPerSource` (up to `500`) beyond the 25-record preview for agency lead pipelines in **Clay, HubSpot, Salesforce, Google Sheets, n8n, Make.com, CSV, Excel, or JSON**:
+
+- **500 high-value permits (`$50k+` / `$250k+`):** `~$4.22–$6.02` depending on plan tier (Gold+ → Free)
+- **1,000 building permit leads:** `~$8.42–$12.02`
+- **5,000 multi-metro construction permits:** `~$42.02–$60.02`
+
+> **Ready-to-import n8n template:** Import [`high-value-building-permits-to-slack-sheets.json`](https://github.com/skybullet1987/scrap/blob/main/examples/n8n/high-value-building-permits-to-slack-sheets.json) to append daily `$250k+` permits to Google Sheets and push instant Slack alerts on `$1M+` (`MEGA_1M_PLUS`) filings.
+
+Common searches solved: *building permits API scraper*, *Los Angeles LADBS solar and EV permit data*, *Austin construction permits contractor phone CSV*, *Seattle SDCI building permits API*, *Toronto active building permits dataset*, *Calgary Edmonton Vancouver building permits leads*, *Clay Apify construction leads*.
+
+## Related Official-Data Actors by `skybullet`
+
+| Actor | Best Paired For | Link |
+|---|---|---|
+| **US State Licensed & Bonded Contractors Radar** | Cross-reference permit builders or prospect `350,000+` bonded/insured US contractors in WA, OR, TX & CT | [apify.com/skybullet/us-contractors-license-radar](https://apify.com/skybullet/us-contractors-license-radar) |
+| **Canadian Contractors License & Suspension Radar** | Prospect newly licensed contractors or check RBQ/RENA restrictions in Toronto, Calgary, Edmonton, Vancouver & Quebec | [apify.com/skybullet/ca-contractors-radar](https://apify.com/skybullet/ca-contractors-radar) |
+| **US Federal & Expiring Contract Awards Radar** | Add public-sector commercial construction awards (`NAICS 236220`) & expiring federal contracts | [apify.com/skybullet/us-federal-contract-awards-radar](https://apify.com/skybullet/us-federal-contract-awards-radar) |

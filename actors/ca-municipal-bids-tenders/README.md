@@ -162,3 +162,20 @@ console.log(`Fetched ${items.length} new municipal RFPs or addendums`);
 - **Can I scrape historical `Closed` or `Awarded` bids?** Yes. Set `status` to `"Closed"`, `"Awarded"`, or `"All"` and increase `maxItemsPerPortal` (up to `200`); automatic multi-page pagination fetches across pages seamlessly.
 - **Does this require residential proxies or a slow headless browser?** No. It queries each portal's live public JSON search XHR endpoint concurrently with isolated per-portal sessions at `256 MB` RAM—a full 55-portal sweep takes ~35–40 seconds with zero proxy surcharges.
 - **Is this compliant with PIPEDA?** Yes. Only public municipal procurement notices and agency links are extracted (zero personal consumer PII).
+
+## Typical Bulk Run Costs & Export Formats
+
+Increase `maxItems` and `maxItemsPerPortal` past the 25-record preview to sweep all 55 portals or archive historical `Closed` / `Awarded` tenders into **JSON, CSV, Excel, Google Sheets, HubSpot, or Clay**:
+
+- **500 municipal tenders across 55 portals:** `~$3.02–$4.02` depending on plan tier (Gold+ → Free)
+- **2,000 historical closed / awarded bids:** `~$12.02–$16.02`
+
+Common searches solved: *bidsandtenders scraper*, *Canadian municipal RFP API*, *Ontario municipal tenders CSV*, *Buy Ontario procurement monitor*, *school board RFP aggregator Canada*, *automated tender addendum alerts n8n / Make*.
+
+## Related Official-Data Actors by `skybullet`
+
+| Actor | Best Paired For | Link |
+|---|---|---|
+| **US Federal & Expiring Contract Awards Radar** | Expand into US federal contracts, IDVs/GWACs (USAspending.gov), Texas DIR & NY State contracts with recompete countdowns | [apify.com/skybullet/us-federal-contract-awards-radar](https://apify.com/skybullet/us-federal-contract-awards-radar) |
+| **Canadian Contractors License & Suspension Radar** | Vet subcontractors across Quebec RBQ (surety bonds + RENA debarments), Toronto, Calgary, Edmonton & Vancouver before bidding | [apify.com/skybullet/ca-contractors-radar](https://apify.com/skybullet/ca-contractors-radar) |
+| **US & Canada High-Value Building Permits Radar** | Spot upcoming private commercial & multifamily construction projects (`$50k–$1M+`) across 9 North American metros | [apify.com/skybullet/na-building-permits-radar](https://apify.com/skybullet/na-building-permits-radar) |

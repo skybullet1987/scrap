@@ -127,3 +127,20 @@ print(f"Fetched {len(items)} ongoing Class I recalls")
 
 - Publishes strictly official public safety recall and corporate debarment notices; scrubs personal consumer email domains and omits RENA personal-owner/shareholder fields.
 - openFDA disclaimer: *Do not rely on openFDA to make decisions regarding medical care.*
+
+## Typical Bulk Run Costs & Export Formats
+
+Raise `maxItems` (up to `5000`) and `maxItemsPerSource` (up to `500`) for backtesting, vendor KYB databases, legal intake triage, or **JSON / CSV / Excel / Slack / MCP** pipelines:
+
+- **500 recall, safety alert & debarment notices:** `~$5.27–$7.52` depending on plan tier (Gold+ → Free)
+- **2,000 multi-agency enforcement records:** `~$21.02–$30.02`
+
+Common searches solved: *openFDA recalls API webhook*, *FDA Class I food drug device recall scraper*, *CPSC product safety recall JSON feed*, *USDA FSIS meat recall API*, *CFIA Canada food recall alerts RSS to JSON*, *Quebec RENA debarment KYB check*, *supply-chain risk MCP server*.
+
+## Related Official-Data Actors by `skybullet`
+
+| Actor | Best Paired For | Link |
+|---|---|---|
+| **Health Canada NOC & Clinical Trials Monitor** | Pair FDA/CFIA drug recalls with live Health Canada Notice of Compliance (NOC) approvals, DINs & clinical trial status transitions | [apify.com/skybullet/health-canada-noc-trials](https://apify.com/skybullet/health-canada-noc-trials) |
+| **US State Licensed & Bonded Contractors Radar** | Add contractor suspension & cancelled surety bond risk monitoring across WA, OR, TX & CT | [apify.com/skybullet/us-contractors-license-radar](https://apify.com/skybullet/us-contractors-license-radar) |
+| **Canadian Contractors License & Suspension Radar** | Cross-check Quebec RBQ licences directly against RENA public-contract debarments plus Toronto & Vancouver cancellations | [apify.com/skybullet/ca-contractors-radar](https://apify.com/skybullet/ca-contractors-radar) |

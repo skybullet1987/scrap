@@ -1,0 +1,125 @@
+{
+  "name": "Weekly US Federal Expiring Recompetes (180d, NAICS 541512) -> Google Sheets & Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [1],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "govcon-schedule",
+      "name": "Weekly Monday 8 AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/skybullet~us-federal-contract-awards-radar/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"mode\": \"expiring_recompetes\",\n  \"sources\": [\"us_federal_contracts\", \"us_federal_idvs\"],\n  \"naicsCodes\": [\"541512\"],\n  \"minAwardAmountUsd\": 250000,\n  \"recompeteWithinDays\": 180,\n  \"maxItemsPerSource\": 50,\n  \"maxItems\": 100,\n  \"onlyNewSinceLastRun\": true,\n  \"stateKey\": \"n8n-govcon-recompetes-541512\"\n}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "govcon-apify",
+      "name": "Fetch Expiring Federal Contracts (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Recompetes",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "govcon-sheets",
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [740, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"Expiring Recompete ({{ $json.daysUntilExpiration }}d left): {{ $json.recipientName }} | {{ $json.awardingAgency }} | ${{ $json.awardAmountUsd }} | NAICS {{ $json.naicsCode }} | Ends {{ $json.endDate }} | {{ $json.sourceUrl }}\"\n}",
+        "options": {}
+      },
+      "id": "govcon-slack",
+      "name": "Post Capture Alert to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 400]
+    }
+  ],
+  "connections": {
+    "Weekly Monday 8 AM Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Expiring Federal Contracts (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Expiring Federal Contracts (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Capture Alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

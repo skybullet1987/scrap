@@ -150,3 +150,20 @@ console.log(`Found ${items.length} grants closing within 14 days`);
 
 - Outputs strictly public business funding records (PIPEDA-safe, zero personal consumer PII).
 - Contains information licensed under the **Open Government Licence – Canada** and **Open Government Licence – Ontario**.
+
+## Typical Bulk Run Costs & Export Formats
+
+Raise `maxItems` beyond the 25-record preview to export the full cross-Canada funding catalog as **JSON, CSV, Excel, Airtable, Notion, or Google Sheets**:
+
+- **500 filtered grants / subsidies / tax credits:** `~$3.52–$5.02` depending on plan tier (Gold+ → Free)
+- **~1,700 programs (full ISED + Ontario + AgCanada snapshot):** `~$11.92–$17.02`
+
+Common searches solved: *Canadian business grants API*, *ISED Business Benefits Finder scraper*, *Ontario funding opportunities CSV*, *Agriculture Canada grants tracker*, *Canadian wage subsidy and tax credit list*, *14-day grant deadline Slack alerts*.
+
+## Related Official-Data Actors by `skybullet`
+
+| Actor | Best Paired For | Link |
+|---|---|---|
+| **Canadian Municipal Bids & Tenders (55+ Portals)** | Pair non-dilutive Canadian grant discovery with open municipal, regional & school-board RFPs | [apify.com/skybullet/ca-municipal-bids-tenders](https://apify.com/skybullet/ca-municipal-bids-tenders) |
+| **Health Canada NOC & Clinical Trials Monitor** | Track Canadian biotech/pharma drug approvals, DINs & clinical trials alongside R&D funding programs | [apify.com/skybullet/health-canada-noc-trials](https://apify.com/skybullet/health-canada-noc-trials) |
+| **Canadian Contractors License & Suspension Radar** | Identify newly licensed Canadian construction & trade businesses eligible for hiring, equipment & green-retrofit incentives | [apify.com/skybullet/ca-contractors-radar](https://apify.com/skybullet/ca-contractors-radar) |

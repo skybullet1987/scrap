@@ -139,3 +139,23 @@ print(f"Found {len(items)} flagged US contractors & bond cancellation alerts")
 - `us_or_ccb` publishes currently active bonded/insured licences only (skipped in `flagged_enforcement`).
 - `us_tx_tdlr` publishes active contractor licences with expiration dates only (skipped in `newly_licensed` and `flagged_enforcement`).
 - Every record carries explicit `dataLicense` attribution to Washington L&I (`data.wa.gov`), Oregon CCB (`data.oregon.gov`), Texas TDLR (`data.texas.gov`), or Connecticut DCP (`data.ct.gov`).
+
+## Typical Bulk Run Costs & Export Formats
+
+Raise `maxItems` (up to `5000`) and `maxItemsPerSource` (up to `1000`) for commercial insurance renewal campaigns, surety prospecting, or **Clay / HubSpot / Salesforce / CSV / Excel / JSON** pipelines:
+
+- **500 licensed, expiring, or bond-alert contractors:** `~$5.27–$7.52` depending on plan tier (Gold+ → Free)
+- **2,000 state-licensed trade contractors:** `~$21.02–$30.02`
+- **5,000 multi-state bonded contractor leads:** `~$52.52–$75.02`
+
+> **Ready-to-import n8n template:** Import [`us-contractor-bond-cancellation-alerts.json`](https://github.com/skybullet1987/scrap/blob/main/examples/n8n/us-contractor-bond-cancellation-alerts.json) to send daily Slack alerts whenever WA surety bonds are cancelled/impaired or WA/CT contractor licences are suspended.
+
+Common searches solved: *Washington L&I contractor list CSV*, *WA L&I cancelled surety bond API*, *Oregon CCB active licensed contractors scraper*, *Oregon contractor general liability insurance expiration leads*, *Texas TDLR A/C HVAC and electrical contractor database*, *Connecticut home improvement contractor HIC lookup API*.
+
+## Related Official-Data Actors by `skybullet`
+
+| Actor | Best Paired For | Link |
+|---|---|---|
+| **Canadian Contractors License & Suspension Radar** | Same unified radar schema across Canada: Quebec RBQ (surety bonds + RENA debarments), Toronto, Calgary, Edmonton & Vancouver | [apify.com/skybullet/ca-contractors-radar](https://apify.com/skybullet/ca-contractors-radar) |
+| **US & Canada High-Value Building Permits Radar** | Spot active `$50k–$1M+` residential, commercial, solar & EV projects across LA, Austin, Seattle, Cincinnati, DC Metro & Canada | [apify.com/skybullet/na-building-permits-radar](https://apify.com/skybullet/na-building-permits-radar) |
+| **US & Global Regulatory Recalls & Debarment Watch** | Screen suppliers and vendors against live public enforcement, safety recall & debarment feeds | [apify.com/skybullet/global-regulatory-recalls-watch](https://apify.com/skybullet/global-regulatory-recalls-watch) |
