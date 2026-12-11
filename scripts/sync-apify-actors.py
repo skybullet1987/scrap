@@ -269,7 +269,7 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
             'maxItems': 25,
             'onlyNewSinceLastRun': False,
         },
-        'start_price_usd': 0.015,
+        'start_price_usd': 0.075,
         'result_event_title': 'Verified recall / debarment record',
         'result_event_description': 'Charged per verified regulatory recall, safety alert, or debarment record pushed to the dataset.',
         'result_tiers_usd': {
@@ -304,7 +304,7 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
             'maxItems': 25,
             'onlyNewSinceLastRun': False,
         },
-        'start_price_usd': 0.015,
+        'start_price_usd': 0.075,
         'result_event_title': 'Verified federal / state contract award',
         'result_event_description': 'Charged per verified US federal or state contract award / recompete record pushed to the dataset.',
         'result_tiers_usd': {
@@ -351,7 +351,7 @@ def build_ppe_pricing_entry(cfg: dict[str, Any], *, is_already_public: bool = Fa
         'createdAt': now.isoformat(),
         'startedAt': started_at.isoformat(),
         'apifyMarginPercentage': 0.2,
-        'minimalMaxTotalChargeUsd': 0.05,
+        'minimalMaxTotalChargeUsd': round(max(0.05, float(cfg['start_price_usd'])), 3),
         'isPPEPlatformUsagePaidByUser': False,
         'pricingPerEvent': {
             'actorChargeEvents': {

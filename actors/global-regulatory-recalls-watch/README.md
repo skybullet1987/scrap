@@ -36,7 +36,7 @@ Example `.mcp.json`:
 
 | Event | Description | Free | Bronze (Starter) | Silver (Scale) | Gold+ (Business / Enterprise) |
 |---|---|---:|---:|---:|---:|
-| `apify-actor-start` | Flat run start event | `$0.015` | `$0.015` | `$0.015` | `$0.015` |
+| `apify-actor-start` | Flat run start event | `$0.075` | `$0.075` | `$0.075` | `$0.075` |
 | `result-item` | Per verified recall, safety alert, or debarment record | `$15.00 / 1k` (`$0.0150`) | `$13.50 / 1k` (`$0.0135`) | `$12.00 / 1k` (`$0.0120`) | `$10.50 / 1k` (`$0.0105`) |
 
 - **Zero `result-item` charges** on unchanged delta runs or `selfCheck: true` probes.
@@ -171,8 +171,8 @@ curl -X POST "https://api.apify.com/v2/acts/skybullet~global-regulatory-recalls-
 
 Raise `maxItems` (up to `5000`) and `maxItemsPerSource` (up to `500`) for backtesting, vendor KYB databases, legal intake triage, or **JSON / CSV / Excel / Slack / MCP** pipelines:
 
-- **500 recall, safety alert & debarment notices:** `~$5.27–$7.52` depending on plan tier (Gold+ → Free)
-- **2,000 multi-agency enforcement records:** `~$21.02–$30.02`
+- **500 recall, safety alert & debarment notices:** `~$5.33–$7.58` depending on plan tier (Gold+ → Free)
+- **2,000 multi-agency enforcement records:** `~$21.08–$30.08`
 
 > **Ready-to-import n8n template:** Import [`fda-cpsc-class1-recall-alerts.json`](https://github.com/skybullet1987/scrap/blob/main/examples/n8n/fda-cpsc-class1-recall-alerts.json) to monitor ongoing Class I recalls and debarments daily into Google Sheets and Slack.
 

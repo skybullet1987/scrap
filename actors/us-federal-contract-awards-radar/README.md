@@ -33,7 +33,7 @@ Example `.mcp.json`:
 
 | Event | Description | Free | Bronze (Starter) | Silver (Scale) | Gold+ (Business / Enterprise) |
 |---|---|---:|---:|---:|---:|
-| `apify-actor-start` | Flat run start event | `$0.015` | `$0.015` | `$0.015` | `$0.015` |
+| `apify-actor-start` | Flat run start event | `$0.075` | `$0.075` | `$0.075` | `$0.075` |
 | `result-item` | Per verified federal or state contract award record | `$12.00 / 1k` (`$0.0120`) | `$10.80 / 1k` (`$0.0108`) | `$9.60 / 1k` (`$0.0096`) | `$8.40 / 1k` (`$0.0084`) |
 
 - **Zero `result-item` charges** on unchanged delta runs or `selfCheck: true` checks.
@@ -175,9 +175,9 @@ curl -X POST "https://api.apify.com/v2/acts/skybullet~us-federal-contract-awards
 
 Increase `maxItems` (up to `5000`) and `maxItemsPerSource` (up to `500`) for GovCon capture pipelines, incumbent tracking, market sizing, or **HubSpot / Salesforce / Clay / Google Sheets / CSV / Excel / JSON** syncs:
 
-- **500 federal & state awards / expiring recompetes:** `~$4.22–$6.02` depending on plan tier (Gold+ → Free)
-- **2,000 targeted NAICS / set-aside awards:** `~$16.82–$24.02`
-- **5,000 multi-agency contract records:** `~$42.02–$60.02`
+- **500 federal & state awards / expiring recompetes:** `~$4.28–$6.08` depending on plan tier (Gold+ → Free)
+- **2,000 targeted NAICS / set-aside awards:** `~$16.88–$24.08`
+- **5,000 multi-agency contract records:** `~$42.08–$60.08`
 
 > **Ready-to-import n8n template:** Import [`us-federal-expiring-recompetes-tracker.json`](https://github.com/skybullet1987/scrap/blob/main/examples/n8n/us-federal-expiring-recompetes-tracker.json) to send a weekly Google Sheets + Slack digest of federal IT (`NAICS 541512`) and Texas DIR contracts expiring within 180 days.
 
