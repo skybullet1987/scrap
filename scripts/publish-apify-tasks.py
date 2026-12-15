@@ -48,7 +48,7 @@ TASK_SPECS: list[dict[str, Any]] = [
             'sources': ['us_los_angeles'],
             'signalTags': ['Solar / EV'],
             'minValuation': 0,
-            'maxItemsPerSource': 50,
+            'maxItemsPerSource': 500,
             'maxItems': 50,
             'onlyNewSinceLastRun': False,
         },
