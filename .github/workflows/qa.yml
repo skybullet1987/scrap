@@ -33,7 +33,9 @@ jobs:
         run: .venv/bin/python scripts/qa-all.py --fast
 
       - name: Validate Apify auto-deploy & 6-tier PPE pricing payloads (--dry-run)
-        run: .venv/bin/python scripts/sync-apify-actors.py --dry-run
+        run: |
+          .venv/bin/python scripts/sync-apify-actors.py --dry-run
+          .venv/bin/python scripts/publish-apify-tasks.py --dry-run
 
       - name: Validate all 9 input_schema.json files via official Apify CLI
         env:
