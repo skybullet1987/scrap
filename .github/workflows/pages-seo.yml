@@ -8,6 +8,7 @@ on:
       - "assets/icons/**"
       - "examples/**"
       - "scripts/build-site.py"
+      - "scripts/publish-apify-tasks.py"
       - "scripts/refresh-samples.py"
       - "scripts/sync-apify-actors.py"
       - ".github/workflows/pages-seo.yml"
@@ -84,3 +85,33 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Notify IndexNow (Bing, Copilot & ChatGPT Search)
+        run: |
+          sleep 15
+          python3 - <<'EOF'
+          import json, urllib.request, xml.etree.ElementTree as ET
+          site_base = "https://skybullet1987.github.io/scrap"
+          key = "7c5e9f4a2b814d63a9e0f1c2d4b5a687"
+          sm_xml = urllib.request.urlopen(f"{site_base}/sitemap.xml", timeout=20).read()
+          root = ET.fromstring(sm_xml)
+          ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+          urls = [el.text for el in root.findall("s:url/s:loc", ns) if el.text]
+          payload = json.dumps({
+              "host": "skybullet1987.github.io",
+              "key": key,
+              "keyLocation": f"{site_base}/{key}.txt",
+              "urlList": urls,
+          }).encode("utf-8")
+          req = urllib.request.Request(
+              "https://api.indexnow.org/indexnow",
+              data=payload,
+              headers={"Content-Type": "application/json; charset=utf-8"},
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  print(f"IndexNow submitted {len(urls)} URLs -> HTTP {resp.status}")
+          except Exception as exc:
+              print(f"IndexNow warning (non-fatal): {exc}")
+          EOF

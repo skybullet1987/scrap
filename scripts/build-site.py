@@ -27,6 +27,7 @@ SITE_DIR = ROOT / '_site'
 SITE_BASE = 'https://skybullet1987.github.io/scrap'
 GITHUB_BASE = 'https://github.com/skybullet1987/scrap'
 APIFY_USER = 'skybullet'
+INDEXNOW_KEY = '7c5e9f4a2b814d63a9e0f1c2d4b5a687'
 
 ACTOR_META: dict[str, dict[str, Any]] = {
     'health-canada-noc-trials': {
@@ -307,6 +308,19 @@ def load_catalog() -> list[dict[str, Any]]:
     raise RuntimeError('ACTOR_CATALOG literal not found in scripts/sync-apify-actors.py')
 
 
+def load_task_specs() -> list[dict[str, Any]]:
+    path = ROOT / 'scripts' / 'publish-apify-tasks.py'
+    if not path.is_file():
+        return []
+    source = path.read_text(encoding='utf-8')
+    tree = ast.parse(source, filename='publish-apify-tasks.py')
+    for node in tree.body:
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.target.id == 'TASK_SPECS':
+            assert node.value is not None
+            return list(ast.literal_eval(node.value))
+    return []
+
+
 def load_csv(filename: str) -> tuple[list[str], list[dict[str, str]]]:
     p = ROOT / 'examples' / 'samples' / filename
     with p.open(encoding='utf-8', newline='') as f:
@@ -410,6 +424,10 @@ def main() -> None:
     today_iso = now.date().isoformat()
     catalog = load_catalog()
     by_slug = {c['slug']: c for c in catalog}
+    task_specs = load_task_specs()
+    tasks_by_actor: dict[str, list[dict[str, Any]]] = {}
+    for ts in task_specs:
+        tasks_by_actor.setdefault(ts['actor'], []).append(ts)
 
     if SITE_DIR.exists():
         shutil.rmtree(SITE_DIR)
@@ -478,6 +496,19 @@ def main() -> None:
             f'<a class="pill" href="../../datasets/{esc(dp["slug"])}/"><strong>{esc(dp["h1"])}</strong><small>{esc(dp["authority"])}</small></a>'
             for dp in child_pages
         )
+        actor_tasks = tasks_by_actor.get(slug, [])
+        tasks_html = ''.join(
+            f'<a class="pill" href="https://apify.com/{APIFY_USER}/{esc(slug)}/examples/{esc(t["name"])}" target="_blank" rel="noopener">'
+            f'<strong>{esc(t["title"])} ↗</strong><small>1-click pre-configured task on Apify Store</small></a>'
+            for t in actor_tasks
+        )
+        tasks_section = (
+            f'<section><h2>1-Click Pre-Configured Tasks on Apify Store ({len(actor_tasks)})</h2>'
+            f'<p class="sub">Run these ready-to-use workflows directly on Apify Store with zero JSON setup:</p>'
+            f'<div class="pill-grid">{tasks_html}</div></section>'
+            if actor_tasks
+            else ''
+        )
         rel_html = ''.join(
             f'<a class="pill" href="../{esc(rs)}/"><strong>{esc(by_slug[rs]["title"])}</strong><small>{esc(ACTOR_META[rs]["region"])} · ${by_slug[rs]["result_tiers_usd"]["FREE"]*1000:.2f}/1k</small></a>'
             for rs in meta['related']
@@ -532,6 +563,8 @@ def main() -> None:
       <h3>Python (<code>apify-client</code>)</h3>
       {code_block(py_snip)}
     </section>
+
+    {tasks_section}
 
     <section>
       <h2>Filtered Registry &amp; City Endpoints</h2>
@@ -802,6 +835,7 @@ def main() -> None:
       <input id="catalog-search" class="search-bar" type="search" placeholder="Filter actors, cities, states, agencies (e.g. Austin, RBQ, WA L&amp;I, USAspending, openFDA)…" aria-label="Filter datasets">
       <div class="stats">
         <div class="stat"><strong>8</strong><span>Apify PPE Actors</span></div>
+        <div class="stat"><strong>{len(task_specs)}</strong><span>1-Click Apify Tasks</span></div>
         <div class="stat"><strong>{len(DATASET_PAGES)}</strong><span>Registry &amp; City Feeds</span></div>
         <div class="stat"><strong>500k+</strong><span>Official Records Indexed</span></div>
         <div class="stat"><strong>$0</strong><span>API Keys or Proxies</span></div>
@@ -861,7 +895,15 @@ def main() -> None:
     )
     sitemap_urls.insert(0, (f'{SITE_BASE}/', today_iso, '1.0'))
 
-    # 4. Write sitemap.xml, robots.txt, llms.txt, llms-full.txt
+    if task_specs:
+        llms_lines.extend(['', '## 1-Click Published Apify Store Tasks (AI & Search Landing Pages)'])
+        llms_full.extend(['', '## 1-Click Published Apify Store Tasks'])
+        for ts in task_specs:
+            t_url = f'https://apify.com/{APIFY_USER}/{ts["actor"]}/examples/{ts["name"]}'
+            llms_lines.append(f'- [{ts["title"]}]({t_url}) — {ts["seoDescription"]}')
+            llms_full.append(f'- [{ts["title"]}]({t_url}) (`{APIFY_USER}/{ts["actor"]}`) — {ts["seoDescription"]}')
+
+    # 4. Write sitemap.xml, robots.txt, IndexNow verification key, llms.txt, llms-full.txt
     sm_entries = '\n'.join(
         f'  <url><loc>{esc(u)}</loc><lastmod>{lm}</lastmod><changefreq>weekly</changefreq><priority>{pr}</priority></url>'
         for u, lm, pr in sitemap_urls
@@ -878,9 +920,10 @@ def main() -> None:
         'User-agent: *\nAllow: /\n\n'
         f'Sitemap: {SITE_BASE}/sitemap.xml\n',
     )
+    write_text(SITE_DIR / f'{INDEXNOW_KEY}.txt', INDEXNOW_KEY)
     write_text(SITE_DIR / 'llms.txt', '\n'.join(llms_lines) + '\n')
     write_text(SITE_DIR / 'llms-full.txt', '\n'.join(llms_full) + '\n')
-    print(f'Built static SEO site in {SITE_DIR}: {len(sitemap_urls)} HTML pages (1 home + {len(catalog)} actors + {len(DATASET_PAGES)} dataset pages), sitemap.xml, robots.txt, llms.txt, llms-full.txt')
+    print(f'Built static SEO site in {SITE_DIR}: {len(sitemap_urls)} HTML pages (1 home + {len(catalog)} actors + {len(DATASET_PAGES)} dataset pages), {len(task_specs)} linked Apify Tasks, IndexNow key, sitemap.xml, robots.txt, llms.txt, llms-full.txt')
 
 
 if __name__ == '__main__':
