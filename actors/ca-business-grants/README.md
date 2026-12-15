@@ -1,4 +1,4 @@
-# Canadian Federal & Provincial Business Grants Watch
+# Canadian Business Grants & Subsidies Scraper (1,600+)
 
 Extracts active **Canadian federal and provincial business grants, non-repayable funding, wage subsidies, loans, and tax credits** from official Government of Canada and provincial grant boards (**Ontario Funding Opportunities**, **Agriculture and Agri-Food Canada**, and the **1,600+ program Open Canada ISED Business Benefits Finder** catalog) in a single lightweight `256 MB` pure-HTTP Actor with parsed **`closingWithin14Days`** urgency alerts.
 
@@ -30,11 +30,11 @@ Example `.mcp.json`:
 
 | Event | Description | Free | Bronze (Starter) | Silver (Scale) | Gold+ (Business / Enterprise) |
 |---|---|---:|---:|---:|---:|
-| `apify-actor-start` | Flat run start event | `$0.015` | `$0.015` | `$0.015` | `$0.015` |
-| `result-item` | Per verified active grant / funding program | `$10.00 / 1k` (`$0.0100`) | `$9.00 / 1k` (`$0.0090`) | `$8.00 / 1k` (`$0.0080`) | `$7.00 / 1k` (`$0.0070`) |
+| `apify-actor-start` | Flat run start event | `$0.005` | `$0.005` | `$0.005` | `$0.005` |
+| `result-item` | Per verified active grant / funding program | `$4.00 / 1k` (`$0.0040`) | `$3.60 / 1k` (`$0.0036`) | `$3.20 / 1k` (`$0.0032`) | `$2.80 / 1k` (`$0.0028`) |
 
 - **Zero `result-item` charges** on unchanged weekly delta runs or `selfCheck: true` health checks.
-- On Apify's **$5 Free plan credit**, you can pull **~495 grants** (~19 default 25-item runs) to validate data quality before upgrading.
+- On Apify's **$5 Free plan credit**, you can pull **~1,240 grants** (~47 default 25-item runs) to validate data quality before upgrading.
 
 ## Sample Input
 
@@ -142,7 +142,7 @@ console.log(`Found ${items.length} grants closing within 14 days`);
 
 - **Which grant programs are covered?** Live Ontario provincial funding opportunities (`ontario.ca`), live federal agri-business & food-industry programs (`agriculture.canada.ca`), and the full `1,600+` program Open Canada ISED Business Benefits Finder catalog covering federal, provincial, and territorial grants, loans, tax credits, and wage subsidies.
 - **How are `closingWithin14Days` alerts calculated?** Explicit deadline dates on live intake pages (and upcoming deadline clauses in descriptions) are parsed into ISO `deadlineDate` and `daysUntilDeadline`; historical program start dates are filtered out so only real upcoming deadlines trigger `closingWithin14Days: true`.
-- **How much does a weekly alert schedule cost?** With `onlyNewSinceLastRun: true`, previously delivered grants with unchanged status/deadlines are skipped for `$0`—a typical weekly delta check emitting 3–10 newly opened or updated grants costs `$0.04–$0.12`.
+- **How much does a weekly alert schedule cost?** With `onlyNewSinceLastRun: true`, previously delivered grants with unchanged status/deadlines are skipped for `$0`—a typical weekly delta check emitting 3–10 newly opened or updated grants costs `$0.01–$0.05`.
 - **Are there hidden compute or proxy costs?** No. All pricing is transparent Pay-Per-Event at `256 MB` RAM with `"Pay per event + usage"` disabled.
 - **What licences apply to the extracted records?** Every record includes explicit `dataLicense` attribution under the Open Government Licence – Canada or Open Government Licence – Ontario, with zero personal consumer PII.
 
@@ -155,8 +155,8 @@ console.log(`Found ${items.length} grants closing within 14 days`);
 
 Raise `maxItems` beyond the 25-record preview to export the full cross-Canada funding catalog as **JSON, CSV, Excel, Airtable, Notion, or Google Sheets**:
 
-- **500 filtered grants / subsidies / tax credits:** `~$3.52–$5.02` depending on plan tier (Gold+ → Free)
-- **~1,700 programs (full ISED + Ontario + AgCanada snapshot):** `~$11.92–$17.02`
+- **500 filtered grants / subsidies / tax credits:** `~$1.41–$2.01` depending on plan tier (Gold+ → Free)
+- **~1,700 programs (full ISED + Ontario + AgCanada snapshot):** `~$4.77–$6.81`
 
 Common searches solved: *Canadian business grants API*, *ISED Business Benefits Finder scraper*, *Ontario funding opportunities CSV*, *Agriculture Canada grants tracker*, *Canadian wage subsidy and tax credit list*, *14-day grant deadline Slack alerts*.
 
@@ -164,6 +164,6 @@ Common searches solved: *Canadian business grants API*, *ISED Business Benefits 
 
 | Actor | Best Paired For | Link |
 |---|---|---|
-| **Canadian Municipal Bids & Tenders (55+ Portals)** | Pair non-dilutive Canadian grant discovery with open municipal, regional & school-board RFPs | [apify.com/skybullet/ca-municipal-bids-tenders](https://apify.com/skybullet/ca-municipal-bids-tenders) |
-| **Health Canada NOC & Clinical Trials Monitor** | Track Canadian biotech/pharma drug approvals, DINs & clinical trials alongside R&D funding programs | [apify.com/skybullet/health-canada-noc-trials](https://apify.com/skybullet/health-canada-noc-trials) |
-| **Canadian Contractors License & Suspension Radar** | Identify newly licensed Canadian construction & trade businesses eligible for hiring, equipment & green-retrofit incentives | [apify.com/skybullet/ca-contractors-radar](https://apify.com/skybullet/ca-contractors-radar) |
+| **bids&tenders Canadian Municipal RFP Scraper (55+)** | Pair non-dilutive Canadian grant discovery with open municipal, regional & school-board RFPs | [apify.com/skybullet/ca-municipal-bids-tenders](https://apify.com/skybullet/ca-municipal-bids-tenders) |
+| **Health Canada NOC & Clinical Trials Scraper (DIN API)** | Track Canadian biotech/pharma drug approvals, DINs & clinical trials alongside R&D funding programs | [apify.com/skybullet/health-canada-noc-trials](https://apify.com/skybullet/health-canada-noc-trials) |
+| **Canadian Contractors Scraper (RBQ, RENA, Toronto, BC)** | Identify newly licensed Canadian construction & trade businesses eligible for hiring, equipment & green-retrofit incentives | [apify.com/skybullet/ca-contractors-radar](https://apify.com/skybullet/ca-contractors-radar) |

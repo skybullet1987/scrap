@@ -1,4 +1,4 @@
-# US State Licensed & Bonded Contractors Radar
+# US Licensed Contractors Scraper (WA L&I, OR CCB, TX, CT)
 
 Extracts **350,000+ licensed, bonded, insured, expiring, suspended, and revoked US construction and trade contractors**—plus **cancelled and impaired surety bond alerts**—from **5 live official US state open-data registries** (**Washington L&I**, **Washington L&I Surety Bond Registry**, **Oregon CCB**, **Texas TDLR**, and **Connecticut DCP**) in a single lightweight `256 MB` pure-HTTP Pay-Per-Event Actor.
 
@@ -35,10 +35,11 @@ Example `.mcp.json`:
 
 | Event | Description | Free | Bronze (Starter) | Silver (Scale) | Gold+ (Business / Enterprise) |
 |---|---|---:|---:|---:|---:|
-| `apify-actor-start` | Flat run start event | `$0.015` | `$0.015` | `$0.015` | `$0.015` |
-| `result-item` | Per verified US contractor / bond signal record | `$15.00 / 1k` (`$0.0150`) | `$13.50 / 1k` (`$0.0135`) | `$12.00 / 1k` (`$0.0120`) | `$10.50 / 1k` (`$0.0105`) |
+| `apify-actor-start` | Flat run start event | `$0.005` | `$0.005` | `$0.005` | `$0.005` |
+| `result-item` | Per verified US contractor / bond signal record | `$5.00 / 1k` (`$0.0050`) | `$4.50 / 1k` (`$0.0045`) | `$4.00 / 1k` (`$0.0040`) | `$3.50 / 1k` (`$0.0035`) |
 
 - **Zero `result-item` charges** on unchanged delta runs or `selfCheck: true` checks.
+- On Apify's **$5 Free plan credit**, you can pull **~995 verified US contractor / bond records** (~38 default 25-item runs) to validate data quality before upgrading.
 
 ## Sample Input
 
@@ -185,9 +186,9 @@ curl -X POST "https://api.apify.com/v2/acts/skybullet~us-contractors-license-rad
 
 Raise `maxItems` (up to `5000`) and `maxItemsPerSource` (up to `1000`) for commercial insurance renewal campaigns, surety prospecting, or **Clay / HubSpot / Salesforce / CSV / Excel / JSON** pipelines:
 
-- **500 licensed, expiring, or bond-alert contractors:** `~$5.27–$7.52` depending on plan tier (Gold+ → Free)
-- **2,000 state-licensed trade contractors:** `~$21.02–$30.02`
-- **5,000 multi-state bonded contractor leads:** `~$52.52–$75.02`
+- **500 licensed, expiring, or bond-alert contractors:** `~$1.76–$2.51` depending on plan tier (Gold+ → Free)
+- **2,000 state-licensed trade contractors:** `~$7.01–$10.01`
+- **5,000 multi-state bonded contractor leads:** `~$17.51–$25.01`
 
 > **Ready-to-import n8n template:** Import [`us-contractor-bond-cancellation-alerts.json`](https://github.com/skybullet1987/scrap/blob/main/examples/n8n/us-contractor-bond-cancellation-alerts.json) to send daily Slack alerts whenever WA surety bonds are cancelled/impaired or WA/CT contractor licences are suspended.
 
@@ -197,6 +198,6 @@ Common searches solved: *Washington L&I contractor list CSV*, *WA L&I cancelled 
 
 | Actor | Best Paired For | Link |
 |---|---|---|
-| **Canadian Contractors License & Suspension Radar** | Same unified radar schema across Canada: Quebec RBQ (surety bonds + RENA debarments), Toronto, Calgary, Edmonton & Vancouver | [apify.com/skybullet/ca-contractors-radar](https://apify.com/skybullet/ca-contractors-radar) |
-| **US & Canada High-Value Building Permits Radar** | Spot active `$50k–$1M+` residential, commercial, solar & EV projects across LA, Austin, Seattle, Cincinnati, DC Metro & Canada | [apify.com/skybullet/na-building-permits-radar](https://apify.com/skybullet/na-building-permits-radar) |
-| **US & Global Regulatory Recalls & Debarment Watch** | Screen suppliers and vendors against live public enforcement, safety recall & debarment feeds | [apify.com/skybullet/global-regulatory-recalls-watch](https://apify.com/skybullet/global-regulatory-recalls-watch) |
+| **Canadian Contractors Scraper (RBQ, RENA, Toronto, BC)** | Same unified radar schema across Canada: Quebec RBQ (surety bonds + RENA debarments), Toronto, Calgary, Edmonton & Vancouver | [apify.com/skybullet/ca-contractors-radar](https://apify.com/skybullet/ca-contractors-radar) |
+| **US & Canada Building Permits Scraper & API (9 Metros)** | Spot active `$50k–$1M+` residential, commercial, solar & EV projects across LA, Austin, Seattle, Cincinnati, DC Metro & Canada | [apify.com/skybullet/na-building-permits-radar](https://apify.com/skybullet/na-building-permits-radar) |
+| **FDA, CPSC, USDA & CFIA Recalls Scraper & API** | Screen suppliers and vendors against live public enforcement, safety recall & debarment feeds | [apify.com/skybullet/global-regulatory-recalls-watch](https://apify.com/skybullet/global-regulatory-recalls-watch) |

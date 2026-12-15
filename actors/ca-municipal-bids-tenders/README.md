@@ -1,4 +1,4 @@
-# Canadian Municipal `*.bidsandtenders.ca` Multi-Portal Aggregator (55+ Portals)
+# bids&tenders Canadian Municipal RFP Scraper (55+)
 
 Aggregates live public RFPs, RFQs, RFTs, and municipal tenders across **55 verified Canadian municipal, regional, and school-board `*.bidsandtenders.ca` portals** (plus any custom `*.bidsandtenders.ca` subdomain) in a single lightweight `256 MB` pure-HTTP XHR Actor—with **Buy Ontario / Canadian domestic-content detection** and **daily new-addendum delta alerts**.
 
@@ -30,11 +30,11 @@ Example `.mcp.json`:
 
 | Event | Description | Free | Bronze (Starter) | Silver (Scale) | Gold+ (Business / Enterprise) |
 |---|---|---:|---:|---:|---:|
-| `apify-actor-start` | Flat run start event | `$0.015` | `$0.015` | `$0.015` | `$0.015` |
-| `result-item` | Per verified municipal bid / tender opportunity | `$8.00 / 1k` (`$0.0080`) | `$7.20 / 1k` (`$0.0072`) | `$6.80 / 1k` (`$0.0068`) | `$6.00 / 1k` (`$0.0060`) |
+| `apify-actor-start` | Flat run start event | `$0.005` | `$0.005` | `$0.005` | `$0.005` |
+| `result-item` | Per verified municipal bid / tender opportunity | `$4.00 / 1k` (`$0.0040`) | `$3.60 / 1k` (`$0.0036`) | `$3.20 / 1k` (`$0.0032`) | `$2.80 / 1k` (`$0.0028`) |
 
 - **Zero `result-item` charges** on unchanged daily delta runs or `selfCheck: true` health checks.
-- On Apify's **$5 Free plan credit**, you can pull **~620 live tenders** (~24 default 25-item runs) to validate data quality before upgrading.
+- On Apify's **$5 Free plan credit**, you can pull **~1,240 live tenders** (~47 default 25-item runs) to validate data quality before upgrading.
 
 ## Sample Input
 
@@ -111,7 +111,7 @@ Example `.mcp.json`:
 ## Daily Municipal RFP & Addendum Alerts (Make.com / n8n / Apify Schedules)
 
 1. Set **`onlyNewSinceLastRun: true`** and **`stateKey: "ca-bids-tenders-delta"`** (leave `subdomains: []` to monitor all 55 portals nationwide).
-2. Schedule every morning in **Apify Schedules** (a typical daily run emitting 15–30 fresh bids/addendums costs `$0.14–$0.25`).
+2. Schedule every morning in **Apify Schedules** (a typical daily run emitting 15–30 fresh bids/addendums costs `$0.05–$0.13`).
 3. Wire **Make.com / n8n**:
    - **Step 1:** *Apify — Watch Actor Runs* (`SUCCEEDED`)
    - **Step 2:** *Apify — Get Dataset Items*
@@ -167,8 +167,8 @@ console.log(`Fetched ${items.length} new municipal RFPs or addendums`);
 
 Increase `maxItems` and `maxItemsPerPortal` past the 25-record preview to sweep all 55 portals or archive historical `Closed` / `Awarded` tenders into **JSON, CSV, Excel, Google Sheets, HubSpot, or Clay**:
 
-- **500 municipal tenders across 55 portals:** `~$3.02–$4.02` depending on plan tier (Gold+ → Free)
-- **2,000 historical closed / awarded bids:** `~$12.02–$16.02`
+- **500 municipal tenders across 55 portals:** `~$1.41–$2.01` depending on plan tier (Gold+ → Free)
+- **2,000 historical closed / awarded bids:** `~$5.61–$8.01`
 
 > **Ready-to-import n8n template:** Import [`ca-municipal-rfp-addendum-alerts.json`](https://github.com/skybullet1987/scrap/blob/main/examples/n8n/ca-municipal-rfp-addendum-alerts.json) to sweep all 55 portals every morning at 7 AM and route new RFPs and addendums straight into Google Sheets and Slack.
 
@@ -178,6 +178,6 @@ Common searches solved: *bidsandtenders scraper*, *Canadian municipal RFP API*, 
 
 | Actor | Best Paired For | Link |
 |---|---|---|
-| **US Federal & Expiring Contract Awards Radar** | Expand into US federal contracts, IDVs/GWACs (USAspending.gov), Texas DIR & NY State contracts with recompete countdowns | [apify.com/skybullet/us-federal-contract-awards-radar](https://apify.com/skybullet/us-federal-contract-awards-radar) |
-| **Canadian Contractors License & Suspension Radar** | Vet subcontractors across Quebec RBQ (surety bonds + RENA debarments), Toronto, Calgary, Edmonton & Vancouver before bidding | [apify.com/skybullet/ca-contractors-radar](https://apify.com/skybullet/ca-contractors-radar) |
-| **US & Canada High-Value Building Permits Radar** | Spot upcoming private commercial & multifamily construction projects (`$50k–$1M+`) across 9 North American metros | [apify.com/skybullet/na-building-permits-radar](https://apify.com/skybullet/na-building-permits-radar) |
+| **USAspending Federal Contracts & Recompetes Scraper** | Expand into US federal contracts, IDVs/GWACs (USAspending.gov), Texas DIR & NY State contracts with recompete countdowns | [apify.com/skybullet/us-federal-contract-awards-radar](https://apify.com/skybullet/us-federal-contract-awards-radar) |
+| **Canadian Contractors Scraper (RBQ, RENA, Toronto, BC)** | Vet subcontractors across Quebec RBQ (surety bonds + RENA debarments), Toronto, Calgary, Edmonton & Vancouver before bidding | [apify.com/skybullet/ca-contractors-radar](https://apify.com/skybullet/ca-contractors-radar) |
+| **US & Canada Building Permits Scraper & API (9 Metros)** | Spot upcoming private commercial & multifamily construction projects (`$50k–$1M+`) across 9 North American metros | [apify.com/skybullet/na-building-permits-radar](https://apify.com/skybullet/na-building-permits-radar) |

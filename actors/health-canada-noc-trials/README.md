@@ -1,4 +1,4 @@
-# Health Canada Drug Approvals (NOC) & Clinical Trials Joined Monitor
+# Health Canada NOC & Clinical Trials Scraper (DIN API)
 
 Cross-links **Health Canada Notice of Compliance (NOC)** drug approvals (DINs, brand names, medicinal ingredients, generics, biosimilars, and NOC/c conditions) with **Health Canada Clinical Trials Database (CTDB)** protocols, sponsors, medical conditions, and trial status transitions (`PENDING → ONGOING → CLOSED`) in a single lightweight `512 MB` pure-HTTP Actor.
 
@@ -32,11 +32,11 @@ Example `.mcp.json`:
 
 | Event | Description | Free | Bronze (Starter) | Silver (Scale) | Gold+ (Business / Enterprise) |
 |---|---|---:|---:|---:|---:|
-| `apify-actor-start` | Flat run start event | `$0.012` | `$0.012` | `$0.012` | `$0.012` |
-| `result-item` | Per verified joined NOC or Clinical Trial record | `$6.00 / 1k` (`$0.0060`) | `$5.40 / 1k` (`$0.0054`) | `$4.80 / 1k` (`$0.0048`) | `$4.20 / 1k` (`$0.0042`) |
+| `apify-actor-start` | Flat run start event | `$0.005` | `$0.005` | `$0.005` | `$0.005` |
+| `result-item` | Per verified joined NOC or Clinical Trial record | `$4.00 / 1k` (`$0.0040`) | `$3.60 / 1k` (`$0.0036`) | `$3.20 / 1k` (`$0.0032`) | `$2.80 / 1k` (`$0.0028`) |
 
 - **Zero `result-item` charges** on unchanged daily delta runs or `selfCheck: true` health checks.
-- On Apify's **$5 Free plan credit**, you can extract **~830 joined regulatory records** (~33 default 25-item runs) to validate data quality before upgrading.
+- On Apify's **$5 Free plan credit**, you can extract **~1,240 joined regulatory records** (~47 default 25-item runs) to validate data quality before upgrading.
 
 ## Sample Input
 
@@ -105,7 +105,7 @@ Example `.mcp.json`:
 ## Daily Pharma Regulatory Alerts (Make.com / n8n / Apify Schedules)
 
 1. Set **`onlyNewSinceLastRun: true`** and **`stateKey: "hc-noc-trials-delta"`**.
-2. Schedule daily in **Apify Schedules** (a typical morning delta run checking 5–20 new records costs `$0.04–$0.13`).
+2. Schedule daily in **Apify Schedules** (a typical morning delta run checking 5–20 new records costs `$0.02–$0.09`).
 3. Wire **Make.com / n8n** in 3 steps:
    - **Step 1:** *Apify — Watch Actor Runs* (`SUCCEEDED`)
    - **Step 2:** *Apify — Get Dataset Items*
@@ -151,7 +151,7 @@ console.log(`Fetched ${items.length} joined Health Canada records`);
 
 - **How fresh is the Health Canada data?** Every run queries Health Canada's official live Notice of Compliance (NOC) and Clinical Trials Database (CTDB) REST endpoints in real time—new approvals and protocol status changes appear as soon as Health Canada publishes them.
 - **How are NOC approvals and Clinical Trials cross-linked?** The Actor builds an in-memory normalized token index across all `38,000+` NOCs, `96,000+` medicinal ingredients, and `9,900+` CTDB drug entries, joining records by normalized brand name and active medicinal ingredient.
-- **How much does a daily monitoring schedule cost?** With `onlyNewSinceLastRun: true`, unchanged records are skipped with zero `result-item` charges. On days with 0 new approvals you only pay the `$0.012` start fee; on days with 10 new approvals you pay `~$0.05–$0.07` depending on your tier.
+- **How much does a daily monitoring schedule cost?** With `onlyNewSinceLastRun: true`, unchanged records are skipped with zero `result-item` charges. On days with 0 new approvals you only pay the `$0.005` start fee (`~$0.15/month` for daily checks); on days with 10 new approvals you pay `~$0.03–$0.05` depending on your tier.
 - **Are there any extra proxy or compute fees?** No. All pricing is all-inclusive Pay-Per-Event with `"Pay per event + usage"` turned off.
 - **Is this compliant with Canadian licensing and PIPEDA?** Yes. Every dataset item carries explicit Open Government Licence – Canada attribution in `dataLicense` and contains strictly public regulatory entity records (zero consumer PII).
 
@@ -164,8 +164,8 @@ console.log(`Fetched ${items.length} joined Health Canada records`);
 
 Raise `maxItems` beyond the 25-record default preview for historical backfills, pharma competitive-intelligence databases, or Clay / Snowflake / BigQuery syncs (exportable as **JSON, CSV, Excel, Parquet, or RSS**):
 
-- **1,000 joined NOC / clinical trial records:** `~$4.21–$6.01` depending on plan tier (Gold+ → Free)
-- **5,000 records (multi-year DIN / generic / biosimilar sync):** `~$21.01–$30.01`
+- **1,000 joined NOC / clinical trial records:** `~$2.81–$4.01` depending on plan tier (Gold+ → Free)
+- **5,000 records (multi-year DIN / generic / biosimilar sync):** `~$14.01–$20.01`
 
 Common searches solved: *Health Canada NOC database scraper*, *Health Canada DIN API*, *Health Canada Clinical Trials Database (CTDB) CSV export*, *Canadian generic and biosimilar drug approval webhook*, *pharma regulatory intelligence MCP tool*.
 
@@ -173,6 +173,6 @@ Common searches solved: *Health Canada NOC database scraper*, *Health Canada DIN
 
 | Actor | Best Paired For | Link |
 |---|---|---|
-| **US & Global Regulatory Recalls & Debarment Watch** | Pair Health Canada drug approvals with live openFDA Food/Drug/Device Class I–III recalls, CPSC, USDA FSIS & CFIA Canada alerts | [apify.com/skybullet/global-regulatory-recalls-watch](https://apify.com/skybullet/global-regulatory-recalls-watch) |
-| **Canadian Federal & Provincial Business Grants** | Track SR&ED tax credits, IRAP-adjacent life-sciences grants & closing-within-14-day Canadian funding intakes | [apify.com/skybullet/ca-business-grants](https://apify.com/skybullet/ca-business-grants) |
-| **US Federal & Expiring Contract Awards Radar** | Monitor HHS / FDA / VA federal pharmaceutical & medical research contracts and expiring recompetes | [apify.com/skybullet/us-federal-contract-awards-radar](https://apify.com/skybullet/us-federal-contract-awards-radar) |
+| **FDA, CPSC, USDA & CFIA Recalls Scraper & API** | Pair Health Canada drug approvals with live openFDA Food/Drug/Device Class I–III recalls, CPSC, USDA FSIS & CFIA Canada alerts | [apify.com/skybullet/global-regulatory-recalls-watch](https://apify.com/skybullet/global-regulatory-recalls-watch) |
+| **Canadian Business Grants & Subsidies Scraper (1,600+)** | Track SR&ED tax credits, IRAP-adjacent life-sciences grants & closing-within-14-day Canadian funding intakes | [apify.com/skybullet/ca-business-grants](https://apify.com/skybullet/ca-business-grants) |
+| **USAspending Federal Contracts & Recompetes Scraper** | Monitor HHS / FDA / VA federal pharmaceutical & medical research contracts and expiring recompetes | [apify.com/skybullet/us-federal-contract-awards-radar](https://apify.com/skybullet/us-federal-contract-awards-radar) |

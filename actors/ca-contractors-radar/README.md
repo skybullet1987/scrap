@@ -1,4 +1,4 @@
-# Canadian Contractors License & Suspension Radar
+# Canadian Contractors Scraper (RBQ, RENA, Toronto, BC)
 
 Tracks **newly licensed, restricted, cancelled, inactive, and publicly debarred Canadian construction and trade contractors** across **6 official provincial and municipal open-data registries** in **Quebec (RBQ + AMP RENA)**, **Ontario (Toronto MLS)**, **Alberta (Calgary & Edmonton)**, and **British Columbia (Vancouver)**—packaged in a single lightweight `256 MB` pure-HTTP Pay-Per-Event Actor.
 
@@ -37,11 +37,11 @@ Example `.mcp.json`:
 
 | Event | Description | Free | Bronze (Starter) | Silver (Scale) | Gold+ (Business / Enterprise) |
 |---|---|---:|---:|---:|---:|
-| `apify-actor-start` | Flat run start event | `$0.015` | `$0.015` | `$0.015` | `$0.015` |
-| `result-item` | Per verified contractor licensing or enforcement record | `$15.00 / 1k` (`$0.0150`) | `$13.50 / 1k` (`$0.0135`) | `$12.00 / 1k` (`$0.0120`) | `$10.50 / 1k` (`$0.0105`) |
+| `apify-actor-start` | Flat run start event | `$0.005` | `$0.005` | `$0.005` | `$0.005` |
+| `result-item` | Per verified contractor licensing or enforcement record | `$5.00 / 1k` (`$0.0050`) | `$4.50 / 1k` (`$0.0045`) | `$4.00 / 1k` (`$0.0040`) | `$3.50 / 1k` (`$0.0035`) |
 
 - **Zero `result-item` charges** on unchanged scheduled delta runs or `selfCheck: true` health checks.
-- On Apify's **$5 Free plan credit**, you can pull **~320 verified contractor signals** (~12 default 25-item runs) before upgrading.
+- On Apify's **$5 Free plan credit**, you can pull **~995 verified contractor signals** (~38 default 25-item runs) before upgrading.
 
 ## Sample Input
 
@@ -182,9 +182,9 @@ console.log(`Found ${items.length} newly licensed contractors in the last 30 day
 
 Set `maxItems` up to `5000` (and raise `maxItemsPerSource` up to `1000`) to build fresh B2B lead lists for **Clay, HubSpot, Salesforce, Apollo enrichment, CSV, Excel, or JSON**:
 
-- **500 newly licensed / flagged contractors:** `~$5.27–$7.52` depending on plan tier (Gold+ → Free)
-- **2,000 licensed Canadian contractors:** `~$21.02–$30.02`
-- **5,000 licensed Canadian contractors:** `~$52.52–$75.02`
+- **500 newly licensed / flagged contractors:** `~$1.76–$2.51` depending on plan tier (Gold+ → Free)
+- **2,000 licensed Canadian contractors:** `~$7.01–$10.01`
+- **5,000 licensed Canadian contractors:** `~$17.51–$25.01`
 
 Common searches solved: *RBQ licence list scraper*, *Quebec RENA debarred contractors API*, *RBQ surety bond database CSV*, *Toronto building renovator licences open data*, *Calgary and Edmonton licensed contractors list*, *Vancouver general contractor directory API*.
 
@@ -192,6 +192,6 @@ Common searches solved: *RBQ licence list scraper*, *Quebec RENA debarred contra
 
 | Actor | Best Paired For | Link |
 |---|---|---|
-| **US State Licensed & Bonded Contractors Radar** | Pull `350,000+` US licensed, bonded, insured & suspended contractors across WA L&I (plus cancelled bond alerts), OR CCB, TX TDLR & CT DCP | [apify.com/skybullet/us-contractors-license-radar](https://apify.com/skybullet/us-contractors-license-radar) |
-| **US & Canada High-Value Building Permits Radar** | Pair newly licensed contractors with active `$50k–$1M+` permits in Toronto, Calgary, Edmonton, Vancouver & 5 US metros | [apify.com/skybullet/na-building-permits-radar](https://apify.com/skybullet/na-building-permits-radar) |
-| **Canadian Municipal Bids & Tenders (55+ Portals)** | Match licensed trades and check RENA/RBQ standing against live open municipal RFPs across Canada | [apify.com/skybullet/ca-municipal-bids-tenders](https://apify.com/skybullet/ca-municipal-bids-tenders) |
+| **US Licensed Contractors Scraper (WA L&I, OR CCB, TX, CT)** | Pull `350,000+` US licensed, bonded, insured & suspended contractors across WA L&I (plus cancelled bond alerts), OR CCB, TX TDLR & CT DCP | [apify.com/skybullet/us-contractors-license-radar](https://apify.com/skybullet/us-contractors-license-radar) |
+| **US & Canada Building Permits Scraper & API (9 Metros)** | Pair newly licensed contractors with active `$50k–$1M+` permits in Toronto, Calgary, Edmonton, Vancouver & 5 US metros | [apify.com/skybullet/na-building-permits-radar](https://apify.com/skybullet/na-building-permits-radar) |
+| **bids&tenders Canadian Municipal RFP Scraper (55+)** | Match licensed trades and check RENA/RBQ standing against live open municipal RFPs across Canada | [apify.com/skybullet/ca-municipal-bids-tenders](https://apify.com/skybullet/ca-municipal-bids-tenders) |

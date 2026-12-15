@@ -108,6 +108,34 @@ def test_static_contracts() -> None:
 
         print(f'  PASS static contracts & congruency: {rel}')
 
+    # Cross-check sync-apify-actors.py catalog against actor.json, input_schema.json & README.md pricing/H1
+    import ast
+
+    sync_src = (ROOT / 'scripts' / 'sync-apify-actors.py').read_text(encoding='utf-8')
+    sync_tree = ast.parse(sync_src, filename='sync-apify-actors.py')
+    catalog = None
+    for node in sync_tree.body:
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.target.id == 'ACTOR_CATALOG':
+            catalog = ast.literal_eval(node.value)
+            break
+    assert catalog and len(catalog) == 8, 'Expected 8 Actors in ACTOR_CATALOG'
+    for cfg in catalog:
+        slug = cfg['slug']
+        ad = ROOT / 'actors' / slug
+        aj = json.loads((ad / '.actor' / 'actor.json').read_text(encoding='utf-8'))
+        in_sch = json.loads((ad / '.actor' / 'input_schema.json').read_text(encoding='utf-8'))
+        rm = (ad / 'README.md').read_text(encoding='utf-8')
+        h1 = rm.splitlines()[0].lstrip('# ').strip()
+        assert aj['title'] == cfg['title'], f'{slug}: actor.json title != ACTOR_CATALOG title'
+        assert h1 == cfg['title'], f'{slug}: README H1 ({h1!r}) != ACTOR_CATALOG title ({cfg["title"]!r})'
+        assert in_sch['title'] == f'{cfg["title"]} Input', f'{slug}: input_schema title != "{cfg["title"]} Input"'
+        assert f'`${cfg["start_price_usd"]:.3f}`' in rm, f'{slug}: README missing start price `${cfg["start_price_usd"]:.3f}`'
+        free_1k = cfg['result_tiers_usd']['FREE'] * 1000
+        gold_1k = cfg['result_tiers_usd']['GOLD'] * 1000
+        assert f'`${free_1k:.2f} / 1k`' in rm, f'{slug}: README missing FREE rate `${free_1k:.2f} / 1k`'
+        assert f'`${gold_1k:.2f} / 1k`' in rm, f'{slug}: README missing GOLD+ rate `${gold_1k:.2f} / 1k`'
+    print('  PASS catalog <-> actor.json <-> input_schema <-> README title & pricing congruency (all 8 Actors)')
+
     root_readme = (ROOT / 'README.md').read_text(encoding='utf-8')
     assert r'\$' not in root_readme, 'Root README.md contains literal escaped \\$'
     print('  PASS root README.md')

@@ -1,4 +1,4 @@
-# US Federal & Expiring Contract Awards Radar
+# USAspending Federal Contracts & Recompetes Scraper
 
 Tracks **US federal contract awards, IDVs / GWACs / BPAs (via the official USAspending.gov API v2), Texas DIR active IT cooperative contracts, and New York State Authority procurements**—with a dedicated **Expiring / Recompete Contracts radar** computing exact `daysUntilExpiration` and `recompeteWindow` buckets (`<=90d`, `91-180d`, `181-365d`) in a lightweight `256 MB` pure-HTTP Pay-Per-Event Actor.
 
@@ -33,10 +33,11 @@ Example `.mcp.json`:
 
 | Event | Description | Free | Bronze (Starter) | Silver (Scale) | Gold+ (Business / Enterprise) |
 |---|---|---:|---:|---:|---:|
-| `apify-actor-start` | Flat run start event | `$0.075` | `$0.075` | `$0.075` | `$0.075` |
-| `result-item` | Per verified federal or state contract award record | `$12.00 / 1k` (`$0.0120`) | `$10.80 / 1k` (`$0.0108`) | `$9.60 / 1k` (`$0.0096`) | `$8.40 / 1k` (`$0.0084`) |
+| `apify-actor-start` | Flat run start event | `$0.005` | `$0.005` | `$0.005` | `$0.005` |
+| `result-item` | Per verified federal or state contract award record | `$4.00 / 1k` (`$0.0040`) | `$3.60 / 1k` (`$0.0036`) | `$3.20 / 1k` (`$0.0032`) | `$2.80 / 1k` (`$0.0028`) |
 
 - **Zero `result-item` charges** on unchanged delta runs or `selfCheck: true` checks.
+- On Apify's **$5 Free plan credit**, you can pull **~1,240 federal & state contract awards** (~47 default 25-item runs) to validate data quality before upgrading.
 
 ## Sample Input
 
@@ -175,9 +176,9 @@ curl -X POST "https://api.apify.com/v2/acts/skybullet~us-federal-contract-awards
 
 Increase `maxItems` (up to `5000`) and `maxItemsPerSource` (up to `500`) for GovCon capture pipelines, incumbent tracking, market sizing, or **HubSpot / Salesforce / Clay / Google Sheets / CSV / Excel / JSON** syncs:
 
-- **500 federal & state awards / expiring recompetes:** `~$4.28–$6.08` depending on plan tier (Gold+ → Free)
-- **2,000 targeted NAICS / set-aside awards:** `~$16.88–$24.08`
-- **5,000 multi-agency contract records:** `~$42.08–$60.08`
+- **500 federal & state awards / expiring recompetes:** `~$1.41–$2.01` depending on plan tier (Gold+ → Free)
+- **2,000 targeted NAICS / set-aside awards:** `~$5.61–$8.01`
+- **5,000 multi-agency contract records:** `~$14.01–$20.01`
 
 > **Ready-to-import n8n template:** Import [`us-federal-expiring-recompetes-tracker.json`](https://github.com/skybullet1987/scrap/blob/main/examples/n8n/us-federal-expiring-recompetes-tracker.json) to send a weekly Google Sheets + Slack digest of federal IT (`NAICS 541512`) and Texas DIR contracts expiring within 180 days.
 
@@ -187,6 +188,6 @@ Common searches solved: *USAspending scraper*, *expiring federal contracts recom
 
 | Actor | Best Paired For | Link |
 |---|---|---|
-| **Canadian Municipal Bids & Tenders (55+ Portals)** | Monitor live open Canadian municipal, regional & school-board RFPs with daily addendum delta tracking | [apify.com/skybullet/ca-municipal-bids-tenders](https://apify.com/skybullet/ca-municipal-bids-tenders) |
-| **US & Canada High-Value Building Permits Radar** | Track private commercial & multifamily construction permits (`$50k–$1M+`) across 9 US & Canadian metros | [apify.com/skybullet/na-building-permits-radar](https://apify.com/skybullet/na-building-permits-radar) |
-| **US State Licensed & Bonded Contractors Radar** | Identify and vet bonded/insured US subcontractor partners in WA, OR, TX & CT for teaming agreements | [apify.com/skybullet/us-contractors-license-radar](https://apify.com/skybullet/us-contractors-license-radar) |
+| **bids&tenders Canadian Municipal RFP Scraper (55+)** | Monitor live open Canadian municipal, regional & school-board RFPs with daily addendum delta tracking | [apify.com/skybullet/ca-municipal-bids-tenders](https://apify.com/skybullet/ca-municipal-bids-tenders) |
+| **US & Canada Building Permits Scraper & API (9 Metros)** | Track private commercial & multifamily construction permits (`$50k–$1M+`) across 9 US & Canadian metros | [apify.com/skybullet/na-building-permits-radar](https://apify.com/skybullet/na-building-permits-radar) |
+| **US Licensed Contractors Scraper (WA L&I, OR CCB, TX, CT)** | Identify and vet bonded/insured US subcontractor partners in WA, OR, TX & CT for teaming agreements | [apify.com/skybullet/us-contractors-license-radar](https://apify.com/skybullet/us-contractors-license-radar) |

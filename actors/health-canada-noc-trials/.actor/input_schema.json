@@ -1,5 +1,5 @@
 {
-  "title": "Health Canada NOC & Clinical Trials Joined Monitor Input",
+  "title": "Health Canada NOC & Clinical Trials Scraper (DIN API) Input",
   "type": "object",
   "schemaVersion": 1,
   "properties": {

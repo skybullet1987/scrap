@@ -51,16 +51,16 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
             'maxItems': 25,
             'onlyNewSinceLastRun': False,
         },
-        'start_price_usd': 0.012,
+        'start_price_usd': 0.005,
         'result_event_title': 'Joined NOC or Clinical Trial record',
         'result_event_description': 'Charged per verified Health Canada NOC approval or Clinical Trial protocol pushed to the dataset.',
         'result_tiers_usd': {
-            'FREE': 0.0060,
-            'BRONZE': 0.0054,
-            'SILVER': 0.0048,
-            'GOLD': 0.0042,
-            'PLATINUM': 0.0042,
-            'DIAMOND': 0.0042,
+            'FREE': 0.0040,
+            'BRONZE': 0.0036,
+            'SILVER': 0.0032,
+            'GOLD': 0.0028,
+            'PLATINUM': 0.0028,
+            'DIAMOND': 0.0028,
         },
     },
     {
@@ -84,16 +84,16 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
             'maxItemsPerPortal': 15,
             'maxItems': 25,
         },
-        'start_price_usd': 0.015,
+        'start_price_usd': 0.005,
         'result_event_title': 'Municipal bid / tender opportunity',
         'result_event_description': 'Charged per verified municipal RFP, RFQ, RFT, or tender record pushed to the dataset.',
         'result_tiers_usd': {
-            'FREE': 0.0080,
-            'BRONZE': 0.0072,
-            'SILVER': 0.0068,
-            'GOLD': 0.0060,
-            'PLATINUM': 0.0060,
-            'DIAMOND': 0.0060,
+            'FREE': 0.0040,
+            'BRONZE': 0.0036,
+            'SILVER': 0.0032,
+            'GOLD': 0.0028,
+            'PLATINUM': 0.0028,
+            'DIAMOND': 0.0028,
         },
     },
     {
@@ -116,16 +116,16 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
             'onlyOpen': True,
             'maxItems': 25,
         },
-        'start_price_usd': 0.015,
+        'start_price_usd': 0.005,
         'result_event_title': 'Active Canadian grant / funding program',
         'result_event_description': 'Charged per verified federal or provincial business grant/funding record pushed to the dataset.',
         'result_tiers_usd': {
-            'FREE': 0.0100,
-            'BRONZE': 0.0090,
-            'SILVER': 0.0080,
-            'GOLD': 0.0070,
-            'PLATINUM': 0.0070,
-            'DIAMOND': 0.0070,
+            'FREE': 0.0040,
+            'BRONZE': 0.0036,
+            'SILVER': 0.0032,
+            'GOLD': 0.0028,
+            'PLATINUM': 0.0028,
+            'DIAMOND': 0.0028,
         },
     },
     {
@@ -150,16 +150,16 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
             'maxItems': 25,
             'onlyNewSinceLastRun': False,
         },
-        'start_price_usd': 0.015,
+        'start_price_usd': 0.005,
         'result_event_title': 'Verified contractor licence / enforcement signal',
         'result_event_description': 'Charged per verified newly licensed, restricted, cancelled, or debarred Canadian contractor record.',
         'result_tiers_usd': {
-            'FREE': 0.0150,
-            'BRONZE': 0.0135,
-            'SILVER': 0.0120,
-            'GOLD': 0.0105,
-            'PLATINUM': 0.0105,
-            'DIAMOND': 0.0105,
+            'FREE': 0.0050,
+            'BRONZE': 0.0045,
+            'SILVER': 0.0040,
+            'GOLD': 0.0035,
+            'PLATINUM': 0.0035,
+            'DIAMOND': 0.0035,
         },
     },
     {
@@ -194,16 +194,16 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
             'maxItems': 25,
             'onlyNewSinceLastRun': False,
         },
-        'start_price_usd': 0.015,
+        'start_price_usd': 0.005,
         'result_event_title': 'Verified building permit record',
         'result_event_description': 'Charged per verified US or Canadian municipal building permit pushed to the dataset.',
         'result_tiers_usd': {
-            'FREE': 0.0120,
-            'BRONZE': 0.0108,
-            'SILVER': 0.0096,
-            'GOLD': 0.0084,
-            'PLATINUM': 0.0084,
-            'DIAMOND': 0.0084,
+            'FREE': 0.0040,
+            'BRONZE': 0.0036,
+            'SILVER': 0.0032,
+            'GOLD': 0.0028,
+            'PLATINUM': 0.0028,
+            'DIAMOND': 0.0028,
         },
     },
     {
@@ -228,16 +228,16 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
             'maxItems': 25,
             'onlyNewSinceLastRun': False,
         },
-        'start_price_usd': 0.015,
+        'start_price_usd': 0.005,
         'result_event_title': 'Verified US contractor / bond signal',
         'result_event_description': 'Charged per verified US state contractor licence or surety bond alert pushed to the dataset.',
         'result_tiers_usd': {
-            'FREE': 0.0150,
-            'BRONZE': 0.0135,
-            'SILVER': 0.0120,
-            'GOLD': 0.0105,
-            'PLATINUM': 0.0105,
-            'DIAMOND': 0.0105,
+            'FREE': 0.0050,
+            'BRONZE': 0.0045,
+            'SILVER': 0.0040,
+            'GOLD': 0.0035,
+            'PLATINUM': 0.0035,
+            'DIAMOND': 0.0035,
         },
     },
     {
@@ -269,16 +269,16 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
             'maxItems': 25,
             'onlyNewSinceLastRun': False,
         },
-        'start_price_usd': 0.075,
+        'start_price_usd': 0.005,
         'result_event_title': 'Verified recall / debarment record',
         'result_event_description': 'Charged per verified regulatory recall, safety alert, or debarment record pushed to the dataset.',
         'result_tiers_usd': {
-            'FREE': 0.0150,
-            'BRONZE': 0.0135,
-            'SILVER': 0.0120,
-            'GOLD': 0.0105,
-            'PLATINUM': 0.0105,
-            'DIAMOND': 0.0105,
+            'FREE': 0.0040,
+            'BRONZE': 0.0036,
+            'SILVER': 0.0032,
+            'GOLD': 0.0028,
+            'PLATINUM': 0.0028,
+            'DIAMOND': 0.0028,
         },
     },
     {
@@ -304,16 +304,16 @@ ACTOR_CATALOG: list[dict[str, Any]] = [
             'maxItems': 25,
             'onlyNewSinceLastRun': False,
         },
-        'start_price_usd': 0.075,
+        'start_price_usd': 0.005,
         'result_event_title': 'Verified federal / state contract award',
         'result_event_description': 'Charged per verified US federal or state contract award / recompete record pushed to the dataset.',
         'result_tiers_usd': {
-            'FREE': 0.0120,
-            'BRONZE': 0.0108,
-            'SILVER': 0.0096,
-            'GOLD': 0.0084,
-            'PLATINUM': 0.0084,
-            'DIAMOND': 0.0084,
+            'FREE': 0.0040,
+            'BRONZE': 0.0036,
+            'SILVER': 0.0032,
+            'GOLD': 0.0028,
+            'PLATINUM': 0.0028,
+            'DIAMOND': 0.0028,
         },
     },
 ]
@@ -331,15 +331,78 @@ def build_git_version_spec(slug: str) -> dict[str, Any]:
     return spec
 
 
-def build_ppe_pricing_entry(cfg: dict[str, Any], *, is_already_public: bool = False) -> dict[str, Any]:
+def _load_apify_token() -> str:
+    """Resolve APIFY_TOKEN from the environment or a gitignored repo-root .env file."""
+    token = os.getenv('APIFY_TOKEN', '').strip()
+    if token:
+        return token
+    env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.env')
+    if os.path.isfile(env_path):
+        with open(env_path, encoding='utf-8') as fh:
+            for raw_line in fh:
+                line = raw_line.strip()
+                if not line or line.startswith('#') or '=' not in line:
+                    continue
+                k, v = line.split('=', 1)
+                if k.strip() == 'APIFY_TOKEN':
+                    return v.strip().strip('"').strip("'")
+    return ''
+
+
+def _pricing_matches_latest(existing_pricing_dicts: list[dict[str, Any]], cfg: dict[str, Any]) -> bool:
+    """Return True if the latest pricingInfos entry already matches cfg's start & tiered item prices."""
+    if not existing_pricing_dicts:
+        return False
+    latest = existing_pricing_dicts[-1]
+    events = (latest.get('pricingPerEvent') or {}).get('actorChargeEvents') or {}
+    start_ev = events.get('apify-actor-start') or {}
+    item_ev = events.get('result-item') or {}
+    if abs(float(start_ev.get('eventPriceUsd', -1)) - float(cfg['start_price_usd'])) > 1e-6:
+        return False
+    tiered = item_ev.get('eventTieredPricingUsd') or {}
+    for tier in ('FREE', 'BRONZE', 'SILVER', 'GOLD'):
+        cur = float((tiered.get(tier) or {}).get('tieredEventPriceUsd', -1))
+        want = float(cfg['result_tiers_usd'][tier])
+        if abs(cur - want) > 1e-6:
+            return False
+    return True
+
+
+def _is_price_decrease_or_equal(existing_pricing_dicts: list[dict[str, Any]], cfg: dict[str, Any]) -> bool:
+    """Return True if every new price is <= the latest existing price (Apify non-significant change)."""
+    if not existing_pricing_dicts:
+        return True
+    latest = existing_pricing_dicts[-1]
+    events = (latest.get('pricingPerEvent') or {}).get('actorChargeEvents') or {}
+    start_cur = float((events.get('apify-actor-start') or {}).get('eventPriceUsd', 999))
+    if float(cfg['start_price_usd']) > start_cur + 1e-9:
+        return False
+    tiered = (events.get('result-item') or {}).get('eventTieredPricingUsd') or {}
+    for tier in ('FREE', 'BRONZE', 'SILVER', 'GOLD'):
+        cur = float((tiered.get(tier) or {}).get('tieredEventPriceUsd', 999))
+        if float(cfg['result_tiers_usd'][tier]) > cur + 1e-9:
+            return False
+    return True
+
+
+def build_ppe_pricing_entry(
+    cfg: dict[str, Any],
+    *,
+    is_already_public: bool = False,
+    immediate: bool = False,
+) -> dict[str, Any]:
     """Build and Pydantic-validate the 6-tier Pay-Per-Event pricingInfos entry.
 
     Explicitly defines `apify-actor-start` + tiered `result-item` (`FREE`..`DIAMOND`),
     omits `apify-default-dataset-item` (preventing synthetic double-billing), and keeps
     `isPPEPlatformUsagePaidByUser: False` for top Store Quality Score.
+
+    Per Apify's monetization rules, price decreases (or any change on an Actor with 0 paying
+    users) are non-significant and take effect immediately (`immediate=True`).
     """
     now = datetime.now(UTC)
-    started_at = (now + timedelta(days=14)) if is_already_public else now
+    started_at = now if (immediate or not is_already_public) else (now + timedelta(days=14))
+    mem_mb = int(cfg.get('default_memory_mbytes', 256))
 
     tiered_map = {
         tier: {'tieredEventPriceUsd': float(price)}
@@ -357,7 +420,7 @@ def build_ppe_pricing_entry(cfg: dict[str, Any], *, is_already_public: bool = Fa
             'actorChargeEvents': {
                 'apify-actor-start': {
                     'eventTitle': 'Actor start',
-                    'eventDescription': 'Flat fee for starting the lightweight 256 MB Actor container.',
+                    'eventDescription': f'Flat fee for starting the lightweight {mem_mb} MB Actor container.',
                     'eventPriceUsd': float(cfg['start_price_usd']),
                     'isOneTimeEvent': True,
                 },
@@ -376,7 +439,15 @@ def build_ppe_pricing_entry(cfg: dict[str, Any], *, is_already_public: bool = Fa
     return entry
 
 
-def sync_actors(*, dry_run: bool, only_slug: str | None, trigger_build: bool, apply_pricing: bool) -> None:
+def sync_actors(
+    *,
+    dry_run: bool,
+    only_slug: str | None,
+    trigger_build: bool,
+    apply_pricing: bool,
+    immediate_pricing: bool = False,
+    check_status: bool = False,
+) -> None:
     selected = [c for c in ACTOR_CATALOG if not only_slug or c['slug'] == only_slug]
     if not selected:
         raise ValueError(f'Unknown actor slug: {only_slug}')
@@ -389,22 +460,26 @@ def sync_actors(*, dry_run: bool, only_slug: str | None, trigger_build: bool, ap
             assert len(cfg['seo_description']) <= 160, f"seo_description too long ({len(cfg['seo_description'])})"
             assert len(cfg['description']) <= 300, f"description too long ({len(cfg['description'])})"
             ver = build_git_version_spec(cfg['slug'])
-            pricing = build_ppe_pricing_entry(cfg, is_already_public=False)
+            pricing = build_ppe_pricing_entry(cfg, is_already_public=False, immediate=True)
             assert 'apify-default-dataset-item' not in pricing['pricingPerEvent']['actorChargeEvents']
             assert pricing['isPPEPlatformUsagePaidByUser'] is False
             tiers = pricing['pricingPerEvent']['actorChargeEvents']['result-item']['eventTieredPricingUsd']
             assert set(tiers.keys()) == {'FREE', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'DIAMOND'}
             print(
-                f"  VALID {cfg['slug']:28s} | git={ver['gitRepoUrl']} | "
+                f"  VALID {cfg['slug']:32s} | git={ver['gitRepoUrl']} | "
                 f"start=${cfg['start_price_usd']:.3f} | "
                 f"FREE=${cfg['result_tiers_usd']['FREE']:.4f} -> GOLD+=${cfg['result_tiers_usd']['GOLD']:.4f}"
             )
         print(f'DRY-RUN PASSED: All {len(selected)} Actor manifests & 6-tier PPE payloads match Apify OpenAPI models!')
         return
 
-    token = os.getenv('APIFY_TOKEN', '').strip()
+    token = _load_apify_token()
     if not token:
-        print('ERROR: Set $env:APIFY_TOKEN = "apify_api_..." before running without --dry-run.', file=sys.stderr)
+        print(
+            'ERROR: Set $env:APIFY_TOKEN = "apify_api_..." (or add APIFY_TOKEN=... to .env) '
+            'before running without --dry-run.',
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     client = ApifyClient(token)
@@ -417,6 +492,31 @@ def sync_actors(*, dry_run: bool, only_slug: str | None, trigger_build: bool, ap
         (item['name'] if isinstance(item, dict) else item.name): (item['id'] if isinstance(item, dict) else item.id)
         for item in existing_items
     }
+
+    if check_status:
+        print(f'\n=== LIVE APIFY ACTOR STATUS ({username}) ===')
+        for cfg in selected:
+            slug = cfg['slug']
+            aid = existing_by_name.get(slug)
+            if not aid:
+                print(f'  {slug:34s} | NOT CREATED YET')
+                continue
+            raw = client.actor(aid).get()
+            ad = raw.model_dump(by_alias=True, mode='json') if hasattr(raw, 'model_dump') else dict(raw)
+            st = ad.get('stats') or {}
+            tb = (ad.get('taggedBuilds') or {}).get('latest') or {}
+            pis = ad.get('pricingInfos') or []
+            cur_p = pis[-1] if pis else {}
+            evs = (cur_p.get('pricingPerEvent') or {}).get('actorChargeEvents') or {}
+            sp = (evs.get('apify-actor-start') or {}).get('eventPriceUsd')
+            fp = (((evs.get('result-item') or {}).get('eventTieredPricingUsd') or {}).get('FREE') or {}).get('tieredEventPriceUsd')
+            synced_p = _pricing_matches_latest(pis, cfg)
+            print(
+                f"  {slug:34s} | pub={str(ad.get('isPublic')):5s} | build={tb.get('buildNumber','-'):6s} | "
+                f"runs={st.get('totalRuns',0):3d} users={st.get('totalUsers',0):3d} (30d={st.get('totalUsers30Days',0):2d}) | "
+                f"start=${sp} free=${fp} (synced={synced_p})"
+            )
+        return
 
     for cfg in selected:
         slug = cfg['slug']
@@ -459,15 +559,25 @@ def sync_actors(*, dry_run: bool, only_slug: str | None, trigger_build: bool, ap
                 p.model_dump(by_alias=True, exclude_none=True, mode='json') if hasattr(p, 'model_dump') else p
                 for p in raw_existing_pricing
             ]
-            new_entry = build_ppe_pricing_entry(cfg, is_already_public=is_public)
-            try:
-                client.actor(actor_id).update(pricing_infos=[*existing_pricing_dicts, new_entry])
-                print('  Applied 6-tier PPE pricing (FREE/BRONZE/SILVER/GOLD/PLATINUM/DIAMOND) with usage pass-through OFF.')
-            except Exception as exc:
-                print(
-                    f'  NOTE: Pricing update deferred ({exc}). '
-                    'Complete KYC under Development -> Insights -> Payouts, then re-run with --apply-pricing.'
-                )
+            if _pricing_matches_latest(existing_pricing_dicts, cfg):
+                print('  Pricing already up to date (skipping duplicate pricingInfos entry).')
+            else:
+                apply_now = immediate_pricing or _is_price_decrease_or_equal(existing_pricing_dicts, cfg)
+                new_entry = build_ppe_pricing_entry(cfg, is_already_public=is_public, immediate=apply_now)
+                try:
+                    client.actor(actor_id).update(pricing_infos=[*existing_pricing_dicts, new_entry])
+                    mode_lbl = 'IMMEDIATELY' if (apply_now or not is_public) else 'scheduled (+14 days)'
+                    print(
+                        f'  Applied 6-tier PPE pricing {mode_lbl}: '
+                        f'start=${cfg["start_price_usd"]:.3f}, '
+                        f'FREE=${cfg["result_tiers_usd"]["FREE"]*1000:.2f}/1k -> '
+                        f'GOLD+=${cfg["result_tiers_usd"]["GOLD"]*1000:.2f}/1k.'
+                    )
+                except Exception as exc:
+                    print(
+                        f'  NOTE: Pricing update deferred ({exc}). '
+                        'Complete KYC under Development -> Insights -> Payouts, then re-run with --apply-pricing.'
+                    )
 
         if trigger_build:
             print(f'  Triggering Apify Cloud build for "{slug}" (version 0.1)...')
@@ -484,12 +594,20 @@ def main() -> None:
     parser.add_argument('--only', type=str, default=None, help='Sync only a single Actor slug.')
     parser.add_argument('--build', action='store_true', help='Trigger and wait for Apify Cloud builds after syncing.')
     parser.add_argument('--apply-pricing', action='store_true', help='Apply 6-tier PPE pricingInfos via Apify API.')
+    parser.add_argument(
+        '--immediate-pricing',
+        action='store_true',
+        help='Activate pricingInfos immediately (allowed by Apify for price decreases or 0-paying-user Actors).',
+    )
+    parser.add_argument('--status', action='store_true', help='Print live Apify build, run, user & pricing status for all Actors.')
     args = parser.parse_args()
     sync_actors(
         dry_run=args.dry_run,
         only_slug=args.only,
         trigger_build=args.build,
         apply_pricing=args.apply_pricing,
+        immediate_pricing=args.immediate_pricing,
+        check_status=args.status,
     )
 
 
