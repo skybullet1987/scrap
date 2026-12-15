@@ -310,16 +310,35 @@ async def fetch_tx_dir(
             f'(upper(primary_vendor_name) like {like} or upper(rfo_description) like {like} '
             f'or upper(contract_number) like {like} or upper(contract_subtype) like {like})'
         )
-    url = build_socrata_url(TX_DIR_URL, {'$where': ' AND '.join(where_parts), '$order': order_by, '$limit': str(max(1, min(500, limit)))})
+    # TX DIR stores one row per brand/product line per contract_number (~10-20x rows per unique contract),
+    # so project only the 11 fields we need and fetch a wider window before deduplicating by contract_number.
+    raw_limit = min(5000, max(limit * 20, 500))
+    url = build_socrata_url(
+        TX_DIR_URL,
+        {
+            '$select': (
+                'contract_number,primary_vendor_name,contract_start,contract_termination_date,'
+                'contract_type,contract_subtype,rfo_description,rfo_number,'
+                'primary_vendor_hub_status,vendor_contact_email,contract_manager_email'
+            ),
+            '$where': ' AND '.join(where_parts),
+            '$order': order_by,
+            '$limit': str(raw_limit),
+        },
+    )
     resp = await client.get(url)
     resp.raise_for_status()
     rows = resp.json()
     out: list[dict[str, Any]] = []
+    seen_cnums: set[str] = set()
     for row in rows:
         cnum = clean_str(row.get('contract_number'))
         vendor = clean_str(row.get('primary_vendor_name'))
-        if not cnum or not vendor:
+        if not cnum or not vendor or cnum in seen_cnums:
             continue
+        seen_cnums.add(cnum)
+        if len(out) >= limit:
+            break
         start_d = parse_iso_date(row.get('contract_start'))
         end_d = parse_iso_date(row.get('contract_termination_date'))
         days_left = (date.fromisoformat(end_d) - today).days if end_d else None

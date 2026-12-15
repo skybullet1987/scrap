@@ -367,25 +367,43 @@ def code_block(content: str) -> str:
     return f'<div class="code-box"><button class="copy-btn" type="button">Copy</button><pre>{esc(content)}</pre></div>'
 
 
-def page_shell(*, title: str, desc: str, canonical: str, body: str, json_lds: list[dict[str, Any]], updated_iso: str, depth: int = 0) -> str:
+def page_shell(
+    *,
+    title: str,
+    desc: str,
+    canonical: str,
+    body: str,
+    json_lds: list[dict[str, Any]],
+    updated_iso: str,
+    depth: int = 0,
+    og_image: str | None = None,
+) -> str:
     prefix = '' if depth == 0 else '../' * depth
+    img_url = og_image or f'{SITE_BASE}/icons/na-building-permits-radar.png'
     ld_html = '\n  '.join(json_ld_tag(obj) for obj in json_lds)
     return f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(desc)}">
   <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
   <link rel="canonical" href="{esc(canonical)}">
+  <link rel="alternate" type="text/plain" title="LLMs Index" href="{SITE_BASE}/llms.txt">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="skybullet Open-Data APIs">
   <meta property="og:title" content="{esc(title)}">
   <meta property="og:description" content="{esc(desc)}">
   <meta property="og:url" content="{esc(canonical)}">
+  <meta property="og:image" content="{esc(img_url)}">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="{esc(title)}">
   <meta name="twitter:description" content="{esc(desc)}">
+  <meta name="twitter:image" content="{esc(img_url)}">
   <style>{CSS}</style>
   {ld_html}
 </head>
@@ -636,6 +654,7 @@ def main() -> None:
                 json_lds=json_lds,
                 updated_iso=today_iso,
                 depth=2,
+                og_image=f'{SITE_BASE}/icons/{slug}.png',
             ),
         )
         sitemap_urls.append((canonical, today_iso, '0.9'))
@@ -740,7 +759,12 @@ def main() -> None:
                 'isAccessibleForFree': True,
                 'dateModified': today_iso,
                 'creator': {'@type': 'Organization', 'name': dp['authority']},
-                'publisher': {'@type': 'Organization', 'name': 'skybullet', 'url': f'https://apify.com/{APIFY_USER}'},
+                'publisher': {
+                '@type': 'Organization',
+                'name': 'skybullet',
+                'url': f'https://apify.com/{APIFY_USER}',
+                'sameAs': [f'https://apify.com/{APIFY_USER}', GITHUB_BASE],
+            },
                 'distribution': [
                     {'@type': 'DataDownload', 'encodingFormat': 'text/csv', 'contentUrl': csv_url, 'name': f'{dp["slug"]} sample CSV'},
                 ],
@@ -773,6 +797,7 @@ def main() -> None:
                 json_lds=json_lds,
                 updated_iso=today_iso,
                 depth=2,
+                og_image=f'{SITE_BASE}/icons/{slug}.png',
             ),
         )
         sitemap_urls.append((canonical, today_iso, '0.7'))
@@ -874,7 +899,12 @@ def main() -> None:
             'description': 'Auto-refreshed catalog of 8 Pay-Per-Event Apify Actors & MCP servers wrapping official US and Canadian public registries.',
             'url': f'{SITE_BASE}/',
             'dateModified': today_iso,
-            'publisher': {'@type': 'Organization', 'name': 'skybullet', 'url': f'https://apify.com/{APIFY_USER}'},
+            'publisher': {
+                '@type': 'Organization',
+                'name': 'skybullet',
+                'url': f'https://apify.com/{APIFY_USER}',
+                'sameAs': [f'https://apify.com/{APIFY_USER}', GITHUB_BASE],
+            },
             'dataset': [
                 {'@type': 'Dataset', 'name': c['title'], 'description': c['seo_description'], 'url': f'{SITE_BASE}/actors/{c["slug"]}/'}
                 for c in catalog

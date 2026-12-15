@@ -307,12 +307,27 @@ def _make_record(
     )
 
 
-async def fetch_los_angeles(client: httpx.AsyncClient, *, min_val: int, query: str, since_date: str, limit: int, extracted_at: str) -> list[dict[str, Any]]:
+async def fetch_los_angeles(
+    client: httpx.AsyncClient,
+    *,
+    min_val: int,
+    query: str,
+    since_date: str,
+    limit: int,
+    extracted_at: str,
+    solar_ev_only: bool = False,
+) -> list[dict[str, Any]]:
     where = ['issue_date is not null']
     if min_val > 0:
         where.append(f'valuation is not null AND valuation::number >= {min_val}')
     if since_date:
         where.append(f"issue_date >= '{since_date}T00:00:00.000'")
+    if solar_ev_only:
+        where.append(
+            "(upper(solar) = 'Y' OR upper(ev) = 'Y' OR upper(work_desc) like '%SOLAR%' "
+            "OR upper(work_desc) like '%PHOTOVOLTAIC%' OR upper(work_desc) like '%EV CHARGER%' "
+            "OR upper(work_desc) like '%ELECTRIC VEHICLE%')"
+        )
     sq = sql_escape(query)
     if sq:
         like = f"'%{sq.upper()}%'"
@@ -817,7 +832,8 @@ async def main() -> None:
             async with httpx.AsyncClient(timeout=timeout, follow_redirects=True, headers={'User-Agent': USER_AGENT}) as client:
                 async def run_src(src: str) -> list[dict[str, Any]]:
                     try:
-                        return await dispatch[src](client, min_val=min_val, query=query, since_date=since_date, limit=fetch_n, extracted_at=extracted_at)
+                        extra_kw: dict[str, Any] = {'solar_ev_only': True} if (src == 'us_los_angeles' and wanted_tags == {'Solar / EV'}) else {}
+                        return await dispatch[src](client, min_val=min_val, query=query, since_date=since_date, limit=fetch_n, extracted_at=extracted_at, **extra_kw)
                     except Exception as exc:
                         Actor.log.warning(f'Metro "{src}" failed and was skipped: {exc}')
                         return []
