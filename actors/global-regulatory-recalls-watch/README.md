@@ -161,7 +161,7 @@ curl -X POST "https://api.apify.com/v2/acts/skybullet~global-regulatory-recalls-
 - **How are severity levels normalized across 7 agencies?** FDA and USDA `Class I` recalls (plus CPSC recalls citing death, fire, choking, burn, electrocution, or carbon monoxide hazards, and CFIA alerts citing Salmonella/Listeria/E. coli/botulinum/undeclared allergens/metal/glass) map to `CRITICAL_CLASS_I`; `Class II` maps to `HIGH_CLASS_II`; `Class III` maps to `MODERATE_CLASS_III`; advisories map to `SAFETY_ALERT`; RENA listings map to `DEBARMENT`.
 - **Does `ca_qc_rena` expose individual sole proprietors?** No. Entries with `NEQ` starting with `22` or matching `Nom_personne_physique`, along with individual shareholder/residence columns, are excluded so output contains corporate entities only.
 - **How much does a daily Class I alert workflow cost?** With `onlyNewSinceLastRun: true`, unchanged recalls and debarments are skipped for `$0`—only brand-new actions or status/severity changes trigger a `result-item` event.
-- **Where can I preview sample output?** Check [`examples/samples/regulatory-recalls-sample.csv`](https://github.com/skybullet1987/scrap/blob/main/examples/samples/regulatory-recalls-sample.csv).
+- **Where can I preview sample output?** Check the sample JSON above or run any of the [pre-configured Example Tasks on Apify Store](https://apify.com/skybullet/global-regulatory-recalls-watch/examples) to inspect and export live CSV, Excel, or JSON datasets directly in Apify Console.
 
 ## Compliance & Attribution
 
@@ -175,7 +175,7 @@ Raise `maxItems` (up to `5000`) and `maxItemsPerSource` (up to `500`) for backte
 - **500 recall, safety alert & debarment notices:** `~$1.41–$2.01` depending on plan tier (Gold+ → Free)
 - **2,000 multi-agency enforcement records:** `~$5.61–$8.01`
 
-> **Ready-to-import n8n template:** Import [`fda-cpsc-class1-recall-alerts.json`](https://github.com/skybullet1987/scrap/blob/main/examples/n8n/fda-cpsc-class1-recall-alerts.json) to monitor ongoing Class I recalls and debarments daily into Google Sheets and Slack.
+> **Ready-to-run automation:** Start from our [pre-configured Apify Example Tasks](https://apify.com/skybullet/global-regulatory-recalls-watch/examples) or connect the Apify REST API (`run-sync-get-dataset-items`) in **Apify Schedules, n8n, or Make** to monitor ongoing Class I recalls and debarments daily into Google Sheets and Slack.
 
 Common searches solved: *openFDA recalls API webhook*, *FDA Class I food drug device recall scraper*, *CPSC product safety recall JSON feed*, *USDA FSIS meat recall API*, *CFIA Canada food recall alerts RSS to JSON*, *Quebec RENA debarment KYB check*, *supply-chain risk MCP server*.
 

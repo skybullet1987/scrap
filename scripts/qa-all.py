@@ -75,6 +75,16 @@ def test_static_contracts() -> None:
         assert r'\$' not in readme, f'{rel}/README.md contains literal escaped \\$'
         assert 'mcp.apify.com' in readme, f'{rel}/README.md missing MCP connector setup block'
 
+        # Apify Store policy: Actor READMEs may only contain clickable links to apify.com pages
+        if d.parent.name == 'actors':
+            import re as _re
+
+            for _lnk in _re.findall(r'\[[^\]]+\]\(([^)]+)\)', readme):
+                assert _re.match(r'^https?://([a-z0-9-]+\.)?apify\.com(/|$)', _lnk, _re.I), (
+                    f'{rel}/README.md contains non-Apify markdown link: {_lnk}'
+                )
+            assert 'github.com' not in readme.lower(), f'{rel}/README.md must not link to github.com'
+
         input_props: dict[str, Any] = {}
         for fname in ('actor.json', 'input_schema.json', 'output_schema.json', 'dataset_schema.json'):
             p = d / '.actor' / fname

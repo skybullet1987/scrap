@@ -170,7 +170,7 @@ Increase `maxItems` and `maxItemsPerPortal` past the 25-record preview to sweep 
 - **500 municipal tenders across 55 portals:** `~$1.41–$2.01` depending on plan tier (Gold+ → Free)
 - **2,000 historical closed / awarded bids:** `~$5.61–$8.01`
 
-> **Ready-to-import n8n template:** Import [`ca-municipal-rfp-addendum-alerts.json`](https://github.com/skybullet1987/scrap/blob/main/examples/n8n/ca-municipal-rfp-addendum-alerts.json) to sweep all 55 portals every morning at 7 AM and route new RFPs and addendums straight into Google Sheets and Slack.
+> **Ready-to-run automation:** Start from our [pre-configured Apify Example Tasks](https://apify.com/skybullet/ca-municipal-bids-tenders/examples) or connect the Apify REST API (`run-sync-get-dataset-items`) in **Apify Schedules, n8n, or Make** to sweep all 55 portals every morning and route new RFPs and addendums straight into Google Sheets and Slack.
 
 Common searches solved: *bidsandtenders scraper*, *Canadian municipal RFP API*, *Ontario municipal tenders CSV*, *Buy Ontario procurement monitor*, *school board RFP aggregator Canada*, *automated tender addendum alerts n8n / Make*.
 

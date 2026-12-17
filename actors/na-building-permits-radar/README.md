@@ -169,7 +169,7 @@ curl -X POST "https://api.apify.com/v2/acts/skybullet~na-building-permits-radar/
 - **Which metros include contractor names and phone numbers?** Austin publishes both `contractorName` and `contractorPhone`; Seattle, Cincinnati, Toronto, Calgary, and Vancouver publish `contractorName` / builder / applicant fields whenever declared on the permit; Los Angeles and Montgomery County publish site-level permits (with LA adding native `solar` and `ev` booleans) ready to enrich in Clay or Apollo.
 - **Can I get live daily permit alerts without paying twice for the same project?** Yes. Enable `onlyNewSinceLastRun: true` and schedule daily in Apify Schedules, Make.com, or n8n—previously emitted permits with unchanged status and valuation are skipped for `$0`.
 - **Are there proxy fees or browser compute surcharges?** No. All 9 metros are fetched directly over official open-data APIs at `256 MB` RAM with `"Pay per event + usage"` turned off.
-- **Where can I preview a real CSV export?** Browse [`examples/samples/na-building-permits-sample.csv`](https://github.com/skybullet1987/scrap/blob/main/examples/samples/na-building-permits-sample.csv) for live normalized output.
+- **Where can I preview a real CSV export?** Run the default 25-item preview or open any city workflow under [Example Tasks on Apify Store](https://apify.com/skybullet/na-building-permits-radar/examples) to inspect and download live normalized CSV, Excel, or JSON output directly from Apify Console.
 
 ## Compliance & Attribution
 
@@ -183,7 +183,7 @@ Increase `maxItems` (up to `5000`) and `maxItemsPerSource` (up to `500`) beyond 
 - **1,000 building permit leads:** `~$2.81–$4.01`
 - **5,000 multi-metro construction permits:** `~$14.01–$20.01`
 
-> **Ready-to-import n8n template:** Import [`high-value-building-permits-to-slack-sheets.json`](https://github.com/skybullet1987/scrap/blob/main/examples/n8n/high-value-building-permits-to-slack-sheets.json) to append daily `$250k+` permits to Google Sheets and push instant Slack alerts on `$1M+` (`MEGA_1M_PLUS`) filings.
+> **Ready-to-run automation:** Start from our [pre-configured city Example Tasks on Apify Store](https://apify.com/skybullet/na-building-permits-radar/examples) or connect the Apify REST API (`run-sync-get-dataset-items`) in **Apify Schedules, n8n, Make, or Clay** to append daily `$250k+` permits to Google Sheets and push instant Slack alerts on `$1M+` (`MEGA_1M_PLUS`) filings.
 
 Common searches solved: *building permits API scraper*, *Los Angeles LADBS solar and EV permit data*, *Austin construction permits contractor phone CSV*, *Seattle SDCI building permits API*, *Toronto active building permits dataset*, *Calgary Edmonton Vancouver building permits leads*, *Clay Apify construction leads*.
 

@@ -173,7 +173,7 @@ curl -X POST "https://api.apify.com/v2/acts/skybullet~us-contractors-license-rad
 - **Which registries include surety bond and general liability insurance details?** Washington (`us_wa_lni` and `us_wa_bond_alerts`) includes `bondCompany`, `bondAmountUsd`, `bondExpirationDate`, `bondCancelDate`, and `bondImpairedOrCancelled` cross-linked live from L&I's bond registry. Oregon (`us_or_ccb`) includes both surety bond fields **and** `insuranceCompany`, `insuranceAmountUsd` (commonly `$500k–$2M`), and `insuranceExpirationDate`.
 - **How are newly licensed Oregon contractors sorted?** Records are filtered to bonded numeric CCB licences and sorted numerically descending (`license_number::number DESC`), surfacing the freshest registrations with complete bond and insurance details.
 - **How does delta mode avoid duplicate charges?** Enable `onlyNewSinceLastRun: true`—each record stores `normalizedStatus|expirationDate|bondImpairedOrCancelled` in `stateKey`, skipping unchanged firms for `$0` and re-emitting only when a contractor gets newly licensed, flips status, or has a bond cancelled/impaired.
-- **Can I export a real sample CSV before running a large batch?** Yes—see [`examples/samples/us-contractors-sample.csv`](https://github.com/skybullet1987/scrap/blob/main/examples/samples/us-contractors-sample.csv) in the repository.
+- **Can I export a real sample CSV before running a large batch?** Yes—run the default 25-item preview or pick any state workflow under [Example Tasks on Apify Store](https://apify.com/skybullet/us-contractors-license-radar/examples) and download CSV, Excel, or JSON directly from the Apify Console dataset tab.
 - **Are personal principal or owner names exported?** No. Individual principal / RMI / owner personal-name columns are intentionally omitted for cleaner B2B privacy compliance.
 
 ## Compliance & Source Coverage Notes
@@ -190,7 +190,7 @@ Raise `maxItems` (up to `5000`) and `maxItemsPerSource` (up to `1000`) for comme
 - **2,000 state-licensed trade contractors:** `~$7.01–$10.01`
 - **5,000 multi-state bonded contractor leads:** `~$17.51–$25.01`
 
-> **Ready-to-import n8n template:** Import [`us-contractor-bond-cancellation-alerts.json`](https://github.com/skybullet1987/scrap/blob/main/examples/n8n/us-contractor-bond-cancellation-alerts.json) to send daily Slack alerts whenever WA surety bonds are cancelled/impaired or WA/CT contractor licences are suspended.
+> **Ready-to-run automation:** Start from our [pre-configured state & bond Example Tasks on Apify Store](https://apify.com/skybullet/us-contractors-license-radar/examples) or connect the Apify REST API (`run-sync-get-dataset-items`) in **Apify Schedules, n8n, or Make** to send daily Slack alerts whenever WA surety bonds are cancelled/impaired or WA/CT contractor licences are suspended.
 
 Common searches solved: *Washington L&I contractor list CSV*, *WA L&I cancelled surety bond API*, *Oregon CCB active licensed contractors scraper*, *Oregon contractor general liability insurance expiration leads*, *Texas TDLR A/C HVAC and electrical contractor database*, *Connecticut home improvement contractor HIC lookup API*.
 

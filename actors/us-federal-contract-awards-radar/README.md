@@ -165,7 +165,7 @@ curl -X POST "https://api.apify.com/v2/acts/skybullet~us-federal-contract-awards
 - **Do I need a SAM.gov or USAspending API key?** No. USAspending.gov API v2, Texas DIR (`data.texas.gov`), and NY State Authorities (`data.ny.gov`) are queried directly with zero user API keys required.
 - **How does `expiring_recompetes` calculate countdown windows?** Every record with a valid period-of-performance end date computes `daysUntilExpiration` relative to today (UTC) and tags `recompeteWindow` as `<=90d`, `91-180d`, `181-365d`, or `>365d`.
 - **Why are Texas DIR rows skipped when `minAwardAmountUsd > 0`?** Cooperative IT contracts on Texas DIR do not publish fixed ceiling values in the open-data table. Keep `minAwardAmountUsd: 0` (or run `sources: ["us_tx_dir"]` separately) to capture DIR termination dates and contact emails.
-- **Can I inspect real output before running?** See [`examples/samples/us-federal-contracts-sample.csv`](https://github.com/skybullet1987/scrap/blob/main/examples/samples/us-federal-contracts-sample.csv).
+- **Can I inspect real output before running?** Check the sample JSON above or run any of the [pre-configured Example Tasks on Apify Store](https://apify.com/skybullet/us-federal-contract-awards-radar/examples) to preview and export live CSV, Excel, or JSON directly in Apify Console.
 
 ## Compliance & Attribution
 
@@ -180,7 +180,7 @@ Increase `maxItems` (up to `5000`) and `maxItemsPerSource` (up to `500`) for Gov
 - **2,000 targeted NAICS / set-aside awards:** `~$5.61–$8.01`
 - **5,000 multi-agency contract records:** `~$14.01–$20.01`
 
-> **Ready-to-import n8n template:** Import [`us-federal-expiring-recompetes-tracker.json`](https://github.com/skybullet1987/scrap/blob/main/examples/n8n/us-federal-expiring-recompetes-tracker.json) to send a weekly Google Sheets + Slack digest of federal IT (`NAICS 541512`) and Texas DIR contracts expiring within 180 days.
+> **Ready-to-run automation:** Start from our [pre-configured GovCon Example Tasks on Apify Store](https://apify.com/skybullet/us-federal-contract-awards-radar/examples) or connect the Apify REST API (`run-sync-get-dataset-items`) in **Apify Schedules, n8n, or Make** to send a weekly Google Sheets + Slack digest of federal IT (`NAICS 541512`) and Texas DIR contracts expiring within 180 days.
 
 Common searches solved: *USAspending scraper*, *expiring federal contracts recompete list*, *USAspending API v2 IDV GWAC export CSV*, *8(a) SDVOSB WOSB contract awards API*, *Texas DIR active IT contracts and vendor emails CSV*, *NY State Authority procurement contracts data*, *GovCon capture intelligence MCP*.
 
