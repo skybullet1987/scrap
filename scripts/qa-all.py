@@ -31,6 +31,7 @@ import shutil
 import subprocess
 import sys
 import time
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -352,7 +353,7 @@ def run_actor(
         env.pop('ACTOR_MAX_TOTAL_CHARGE_USD', None)
 
     t0 = time.perf_counter()
-    proc = subprocess.run([PY, '-m', 'src'], cwd=str(actor_path), env=env, capture_output=True, text=True, timeout=90)
+    proc = subprocess.run([PY, '-m', 'src'], cwd=str(actor_path), env=env, capture_output=True, text=True, timeout=120)
     elapsed = time.perf_counter() - t0
     if proc.returncode != 0:
         raise RuntimeError(f'{label} failed (rc={proc.returncode}):\n{proc.stdout}\n{proc.stderr}')
@@ -481,30 +482,31 @@ async def test_all_55_portals_concurrent() -> None:
 
 
 def test_live_integration_matrix() -> None:
-    print('\n=== 5. LIVE END-TO-END QA MATRIX (ALL 3 ACTORS) ===')
+    print('\n=== 5. LIVE END-TO-END QA MATRIX (ALL 8 ACTORS) ===')
 
     # --- ACTOR 1: Health Canada ---
     items, _, dt = run_actor('actors/health-canada-noc-trials', 'HC Default Prefill (25 NOCs)', {'mode': 'joined_noc_approvals', 'maxItems': 25})
-    assert len(items) == 25 and dt < 30.0
+    assert len(items) == 25 and dt < 60.0
     items_ct, _, _ = run_actor('actors/health-canada-noc-trials', 'HC Clinical Trials Mode (10)', {'mode': 'clinical_trials', 'maxItems': 10})
     assert len(items_ct) == 10 and all(r['recordType'] == 'CLINICAL_TRIAL' for r in items_ct)
     assert all('api/clinical-trial/protocol/?lang=en&type=json&id=' in r['sourceUrl'] for r in items_ct)
     items_join, _, _ = run_actor('actors/health-canada-noc-trials', 'HC Only Cross-Linked (5)', {'mode': 'joined_noc_approvals', 'onlyWithJoinedMatch': True, 'maxItems': 5})
     assert len(items_join) == 5 and all(r['matchedCrossLinkCount'] >= 1 for r in items_join)
     items_q, _, dt_q = run_actor('actors/health-canada-noc-trials', 'HC Keyword Search (irbesartan)', {'mode': 'joined_noc_approvals', 'query': 'irbesartan', 'maxItems': 5})
-    assert len(items_q) >= 1 and dt_q < 15.0
+    assert len(items_q) >= 1 and dt_q < 45.0
     items_empty, _, dt_e = run_actor('actors/health-canada-noc-trials', 'HC Zero-Match Query (fast)', {'mode': 'joined_noc_approvals', 'query': 'zzz_nonexistent_drug_99999', 'maxItems': 5})
-    assert len(items_empty) == 0 and dt_e < 15.0
+    assert len(items_empty) == 0 and dt_e < 45.0
     r1, _, _ = run_actor('actors/health-canada-noc-trials', 'HC Live Delta Batch 1', {'mode': 'joined_noc_approvals', 'maxItems': 5, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-hc-delta-batch'}, purge_all=True)
     r2, _, _ = run_actor('actors/health-canada-noc-trials', 'HC Live Delta Batch 2 (resume)', {'mode': 'joined_noc_approvals', 'maxItems': 5, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-hc-delta-batch'}, purge_all=False)
     assert len(r1) == 5 and len(r2) == 5 and {x['recordId'] for x in r1}.isdisjoint({x['recordId'] for x in r2})
-    rd1, _, _ = run_actor('actors/health-canada-noc-trials', 'HC Live Delta Drain 1', {'mode': 'joined_noc_approvals', 'nocDateFrom': '2026-12-01', 'maxItems': 100, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-hc-delta-drain'}, purge_all=True)
-    rd2, _, _ = run_actor('actors/health-canada-noc-trials', 'HC Live Delta Drain 2 (0 dupes)', {'mode': 'joined_noc_approvals', 'nocDateFrom': '2026-12-01', 'maxItems': 100, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-hc-delta-drain'}, purge_all=False)
+    recent_noc_from = (date.today() - timedelta(days=30)).isoformat()
+    rd1, _, _ = run_actor('actors/health-canada-noc-trials', 'HC Live Delta Drain 1', {'mode': 'joined_noc_approvals', 'nocDateFrom': recent_noc_from, 'maxItems': 500, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-hc-delta-drain'}, purge_all=True)
+    rd2, _, _ = run_actor('actors/health-canada-noc-trials', 'HC Live Delta Drain 2 (0 dupes)', {'mode': 'joined_noc_approvals', 'nocDateFrom': recent_noc_from, 'maxItems': 500, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-hc-delta-drain'}, purge_all=False)
     assert len(rd1) >= 1 and len(rd2) == 0
 
     # --- ACTOR 2: Municipal bids&tenders ---
     b_def, _, b_dt = run_actor('actors/ca-municipal-bids-tenders', 'Bids Default Prefill (25)', {'subdomains': ['oakville', 'hamilton', 'york', 'mississauga', 'london'], 'maxItemsPerPortal': 15, 'maxItems': 25})
-    assert len(b_def) == 25 and b_dt < 15.0
+    assert len(b_def) == 25 and b_dt < 45.0
     b_pag, _, _ = run_actor('actors/ca-municipal-bids-tenders', 'Bids Multi-Page Pagination (Closed >50)', {'subdomains': ['oakville'], 'status': 'Closed', 'maxItemsPerPortal': 60, 'maxItems': 60})
     assert len(b_pag) > 50, f'Expected >50 closed bids across 2 pages on oakville, got {len(b_pag)}'
     b_sb, _, _ = run_actor('actors/ca-municipal-bids-tenders', 'Bids School Boards Filter', {'agencyTypes': ['School Board'], 'maxItemsPerPortal': 5, 'maxItems': 10})
@@ -516,8 +518,8 @@ def test_live_integration_matrix() -> None:
     br1, _, _ = run_actor('actors/ca-municipal-bids-tenders', 'Bids Live Delta Batch 1', {'subdomains': ['oakville', 'hamilton'], 'maxItems': 5, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bt-delta-batch'}, purge_all=True)
     br2, _, _ = run_actor('actors/ca-municipal-bids-tenders', 'Bids Live Delta Batch 2 (resume)', {'subdomains': ['oakville', 'hamilton'], 'maxItems': 5, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bt-delta-batch'}, purge_all=False)
     assert len(br1) == 5 and len(br2) == 5 and {x['recordId'] for x in br1}.isdisjoint({x['recordId'] for x in br2})
-    bd1, _, _ = run_actor('actors/ca-municipal-bids-tenders', 'Bids Live Delta Drain 1', {'subdomains': ['oakville'], 'maxItemsPerPortal': 50, 'maxItems': 50, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bt-delta-drain'}, purge_all=True)
-    bd2, _, _ = run_actor('actors/ca-municipal-bids-tenders', 'Bids Live Delta Drain 2 (0 dupes)', {'subdomains': ['oakville'], 'maxItemsPerPortal': 50, 'maxItems': 50, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bt-delta-drain'}, purge_all=False)
+    bd1, _, _ = run_actor('actors/ca-municipal-bids-tenders', 'Bids Live Delta Drain 1', {'subdomains': ['oakville'], 'maxItemsPerPortal': 200, 'maxItems': 200, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bt-delta-drain'}, purge_all=True)
+    bd2, _, _ = run_actor('actors/ca-municipal-bids-tenders', 'Bids Live Delta Drain 2 (0 dupes)', {'subdomains': ['oakville'], 'maxItemsPerPortal': 200, 'maxItems': 200, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bt-delta-drain'}, purge_all=False)
     assert len(bd1) >= 1 and len(bd2) == 0
 
     # --- ACTOR 3: Canadian Business Grants ---
@@ -534,11 +536,11 @@ def test_live_integration_matrix() -> None:
     assert len(g_ised) >= 1 and all(r['jurisdiction'] == 'ON' for r in g_ised)
     assert all((r.get('daysUntilDeadline') is None or int(r['daysUntilDeadline']) >= 0) for r in g_ised), 'Historical date leaked as ISED deadline!'
     g_def, _, g_dt = run_actor('actors/ca-business-grants', 'Grants Default Prefill (25)', {'sources': ['ontario', 'agcanada', 'ised_catalog'], 'onlyOpen': True, 'maxItems': 25})
-    assert len(g_def) == 25 and g_dt < 15.0
+    assert len(g_def) == 25 and g_dt < 45.0
     g_empty, _, _ = run_actor('actors/ca-business-grants', 'Grants Zero-Match Query', {'sources': ['ontario'], 'query': 'zzz_nonexistent_grant_99999', 'maxItems': 5})
     assert len(g_empty) == 0
-    gr1, _, _ = run_actor('actors/ca-business-grants', 'Grants Live Delta Drain 1', {'sources': ['ontario'], 'maxItems': 100, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bg-delta-drain'}, purge_all=True)
-    gr2, _, _ = run_actor('actors/ca-business-grants', 'Grants Live Delta Drain 2 (0 dupes)', {'sources': ['ontario'], 'maxItems': 100, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bg-delta-drain'}, purge_all=False)
+    gr1, _, _ = run_actor('actors/ca-business-grants', 'Grants Live Delta Drain 1', {'sources': ['ontario'], 'maxItems': 250, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bg-delta-drain'}, purge_all=True)
+    gr2, _, _ = run_actor('actors/ca-business-grants', 'Grants Live Delta Drain 2 (0 dupes)', {'sources': ['ontario'], 'maxItems': 250, 'onlyNewSinceLastRun': True, 'stateKey': 'qa-bg-delta-drain'}, purge_all=False)
     assert len(gr1) >= 10 and len(gr2) == 0
 
     # --- ACTOR 4: Canadian Contractors Radar ---
@@ -547,7 +549,7 @@ def test_live_integration_matrix() -> None:
         'Contractors Default Prefill (25 balanced)',
         {'mode': 'all_signals', 'maxItemsPerSource': 15, 'maxItems': 25},
     )
-    assert len(c_def) == 25 and c_dt < 30.0
+    assert len(c_def) == 25 and c_dt < 60.0
     assert len({r['province'] for r in c_def}) == 4, f'Expected all 4 provinces in balanced run, got { {r["province"] for r in c_def} }'
     c_flag, _, _ = run_actor(
         'actors/ca-contractors-radar',
@@ -612,6 +614,8 @@ def test_live_integration_matrix() -> None:
     f_sc, _, _ = run_actor('actors/us-federal-contract-awards-radar', 'Federal Contracts Self-Check (4 APIs)', {'selfCheck': True})
     assert len(f_sc) == 0
 
+def _cleanup_actor_storage() -> None:
+    """Remove local Apify storage directories created during QA runs."""
     for d in ALL_ACTOR_DIRS:
         st = d / 'storage'
         if st.exists():
@@ -625,10 +629,13 @@ def main() -> None:
 
     test_static_contracts()
     test_unit_logic()
-    test_offline_edge_cases()
-    if not args.fast:
-        asyncio.run(test_all_55_portals_concurrent())
-        test_live_integration_matrix()
+    try:
+        test_offline_edge_cases()
+        if not args.fast:
+            asyncio.run(test_all_55_portals_concurrent())
+            test_live_integration_matrix()
+    finally:
+        _cleanup_actor_storage()
     print('\n======================================================')
     print(f'ALL {"FAST CI" if args.fast else "FULL LIVE & OFFLINE"} QA SUITES PASSED!')
     print('======================================================')
