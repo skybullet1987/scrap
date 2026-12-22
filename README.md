@@ -1,5 +1,10 @@
 # North American & Regulatory Public-Data APIs for Apify, n8n, Clay & AI Agents (MCP)
 
+[![QA & Schema CI](https://github.com/skybullet1987/scrap/actions/workflows/qa.yml/badge.svg)](https://github.com/skybullet1987/scrap/actions/workflows/qa.yml)
+[![Live Open-Data Health](https://github.com/skybullet1987/scrap/actions/workflows/live-health.yml/badge.svg)](https://github.com/skybullet1987/scrap/actions/workflows/live-health.yml)
+[![Apify Store — 8 Actors](https://img.shields.io/badge/Apify%20Store-8%20Live%20Actors-00B16A?style=flat)](https://apify.com/skybullet)
+[![Live Dataset Catalog](https://img.shields.io/badge/Live%20Catalog-GitHub%20Pages-0969DA?style=flat)](https://skybullet1987.github.io/scrap/)
+
 Eight lightweight (`256 MB`–`512 MB` RAM), pure-HTTP, **zero-API-key**, **Pay-Per-Event (PPE)** Python Actors pulling live B2B trigger data directly from official US, Canadian, and municipal open-data registries — with **1:1 billing parity**, **scheduled delta alerts** (`$0` on unchanged rows), **PIPEDA-safe business-email scrubbing**, and instant **MCP server** support (`mcp.apify.com`).
 
 > **Live Auto-Updated Dataset Catalog & Previews:** [skybullet1987.github.io/scrap](https://skybullet1987.github.io/scrap/) · [`llms.txt`](https://skybullet1987.github.io/scrap/llms.txt) · [`sitemap.xml`](https://skybullet1987.github.io/scrap/sitemap.xml) *(refreshed automatically every Mon & Thu via GitHub Actions)*
@@ -54,6 +59,7 @@ Five zero-dependency n8n workflows using built-in nodes (`Schedule Trigger`, `HT
 .
 ├── .github/workflows/qa.yml            # CI: static contracts, unit/edge-case QA, pricing dry-run & Apify CLI schema validation
 ├── .github/workflows/live-health.yml   # Scheduled Mon/Thu 08:00 UTC live open-data QA across all 8 Actors (emails on failure only)
+├── .github/workflows/pages-seo.yml     # GitHub Pages SEO dataset catalog build, deployment & IndexNow submission
 ├── actors/                             # 8 standalone Python 3.12 async HTTP PPE Actors (256-512 MB RAM)
 │   ├── health-canada-noc-trials/
 │   ├── ca-municipal-bids-tenders/
@@ -68,10 +74,13 @@ Five zero-dependency n8n workflows using built-in nodes (`Schedule Trigger`, `HT
 │   ├── n8n/                            # 5 ready-to-import n8n delta-alert workflow JSON blueprints
 │   └── samples/                        # Fresh sanitized 25-row sample CSV exports from live open-data APIs
 ├── scripts/
-│   ├── new-actor.ps1                   # Scaffolds a new Actor from templates/python-ppe-master
-│   ├── sync-apify-actors.py            # Apify create/update, Cloud build & 6-tier PPE pricing sync (FREE..DIAMOND)
+│   ├── build-site.py                   # Generates static GitHub Pages SEO dataset catalog, sitemap.xml & llms.txt
 │   ├── deploy-actor.ps1                # Safe single-Actor idempotent deploy + cloud smoke test helper
+│   ├── new-actor.ps1                   # Scaffolds a new Actor from templates/python-ppe-master
+│   ├── publish-apify-tasks.py          # Creates & publishes 25 SEO-targeted Public Actor Tasks on Apify Store
 │   ├── qa-all.py                       # Static, unit, malformed-input & live end-to-end QA suite
+│   ├── refresh-samples.py              # Refreshes sanitized 25-row sample CSVs across all 8 Actors
+│   ├── sync-apify-actors.py            # Apify create/update, Cloud build & 6-tier PPE pricing sync (FREE..DIAMOND)
 │   └── test-ppe.ps1                    # Local $0 4-gate PPE billing verification script
 └── templates/python-ppe-master/        # Reusable Python 3.12 HTTP PPE master template (Apify SDK v4.3+)
 ```
