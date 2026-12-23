@@ -1,0 +1,80 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/mcp.json",
+  "name": "skybullet-open-data",
+  "title": "skybullet North American & Regulatory Open-Data MCP Servers",
+  "description": "Eight zero-API-key, Pay-Per-Event Apify Actors exposed over MCP for US & Canada building permits, licensed/bonded contractors, surety bond cancellations, USAspending federal awards & recompetes, openFDA/CPSC/USDA/CFIA recalls, Quebec RENA debarments, Health Canada NOC/clinical trials, municipal bidsandtenders RFPs, and Canadian business grants.",
+  "version": "1.0.0",
+  "publisher": {
+    "name": "skybullet",
+    "url": "https://apify.com/skybullet",
+    "github": "https://github.com/skybullet1987/scrap"
+  },
+  "documentation": "https://skybullet1987.github.io/scrap/",
+  "guides": "https://skybullet1987.github.io/scrap/guides/mcp-server-claude-cursor/",
+  "llmsTxt": "https://skybullet1987.github.io/scrap/llms.txt",
+  "rssFeed": "https://skybullet1987.github.io/scrap/feed.xml",
+  "mcpServers": {
+    "skybullet-open-data": {
+      "transport": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet/health-canada-noc-trials,skybullet/ca-municipal-bids-tenders,skybullet/ca-business-grants,skybullet/ca-contractors-radar,skybullet/na-building-permits-radar,skybullet/us-contractors-license-radar,skybullet/global-regulatory-recalls-watch,skybullet/us-federal-contract-awards-radar"
+    }
+  },
+  "tools": [
+    {
+      "id": "skybullet/health-canada-noc-trials",
+      "name": "Health Canada NOC & Clinical Trials Scraper (DIN API)",
+      "region": "Canada",
+      "mcpUrl": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet/health-canada-noc-trials",
+      "storeUrl": "https://apify.com/skybullet/health-canada-noc-trials"
+    },
+    {
+      "id": "skybullet/ca-municipal-bids-tenders",
+      "name": "bids&tenders Canadian Municipal RFP Scraper (55+)",
+      "region": "Canada",
+      "mcpUrl": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet/ca-municipal-bids-tenders",
+      "storeUrl": "https://apify.com/skybullet/ca-municipal-bids-tenders"
+    },
+    {
+      "id": "skybullet/ca-business-grants",
+      "name": "Canadian Business Grants & Subsidies Scraper (1,600+)",
+      "region": "Canada",
+      "mcpUrl": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet/ca-business-grants",
+      "storeUrl": "https://apify.com/skybullet/ca-business-grants"
+    },
+    {
+      "id": "skybullet/ca-contractors-radar",
+      "name": "Canadian Contractors Scraper (RBQ, RENA, Toronto, BC)",
+      "region": "Canada",
+      "mcpUrl": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet/ca-contractors-radar",
+      "storeUrl": "https://apify.com/skybullet/ca-contractors-radar"
+    },
+    {
+      "id": "skybullet/na-building-permits-radar",
+      "name": "US & Canada Building Permits Scraper & API (9 Metros)",
+      "region": "US + Canada",
+      "mcpUrl": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet/na-building-permits-radar",
+      "storeUrl": "https://apify.com/skybullet/na-building-permits-radar"
+    },
+    {
+      "id": "skybullet/us-contractors-license-radar",
+      "name": "US Licensed Contractors Scraper (WA L&I, OR CCB, TX, CT)",
+      "region": "United States",
+      "mcpUrl": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet/us-contractors-license-radar",
+      "storeUrl": "https://apify.com/skybullet/us-contractors-license-radar"
+    },
+    {
+      "id": "skybullet/global-regulatory-recalls-watch",
+      "name": "FDA, CPSC, USDA & CFIA Recalls Scraper & API",
+      "region": "US + Canada",
+      "mcpUrl": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet/global-regulatory-recalls-watch",
+      "storeUrl": "https://apify.com/skybullet/global-regulatory-recalls-watch"
+    },
+    {
+      "id": "skybullet/us-federal-contract-awards-radar",
+      "name": "USAspending Federal Contracts & Recompetes Scraper",
+      "region": "United States",
+      "mcpUrl": "https://mcp.apify.com/?tools=fetch-actor-details,skybullet/us-federal-contract-awards-radar",
+      "storeUrl": "https://apify.com/skybullet/us-federal-contract-awards-radar"
+    }
+  ]
+}

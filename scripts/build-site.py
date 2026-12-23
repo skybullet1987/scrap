@@ -19,6 +19,7 @@ import html
 import json
 import shutil
 from datetime import UTC, datetime
+from email.utils import format_datetime
 from pathlib import Path
 from typing import Any
 
@@ -35,7 +36,7 @@ ACTOR_META: dict[str, dict[str, Any]] = {
         'region': 'Canada',
         'badge': 'Pharma & Biotech',
         'sample': 'health-canada-noc-trials-sample.csv',
-        'n8n': None,
+        'n8n': 'health-canada-noc-approval-alerts.json',
         'license_url': 'https://open.canada.ca/en/open-government-licence-canada',
         'license_name': 'Open Government Licence – Canada',
         'preview_cols': ['title', 'status', 'organization', 'approvalCategory', 'dins', 'matchedCrossLinkCount', 'nocDate', 'sourceUrl'],
@@ -69,7 +70,7 @@ ACTOR_META: dict[str, dict[str, Any]] = {
         'region': 'Canada',
         'badge': 'Grants & Tax Credits',
         'sample': 'ca-business-grants-sample.csv',
-        'n8n': None,
+        'n8n': 'ca-business-grants-closing-alerts.json',
         'license_url': 'https://open.canada.ca/en/open-government-licence-canada',
         'license_name': 'Open Government Licence – Canada & Ontario',
         'preview_cols': ['title', 'jurisdiction', 'status', 'fundingType', 'fundingCapSummary', 'deadlineDate', 'organization', 'sourceUrl'],
@@ -86,7 +87,7 @@ ACTOR_META: dict[str, dict[str, Any]] = {
         'region': 'Canada',
         'badge': 'Contractors & Bonds',
         'sample': 'ca-contractors-sample.csv',
-        'n8n': None,
+        'n8n': 'ca-contractors-rbq-rena-alerts.json',
         'license_url': 'https://creativecommons.org/licenses/by/4.0/',
         'license_name': 'CC BY 4.0 (Données Québec) & Canadian Municipal Open Government Licences',
         'preview_cols': ['companyName', 'province', 'city', 'signalType', 'normalizedStatus', 'tradeCategory', 'suretyBondAmountCad', 'eventDate', 'sourceUrl'],
@@ -392,6 +393,7 @@ def page_shell(
   <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
   <link rel="canonical" href="{esc(canonical)}">
   <link rel="alternate" type="text/plain" title="LLMs Index" href="{SITE_BASE}/llms.txt">
+  <link rel="alternate" type="application/rss+xml" title="skybullet Open-Data APIs RSS" href="{SITE_BASE}/feed.xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="skybullet Open-Data APIs">
   <meta property="og:title" content="{esc(title)}">
@@ -415,6 +417,7 @@ def page_shell(
         <a href="{prefix}index.html#actors">8 Apify Actors</a>
         <a href="{prefix}index.html#datasets">26 Registry Feeds</a>
         <a href="{prefix}index.html#n8n">n8n Templates</a>
+        <a href="{prefix}index.html#guides">Guides</a>
         <a href="{prefix}llms.txt">llms.txt</a>
         <a href="https://apify.com/{APIFY_USER}" target="_blank" rel="noopener">Apify Store ↗</a>
         <a href="{GITHUB_BASE}" target="_blank" rel="noopener">GitHub ↗</a>
@@ -423,7 +426,7 @@ def page_shell(
     {body}
     <footer>
       <span>Official US &amp; Canadian public open-data wrappers by <a href="https://apify.com/{APIFY_USER}">skybullet</a>. Updated {esc(updated_iso)}.</span>
-      <span><a href="{prefix}sitemap.xml">sitemap.xml</a> · <a href="{prefix}robots.txt">robots.txt</a> · <a href="{prefix}llms.txt">llms.txt</a> · <a href="{prefix}llms-full.txt">llms-full.txt</a></span>
+      <span><a href="{prefix}sitemap.xml">sitemap.xml</a> · <a href="{prefix}feed.xml">feed.xml</a> · <a href="{prefix}mcp.json">mcp.json</a> · <a href="{prefix}robots.txt">robots.txt</a> · <a href="{prefix}llms.txt">llms.txt</a> · <a href="{prefix}llms-full.txt">llms-full.txt</a></span>
     </footer>
   </div>
   {COPY_JS}
@@ -451,10 +454,13 @@ def main() -> None:
         shutil.rmtree(SITE_DIR)
     SITE_DIR.mkdir(parents=True)
 
-    # Copy static icons, live sample CSVs, and n8n workflow JSONs
+    # Copy static icons, live sample CSVs, n8n workflow JSONs, and MCP discovery manifest
     shutil.copytree(ROOT / 'assets' / 'icons', SITE_DIR / 'icons')
     shutil.copytree(ROOT / 'examples' / 'samples', SITE_DIR / 'samples')
     shutil.copytree(ROOT / 'examples' / 'n8n', SITE_DIR / 'n8n')
+    shutil.copy2(ROOT / 'mcp.json', SITE_DIR / 'mcp.json')
+    (SITE_DIR / '.well-known').mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ROOT / 'mcp.json', SITE_DIR / '.well-known' / 'mcp.json')
     write_text(SITE_DIR / '.nojekyll', '')
 
     loaded_csvs: dict[str, tuple[list[str], list[dict[str, str]]]] = {}
@@ -838,7 +844,7 @@ def main() -> None:
         f'<strong>{esc(dp["h1"])}</strong><small>{esc(dp["authority"])}</small></a>'
         for dp in DATASET_PAGES
     )
-    all_mcp_tools = ','.join([f'fetch-actor-details', *(f'{APIFY_USER}/{c["slug"]}' for c in catalog)])
+    all_mcp_tools = ','.join(['fetch-actor-details', *(f'{APIFY_USER}/{c["slug"]}' for c in catalog)])
     all_mcp_json = json.dumps({'mcpServers': {'skybullet-open-data': {'url': f'https://mcp.apify.com/?tools={all_mcp_tools}'}}}, indent=2)
 
     n8n_items = [
@@ -847,10 +853,215 @@ def main() -> None:
         ('us-federal-expiring-recompetes-tracker.json', 'Weekly US Federal Expiring Recompetes (180d, NAICS 541512) → Sheets & Slack'),
         ('fda-cpsc-class1-recall-alerts.json', 'Daily FDA Class I & CPSC Fire/Safety Recalls → Sheets & Slack'),
         ('ca-municipal-rfp-addendum-alerts.json', 'Daily Canadian Municipal RFPs & Addendums (55 Portals) → Sheets & Slack'),
+        ('health-canada-noc-approval-alerts.json', 'Daily Health Canada NOC Drug Approvals & CTDB Matches → Sheets & Slack'),
+        ('ca-business-grants-closing-alerts.json', 'Weekly Canadian Business Grants Closing in 14 Days → Sheets & Slack'),
+        ('ca-contractors-rbq-rena-alerts.json', 'Daily Quebec RBQ, RENA Debarments & Toronto Contractor Alerts → Sheets & Slack'),
     ]
     n8n_html = ''.join(
         f'<a class="pill" href="n8n/{esc(f)}" download><strong>{esc(label)}</strong><small>Zero-dependency built-in n8n nodes · delta mode enabled</small></a>'
         for f, label in n8n_items
+    )
+
+    # 2b. Build 4 integration & workflow guide pages
+    all_actor_links_html = ''.join(
+        f'<a class="pill" href="../../actors/{esc(c["slug"])}/"><strong>{esc(c["title"])}</strong>'
+        f'<small>{esc(ACTOR_META[c["slug"]]["region"])} · ${c["result_tiers_usd"]["FREE"]*1000:.2f}→${c["result_tiers_usd"]["GOLD"]*1000:.2f}/1k</small></a>'
+        for c in catalog
+    )
+    guide_n8n_links_html = ''.join(
+        f'<a class="pill" href="../../n8n/{esc(f)}" download><strong>{esc(label)}</strong><small>Download n8n JSON blueprint</small></a>'
+        for f, label in n8n_items
+    )
+    clay_curl = (
+        f'curl -X POST "https://api.apify.com/v2/acts/{APIFY_USER}~na-building-permits-radar/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \\\n'
+        '  -H "Content-Type: application/json" \\\n'
+        '  -d \'{"sources": ["us_austin", "us_los_angeles"], "minValuation": 100000, "maxItems": 100, "onlyNewSinceLastRun": true}\''
+    )
+    delta_json = json.dumps(
+        {
+            'sources': ['us_wa_bond_alerts'],
+            'mode': 'flagged_enforcement',
+            'maxItems': 100,
+            'onlyNewSinceLastRun': True,
+            'stateKey': 'prod-wa-bond-alerts-daily',
+        },
+        indent=2,
+    )
+    guide_pages: list[dict[str, Any]] = [
+        {
+            'slug': 'mcp-server-claude-cursor',
+            'title': 'Connect US & Canada Open-Data Scrapers to Claude, Cursor & Windsurf via Apify MCP',
+            'seo_title': 'Apify MCP Setup Guide — Claude, Cursor & Windsurf',
+            'desc': 'Connect all 8 zero-API-key skybullet public-data Actors (permits, contractors, surety bonds, USAspending recompetes, recalls, RFPs & grants) to Claude, Cursor, and Windsurf using mcp.apify.com.',
+            'badge': 'MCP & AI Agents',
+            'body_html': (
+                f'<section><h2>1. Drop-In Combined <code>.mcp.json</code> (All 8 Actors)</h2>'
+                f'<p class="sub">Paste into Claude Desktop, Cursor (<code>.cursor/mcp.json</code>), or Windsurf to query official US &amp; Canadian registries mid-conversation. Discovery manifest: <a href="../../.well-known/mcp.json"><code>/.well-known/mcp.json</code></a>.</p>'
+                f'{code_block(all_mcp_json)}</section>'
+                '<section><h2>2. Example Agent Prompts</h2>'
+                '<div class="pill-grid">'
+                '<div class="pill"><strong>Solar &amp; EV Building Permits</strong><small>"Pull 20 recent Los Angeles LADBS solar or EV permits over $75k and summarize addresses and valuations."</small></div>'
+                '<div class="pill"><strong>Bond Cancellation Outreach</strong><small>"Check WA L&amp;I cancelled surety bonds and Oregon CCB bonded contractors expiring within 60 days."</small></div>'
+                '<div class="pill"><strong>Federal Capture Research</strong><small>"Find USAspending NAICS 541512 IT contracts over $250k expiring in the next 180 days."</small></div>'
+                '<div class="pill"><strong>Supplier Recall Screening</strong><small>"Search openFDA, USDA FSIS, and CFIA Canada recalls for any ongoing Class I alerts this week."</small></div>'
+                '</div></section>'
+            ),
+            'faqs': [
+                ('Do I need individual government API keys for MCP?', 'No. Every Actor queries official US and Canadian open-data endpoints with zero third-party keys — only your Apify MCP authorization is needed.'),
+                ('Can I load just one Actor instead of all eight?', 'Yes. Each Actor page lists its single-tool mcp.apify.com URL containing only fetch-actor-details and that specific Actor ID.'),
+            ],
+        },
+        {
+            'slug': 'n8n-public-data-alerts',
+            'title': '8 Zero-Dependency n8n Delta-Alert Blueprints for Public Registries',
+            'seo_title': '8 Free n8n Public-Data Alert Blueprints (Delta Mode)',
+            'desc': 'Download 8 ready-to-import n8n workflow JSONs covering building permits, contractor bonds, USAspending recompetes, FDA/CPSC recalls, bids&tenders RFPs, Health Canada NOCs, grants & RBQ/RENA.',
+            'badge': 'n8n Automation',
+            'body_html': (
+                f'<section><h2>Download All 8 Blueprints</h2>'
+                f'<p class="sub">Built with native n8n nodes (<code>Schedule Trigger</code>, <code>HTTP Request</code>, <code>Google Sheets</code>) — no community node install required. Every template sets <code>onlyNewSinceLastRun: true</code>.</p>'
+                f'<div class="pill-grid">{guide_n8n_links_html}</div></section>'
+                '<section><h2>2-Minute Import Checklist</h2>'
+                '<ol style="color:var(--muted);padding-left:20px">'
+                '<li>In n8n, open <strong>Workflows → Import from File</strong> and select any JSON blueprint above.</li>'
+                '<li>Replace <code>YOUR_APIFY_TOKEN</code> in the HTTP Request Authorization header.</li>'
+                '<li>Add your Google Sheet ID and Slack Incoming Webhook URL, run <strong>Test workflow</strong>, then toggle <strong>Active</strong>.</li>'
+                '</ol></section>'
+            ),
+            'faqs': [
+                ('Do these n8n templates bill when no new records appear?', 'No. With onlyNewSinceLastRun enabled, unchanged records are skipped with zero result-item charges — only the $0.005 run-start event fires.'),
+                ('Can I switch any schedule from daily to hourly or weekly?', 'Yes. Edit the Schedule Trigger node interval in n8n without changing the Apify payload or stateKey.'),
+            ],
+        },
+        {
+            'slug': 'clay-lead-enrichment',
+            'title': 'Enrich Clay.com Tables with Building Permits, Contractor Phones & Surety Bonds',
+            'seo_title': 'Clay.com Lead Enrichment Guide — Permits & Contractors API',
+            'desc': 'Use Clay HTTP API columns to stream Austin contractor phone numbers, LA solar/EV building permits, WA cancelled surety bonds, and OR CCB bonded/GL-insured contractors straight from Apify.',
+            'badge': 'Clay & GTM Engineering',
+            'body_html': (
+                f'<section><h2>Direct Clay HTTP API Request</h2>'
+                f'<p class="sub">Configure a Clay <strong>HTTP API</strong> action with <code>POST</code> to any Actor&rsquo;s <code>run-sync-get-dataset-items</code> endpoint to return clean JSON rows ready for waterfall enrichment.</p>'
+                f'{code_block(clay_curl)}</section>'
+                '<section><h2>Highest-Converting B2B Trigger Tables</h2>'
+                '<div class="pill-grid">'
+                '<div class="pill"><strong>Austin Contractor Phones</strong><small>na-building-permits-radar · Pull contractorName &amp; contractorPhone on new $100k+ permits.</small></div>'
+                '<div class="pill"><strong>WA Surety Bond Alerts</strong><small>us-contractors-license-radar · Target contractors immediately after bond cancellation or impairment.</small></div>'
+                '<div class="pill"><strong>Oregon CCB Bond + GL</strong><small>us-contractors-license-radar · Pre-qualify trades carrying verified $1M+ GL insurance policies.</small></div>'
+                '<div class="pill"><strong>Texas DIR IT Contacts</strong><small>us-federal-contract-awards-radar · Extract vendor &amp; agency emails on active IT cooperative contracts.</small></div>'
+                '</div></section>'
+            ),
+            'faqs': [
+                ('Does Clay need a proxy or scraper token besides Apify?', 'No. Pass only your Apify API token via query parameter or Bearer header; all government open-data endpoints are queried directly with zero proxy surcharges.'),
+                ('Are consumer emails scrubbed before CRM import?', 'Yes. Personal webmail domains (gmail, yahoo, hotmail, outlook, icloud) are automatically scrubbed for PIPEDA-friendly B2B outreach.'),
+            ],
+        },
+        {
+            'slug': 'delta-mode-zero-duplicate-alerts',
+            'title': 'Scheduled Delta Mode: Zero-Duplicate Public-Data Monitoring on Apify',
+            'seo_title': 'Apify Delta Mode Guide — Zero-Duplicate Public Data Alerts',
+            'desc': 'How onlyNewSinceLastRun and named stateKey KV persistence eliminate duplicate rows and cut recurring Pay-Per-Event costs across all 8 skybullet Actors.',
+            'badge': 'Cost Optimization',
+            'body_html': (
+                f'<section><h2>Enable Delta Mode on Any Actor</h2>'
+                f'<p class="sub">Pass <code>onlyNewSinceLastRun: true</code> together with a stable <code>stateKey</code> to persist record fingerprints in Apify Key-Value Store between scheduled runs.</p>'
+                f'{code_block(delta_json)}</section>'
+                '<section><h2>Why It Matters for Cost &amp; Signal Quality</h2>'
+                '<ul style="color:var(--muted);padding-left:20px">'
+                '<li><strong>Zero duplicate billing:</strong> Unchanged permits, licences, grants, recalls, and awards incur <code>$0</code> in <code>result-item</code> events.</li>'
+                '<li><strong>Change detection where it counts:</strong> Municipal bids track <code>addendumsCount</code> and <code>closingAt</code>, so amended tenders automatically re-emit.</li>'
+                '<li><strong>Isolated pipelines:</strong> Use distinct <code>stateKey</code> values (e.g., <code>austin-solar-daily</code> vs <code>toronto-commercial-weekly</code>) to run multiple schedules on the same Actor without collisions.</li>'
+                '</ul></section>'
+            ),
+            'faqs': [
+                ('What happens if a second scheduled run finds zero new records?', 'The dataset returns 0 rows, zero result-item charges occur, and only the $0.005 apify-actor-start fee applies.'),
+                ('How do I reset delta history and replay all records?', 'Either change stateKey to a fresh string or run once with onlyNewSinceLastRun set to false.'),
+            ],
+        },
+    ]
+
+    llms_lines.extend(['', '## Integration & Automation Guides'])
+    llms_full.extend(['', '## Integration & Automation Guides'])
+    for gp in guide_pages:
+        g_canonical = f'{SITE_BASE}/guides/{gp["slug"]}/'
+        g_faq_html = ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in gp['faqs'])
+        other_guides = ''.join(
+            f'<a class="pill" href="../{esc(og["slug"])}/"><strong>{esc(og["seo_title"])}</strong><small>{esc(og["badge"])}</small></a>'
+            for og in guide_pages
+            if og['slug'] != gp['slug']
+        )
+        g_body = f"""
+    <div class="crumb"><a href="../../index.html">Catalog</a> / <a href="../../index.html#guides">Guides</a> / {esc(gp['seo_title'])}</div>
+    <div class="hero" style="text-align:left;max-width:none;margin-bottom:24px">
+      <div class="badges" style="margin-bottom:10px">
+        <span class="badge region">{esc(gp['badge'])}</span>
+        <span class="badge">Updated {esc(today_iso)}</span>
+      </div>
+      <h1 style="font-size:clamp(1.55rem,2.8vw,2.2rem)">{esc(gp['title'])}</h1>
+      <p style="margin-bottom:0">{esc(gp['desc'])}</p>
+    </div>
+    {gp['body_html']}
+    <section>
+      <h2>All 8 Compatible Apify Store Actors</h2>
+      <div class="pill-grid">{all_actor_links_html}</div>
+    </section>
+    <section>
+      <h2>FAQ</h2>
+      {g_faq_html}
+    </section>
+    <section>
+      <h2>More Integration Guides</h2>
+      <div class="pill-grid">{other_guides}</div>
+    </section>
+"""
+        g_lds = [
+            {
+                '@context': 'https://schema.org',
+                '@type': 'TechArticle',
+                'headline': gp['title'],
+                'description': gp['desc'],
+                'url': g_canonical,
+                'datePublished': today_iso,
+                'dateModified': today_iso,
+                'author': {'@type': 'Organization', 'name': 'skybullet', 'url': f'https://apify.com/{APIFY_USER}'},
+                'publisher': {'@type': 'Organization', 'name': 'skybullet', 'url': f'https://apify.com/{APIFY_USER}'},
+            },
+            {
+                '@context': 'https://schema.org',
+                '@type': 'BreadcrumbList',
+                'itemListElement': [
+                    {'@type': 'ListItem', 'position': 1, 'name': 'Catalog', 'item': f'{SITE_BASE}/'},
+                    {'@type': 'ListItem', 'position': 2, 'name': gp['seo_title'], 'item': g_canonical},
+                ],
+            },
+            {
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                'mainEntity': [
+                    {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}}
+                    for q, a in gp['faqs']
+                ],
+            },
+        ]
+        write_text(
+            SITE_DIR / 'guides' / gp['slug'] / 'index.html',
+            page_shell(
+                title=f'{gp["seo_title"]} | skybullet',
+                desc=gp['desc'],
+                canonical=g_canonical,
+                body=g_body,
+                json_lds=g_lds,
+                updated_iso=today_iso,
+                depth=2,
+            ),
+        )
+        sitemap_urls.append((g_canonical, today_iso, '0.8'))
+        llms_lines.append(f'- [{gp["title"]}]({g_canonical}) — {gp["desc"]}')
+        llms_full.append(f'- [{gp["title"]}]({g_canonical}) — {gp["desc"]}')
+
+    guides_html = ''.join(
+        f'<a class="pill" href="guides/{esc(gp["slug"])}/"><strong>{esc(gp["seo_title"])}</strong><small>{esc(gp["badge"])} · {esc(gp["desc"][:110])}…</small></a>'
+        for gp in guide_pages
     )
 
     home_body = f"""
@@ -887,8 +1098,14 @@ def main() -> None:
     </section>
 
     <section id="n8n">
-      <h2>Free Ready-to-Import n8n Delta-Alert Templates (5)</h2>
+      <h2>Free Ready-to-Import n8n Delta-Alert Templates (8)</h2>
       <div class="pill-grid">{n8n_html}</div>
+    </section>
+
+    <section id="guides">
+      <h2>Integration &amp; Automation Guides ({len(guide_pages)})</h2>
+      <p class="sub">Step-by-step setup guides for MCP AI agents, n8n, Clay.com, and zero-duplicate delta monitoring — plus <a href="mcp.json"><code>mcp.json</code></a> and <a href="feed.xml"><code>feed.xml</code></a>.</p>
+      <div class="pill-grid">{guides_html}</div>
     </section>
 """
     home_ld = [
@@ -933,7 +1150,7 @@ def main() -> None:
             llms_lines.append(f'- [{ts["title"]}]({t_url}) — {ts["seoDescription"]}')
             llms_full.append(f'- [{ts["title"]}]({t_url}) (`{APIFY_USER}/{ts["actor"]}`) — {ts["seoDescription"]}')
 
-    # 4. Write sitemap.xml, robots.txt, IndexNow verification key, llms.txt, llms-full.txt
+    # 4. Write sitemap.xml, feed.xml (RSS 2.0), robots.txt, IndexNow key, llms.txt, llms-full.txt
     sm_entries = '\n'.join(
         f'  <url><loc>{esc(u)}</loc><lastmod>{lm}</lastmod><changefreq>weekly</changefreq><priority>{pr}</priority></url>'
         for u, lm, pr in sitemap_urls
@@ -945,6 +1162,45 @@ def main() -> None:
         f'{sm_entries}\n'
         '</urlset>\n',
     )
+    rss_pub = format_datetime(now)
+    rss_items: list[str] = []
+    for cfg in catalog:
+        s_url = f'{SITE_BASE}/actors/{cfg["slug"]}/'
+        rss_items.append(
+            f'    <item>\n'
+            f'      <title>{esc(cfg["title"])}</title>\n'
+            f'      <link>{esc(s_url)}</link>\n'
+            f'      <guid isPermaLink="false">{esc(s_url)}#{today_iso}</guid>\n'
+            f'      <pubDate>{rss_pub}</pubDate>\n'
+            f'      <description>{esc(cfg["seo_description"])}</description>\n'
+            f'    </item>'
+        )
+    for gp in guide_pages:
+        g_url = f'{SITE_BASE}/guides/{gp["slug"]}/'
+        rss_items.append(
+            f'    <item>\n'
+            f'      <title>{esc(gp["title"])}</title>\n'
+            f'      <link>{esc(g_url)}</link>\n'
+            f'      <guid isPermaLink="false">{esc(g_url)}#{today_iso}</guid>\n'
+            f'      <pubDate>{rss_pub}</pubDate>\n'
+            f'      <description>{esc(gp["desc"])}</description>\n'
+            f'    </item>'
+        )
+    write_text(
+        SITE_DIR / 'feed.xml',
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n'
+        '  <channel>\n'
+        '    <title>skybullet North American &amp; Regulatory Open-Data APIs</title>\n'
+        f'    <link>{SITE_BASE}/</link>\n'
+        f'    <atom:link href="{SITE_BASE}/feed.xml" rel="self" type="application/rss+xml"/>\n'
+        '    <description>Auto-refreshed catalog of 8 Pay-Per-Event Apify Actors, 8 n8n blueprints, MCP servers, and integration guides for official US and Canadian public registries.</description>\n'
+        '    <language>en-us</language>\n'
+        f'    <lastBuildDate>{rss_pub}</lastBuildDate>\n'
+        + '\n'.join(rss_items) + '\n'
+        '  </channel>\n'
+        '</rss>\n',
+    )
     write_text(
         SITE_DIR / 'robots.txt',
         'User-agent: *\nAllow: /\n\n'
@@ -953,7 +1209,7 @@ def main() -> None:
     write_text(SITE_DIR / f'{INDEXNOW_KEY}.txt', INDEXNOW_KEY)
     write_text(SITE_DIR / 'llms.txt', '\n'.join(llms_lines) + '\n')
     write_text(SITE_DIR / 'llms-full.txt', '\n'.join(llms_full) + '\n')
-    print(f'Built static SEO site in {SITE_DIR}: {len(sitemap_urls)} HTML pages (1 home + {len(catalog)} actors + {len(DATASET_PAGES)} dataset pages), {len(task_specs)} linked Apify Tasks, IndexNow key, sitemap.xml, robots.txt, llms.txt, llms-full.txt')
+    print(f'Built static SEO site in {SITE_DIR}: {len(sitemap_urls)} HTML pages (1 home + {len(catalog)} actors + {len(DATASET_PAGES)} dataset pages + {len(guide_pages)} guides), {len(task_specs)} linked Apify Tasks, feed.xml, mcp.json, .well-known/mcp.json, IndexNow key, sitemap.xml, robots.txt, llms.txt, llms-full.txt')
 
 
 if __name__ == '__main__':

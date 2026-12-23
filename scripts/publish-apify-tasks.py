@@ -1,4 +1,4 @@
-"""Create, update, and publish 25 SEO-targeted Public Actor Tasks on Apify Store.
+"""Create, update, and publish 40 SEO-targeted Public Actor Tasks on Apify Store.
 
 Each published task gets its own standalone Google-indexed & AI-agent-readable (.md)
 landing page at:
@@ -10,7 +10,7 @@ Usage:
     # 1. Offline validation against all Actor input_schema.json files & Apify field limits:
     .\\.venv\\Scripts\\python.exe .\\scripts\\publish-apify-tasks.py --dry-run
 
-    # 2. Create/update and publish all 25 tasks on Apify Store:
+    # 2. Create/update and publish all 40 tasks on Apify Store:
     $env:APIFY_TOKEN = "apify_api_..."
     .\\.venv\\Scripts\\python.exe .\\scripts\\publish-apify-tasks.py
 """
@@ -972,6 +972,568 @@ TASK_SPECS: list[dict[str, Any]] = [
             {
                 'question': 'Are funding caps and official application URLs included?',
                 'answer': 'The Ontario and ISED Canadian business grants task extracts fundingType, fundingCapSummary, parsed deadlineDate, jurisdiction, organization, and official government URLs.',
+            },
+        ],
+    },
+    # ── Additional 15 High-Intent SEO Tasks (25 -> 40 total, <=10 per Actor) ───
+    {
+        'actor': 'na-building-permits-radar',
+        'name': 'cincinnati-commercial-building-permits',
+        'title': 'Scrape Cincinnati commercial building permits',
+        'seoTitle': 'Cincinnati Commercial Building Permits Scraper (CSV & API)',
+        'description': (
+            'Extract newly issued Cincinnati, OH commercial, multifamily, and industrial '
+            'building permits with declared construction valuations, general contractor names, '
+            'parcel addresses, and official city portal links as JSON, CSV, or Clay.'
+        ),
+        'seoDescription': (
+            'Scrape Cincinnati commercial, multifamily & industrial building permits with '
+            'valuations, general contractor names & daily delta alerts as CSV or API.'
+        ),
+        'input': {
+            'sources': ['us_cincinnati'],
+            'propertyClasses': ['Commercial', 'Multifamily', 'Industrial'],
+            'minValuation': 50000,
+            'maxItemsPerSource': 200,
+            'maxItems': 50,
+            'onlyNewSinceLastRun': False,
+        },
+        'inputSchemaFields': ['sources', 'propertyClasses', 'minValuation', 'maxItems', 'onlyNewSinceLastRun'],
+        'faq': [
+            {
+                'question': 'What fields do Cincinnati commercial building permits include?',
+                'answer': 'Each row includes permit number, issue date, declared USD valuation, valuationTier, propertyClass, general contractor name, address, and official Cincinnati portal URL.',
+            },
+            {
+                'question': 'How much does it cost to pull Cincinnati building permits?',
+                'answer': 'Pricing is Pay-Per-Event at $0.005 per run start plus $4.00 per 1,000 permits on Free down to $2.80 per 1,000 on Gold+, with zero proxy or API key fees.',
+            },
+            {
+                'question': 'Can I run daily Cincinnati permit alerts without duplicates?',
+                'answer': 'Enable onlyNewSinceLastRun with a named stateKey so scheduled runs skip unchanged permits at $0 per item and charge only for newly issued filings.',
+            },
+        ],
+    },
+    {
+        'actor': 'na-building-permits-radar',
+        'name': 'montgomery-county-md-building-permits',
+        'title': 'Scrape Montgomery County MD building permits',
+        'seoTitle': 'Montgomery County MD Building Permits Scraper (DC Metro)',
+        'description': (
+            'Pull newly issued Bethesda, Rockville, and Silver Spring (Montgomery County, MD) '
+            'building permits directly from official county open data with declared valuations, '
+            'work types, property classes, addresses, and direct portal URLs.'
+        ),
+        'seoDescription': (
+            'Extract Bethesda, Rockville & Silver Spring MD building permits with project '
+            'valuations, property classes & daily delta alerts as CSV, JSON or API.'
+        ),
+        'input': {
+            'sources': ['us_montgomery_md'],
+            'minValuation': 50000,
+            'maxItemsPerSource': 200,
+            'maxItems': 50,
+            'onlyNewSinceLastRun': False,
+        },
+        'inputSchemaFields': ['sources', 'minValuation', 'maxItems', 'onlyNewSinceLastRun'],
+        'faq': [
+            {
+                'question': 'Which cities are covered by Montgomery County MD permits?',
+                'answer': 'Montgomery County Permitting Services covers Bethesda, Rockville, Silver Spring, Gaithersburg, Germantown, and surrounding DC Metro Maryland communities.',
+            },
+            {
+                'question': 'How do I filter for larger commercial DC Metro projects?',
+                'answer': 'Raise minValuation (for example 250000 or 1000000) and optionally set propertyClasses to Commercial, Multifamily, or Industrial.',
+            },
+            {
+                'question': 'Do I need a county API key to run this task?',
+                'answer': 'No API key or proxy is required. Data streams directly from official Montgomery County open data in JSON, CSV, Excel, Clay, or MCP formats.',
+            },
+        ],
+    },
+    {
+        'actor': 'na-building-permits-radar',
+        'name': 'los-angeles-adu-multifamily-permits',
+        'title': 'Scrape Los Angeles ADU and multifamily permits',
+        'seoTitle': 'Los Angeles ADU & Multifamily Building Permits Scraper',
+        'description': (
+            'Extract Los Angeles (LADBS) Accessory Dwelling Unit (ADU) and multifamily '
+            'construction permits with declared USD valuation, valuation tier, coordinates, '
+            'street addresses, and direct city records for lenders, builders, and suppliers.'
+        ),
+        'seoDescription': (
+            'Scrape Los Angeles LADBS ADU & multifamily building permits with valuations, '
+            'coordinates & daily delta monitoring in CSV, JSON, n8n or MCP.'
+        ),
+        'input': {
+            'sources': ['us_los_angeles'],
+            'signalTags': ['Multifamily / ADU'],
+            'minValuation': 0,
+            'maxItemsPerSource': 500,
+            'maxItems': 50,
+            'onlyNewSinceLastRun': False,
+        },
+        'inputSchemaFields': ['sources', 'signalTags', 'minValuation', 'maxItems', 'onlyNewSinceLastRun'],
+        'faq': [
+            {
+                'question': 'How are ADU and multifamily permits detected in Los Angeles?',
+                'answer': 'Records from LADBS open data are classified into native signalTags including Multifamily / ADU using permit subtype, use description, and work scope fields.',
+            },
+            {
+                'question': 'Can I export LA ADU permits straight into Clay or Google Sheets?',
+                'answer': 'Yes. Export CSV/JSON directly or call the Apify sync API endpoint from Clay HTTP API, n8n, or Make.com with zero setup.',
+            },
+            {
+                'question': 'What is the cost per 1,000 Los Angeles ADU permits?',
+                'answer': 'Pay-Per-Event pricing is $0.005 per run start plus $4.00 per 1,000 permits on Free down to $2.80 per 1,000 on Gold+, with zero hidden compute fees.',
+            },
+        ],
+    },
+    {
+        'actor': 'us-contractors-license-radar',
+        'name': 'wa-or-expiring-contractor-bonds',
+        'title': 'Track WA and OR expiring contractor surety bonds',
+        'seoTitle': 'WA L&I & OR CCB Expiring Contractor Bonds Scraper (60d)',
+        'description': (
+            'Monitor active Washington L&I and Oregon CCB licensed contractors whose surety '
+            'bonds, GL insurance policies, or licences expire within 60 days — built for '
+            'insurance brokers, surety agencies, and B2B renewal outreach teams.'
+        ),
+        'seoDescription': (
+            'Track WA L&I & OR CCB contractors with surety bonds or GL policies expiring in '
+            '60 days — carrier, USD amount & expiry date as CSV, JSON or API.'
+        ),
+        'input': {
+            'mode': 'expiring_soon',
+            'sources': ['us_wa_lni', 'us_or_ccb'],
+            'expiringWithinDays': 60,
+            'maxItemsPerSource': 100,
+            'maxItems': 50,
+            'onlyNewSinceLastRun': False,
+        },
+        'inputSchemaFields': ['mode', 'sources', 'expiringWithinDays', 'maxItems', 'onlyNewSinceLastRun'],
+        'faq': [
+            {
+                'question': 'What bond and insurance details are returned for WA and OR?',
+                'answer': 'WA L&I returns surety bond carrier, USD bond amount, and expiry. OR CCB includes both surety bond and General Liability insurer, USD coverage, and expiration date.',
+            },
+            {
+                'question': 'Can I adjust the 60-day renewal window?',
+                'answer': 'Yes. Change expiringWithinDays to 30, 45, 90, or any custom day window to target earlier or urgent insurance renewal leads.',
+            },
+            {
+                'question': 'How much does this expiring-bond lead feed cost?',
+                'answer': 'Pricing is $0.005 per run start plus $5.00 per 1,000 contractor records on Free down to $3.50 per 1,000 on Gold+, with $0 for unchanged delta rows.',
+            },
+        ],
+    },
+    {
+        'actor': 'us-federal-contract-awards-radar',
+        'name': 'usaspending-dod-defense-recompetes',
+        'title': 'Track USAspending defense contract recompetes',
+        'seoTitle': 'USAspending DoD & Defense Expiring Recompetes Scraper',
+        'description': (
+            'Extract US Department of Defense and defense-related federal contracts and IDVs '
+            'valued at $250k+ expiring within 180 days from USAspending.gov API v2 — complete '
+            'with incumbent UEI, NAICS, awarding agency, and recompete countdowns.'
+        ),
+        'seoDescription': (
+            'Scrape USAspending DoD & defense federal contracts ($250k+) expiring within '
+            '180 days — incumbent UEI, NAICS & daysUntilExpiration as CSV or API.'
+        ),
+        'input': {
+            'mode': 'expiring_recompetes',
+            'sources': ['us_federal_contracts', 'us_federal_idvs'],
+            'query': 'defense',
+            'minAwardAmountUsd': 250000,
+            'recompeteWithinDays': 180,
+            'maxItemsPerSource': 100,
+            'maxItems': 50,
+            'onlyNewSinceLastRun': False,
+        },
+        'inputSchemaFields': ['mode', 'sources', 'query', 'minAwardAmountUsd', 'recompeteWithinDays', 'maxItems'],
+        'faq': [
+            {
+                'question': 'Do I need a USAspending or SAM.gov API key?',
+                'answer': 'No. This task connects directly to the official USAspending.gov API v2 with zero API keys, zero login, and zero proxy configuration.',
+            },
+            {
+                'question': 'Can I narrow defense recompetes to specific NAICS codes?',
+                'answer': 'Yes. Pass naicsCodes such as ["541330", "541512"] or raise minAwardAmountUsd to focus capture teams on target contract sizes.',
+            },
+            {
+                'question': 'What recompete timing fields are included?',
+                'answer': 'Every award includes endDate, daysUntilExpiration, recompeteWindow bucket, incumbent recipientName, UEI, awardingAgency, and direct USAspending links.',
+            },
+        ],
+    },
+    {
+        'actor': 'us-federal-contract-awards-radar',
+        'name': 'usaspending-8a-small-business-contracts',
+        'title': 'Scrape 8(a) and small business federal awards',
+        'seoTitle': 'USAspending 8(a), SDVOSB & WOSB Federal Awards Scraper',
+        'description': (
+            'Pull newly awarded US federal contracts ($100k+) carrying SBA, 8(a), SDVOSB, or '
+            'WOSB set-aside designations over the past 60 days directly from USAspending.gov '
+            'with recipient details, NAICS codes, agencies, and official award URLs.'
+        ),
+        'seoDescription': (
+            'Extract newly awarded USAspending 8(a), SBA, SDVOSB & WOSB small business '
+            'federal contracts ($100k+) with NAICS, UEI & agency data as CSV or API.'
+        ),
+        'input': {
+            'mode': 'newly_awarded',
+            'sources': ['us_federal_contracts'],
+            'setAsideTypes': ['8A', '8AN', 'SBA', 'SDVOSBC', 'WOSB'],
+            'minAwardAmountUsd': 100000,
+            'lookbackDays': 60,
+            'maxItemsPerSource': 100,
+            'maxItems': 50,
+            'onlyNewSinceLastRun': False,
+        },
+        'inputSchemaFields': ['mode', 'setAsideTypes', 'minAwardAmountUsd', 'lookbackDays', 'maxItems'],
+        'faq': [
+            {
+                'question': 'Which small business set-asides are included by default?',
+                'answer': 'This task filters for 8A, 8AN, SBA, SDVOSBC, and WOSB set-aside awards, and you can also add EDWOSB, HZC (HUBZone), or VSA.',
+            },
+            {
+                'question': 'How is this useful for teaming and subcontracting outreach?',
+                'answer': 'Capture teams can identify newly funded small-business primes ($100k+) immediately after award date for teaming, staffing, and supplier partnerships.',
+            },
+            {
+                'question': 'What does it cost per 1,000 federal contract awards?',
+                'answer': 'All-inclusive Pay-Per-Event pricing is $0.005 per run start plus $4.00 per 1,000 awards on Free down to $2.80 per 1,000 on Gold+.',
+            },
+        ],
+    },
+    {
+        'actor': 'ca-municipal-bids-tenders',
+        'name': 'canada-school-board-bidsandtenders-rfps',
+        'title': 'Scrape Canadian school board bids&tenders RFPs',
+        'seoTitle': 'Canadian School Board bids&tenders RFP Scraper (CSV)',
+        'description': (
+            'Aggregate live open RFPs, RFQs, and construction/service tenders exclusively from '
+            'Canadian school board *.bidsandtenders.ca portals with closing dates, addendum '
+            'counts, Buy Ontario tagging, and direct bid links.'
+        ),
+        'seoDescription': (
+            'Extract open RFPs & addendums from Canadian school board *.bidsandtenders.ca '
+            'portals with closing dates & daily delta alerts as CSV, JSON or API.'
+        ),
+        'input': {
+            'agencyTypes': ['School Board'],
+            'status': 'Open',
+            'maxItemsPerPortal': 25,
+            'maxItems': 50,
+            'onlyNewSinceLastRun': False,
+        },
+        'inputSchemaFields': ['agencyTypes', 'status', 'maxItemsPerPortal', 'maxItems', 'onlyNewSinceLastRun'],
+        'faq': [
+            {
+                'question': 'Does this track newly posted school board addendums?',
+                'answer': 'Yes. With onlyNewSinceLastRun enabled, delta fingerprinting detects status changes, closing date extensions, and incremented addendumsCount values.',
+            },
+            {
+                'question': 'Can I pull closed or awarded school board tenders instead?',
+                'answer': 'Change status from Open to Closed, Awarded, or All to audit historical winners, closing schedules, and past procurement volume.',
+            },
+            {
+                'question': 'How much does it cost to scan school board bids?',
+                'answer': 'Pricing is $0.005 per run start plus $4.00 per 1,000 bids on Free down to $2.80 per 1,000 on Gold+, with zero proxy fees.',
+            },
+        ],
+    },
+    {
+        'actor': 'ca-municipal-bids-tenders',
+        'name': 'western-atlantic-canada-municipal-tenders',
+        'title': 'Scrape BC, AB, SK, NS and NB municipal tenders',
+        'seoTitle': 'BC, AB, SK, NS & NB bids&tenders Municipal RFP Scraper',
+        'description': (
+            'Extract open municipal and regional RFPs, RFQs, and public tenders across British '
+            'Columbia, Alberta, Saskatchewan, Nova Scotia, and New Brunswick *.bidsandtenders.ca '
+            'portals with closing dates, addendum counts, and direct links.'
+        ),
+        'seoDescription': (
+            'Scrape open municipal RFPs & tenders across BC, AB, SK, NS & NB '
+            '*.bidsandtenders.ca portals with addendum tracking & CSV/JSON/MCP export.'
+        ),
+        'input': {
+            'provinces': ['BC', 'AB', 'SK', 'NS', 'NB'],
+            'status': 'Open',
+            'maxItemsPerPortal': 25,
+            'maxItems': 50,
+            'onlyNewSinceLastRun': False,
+        },
+        'inputSchemaFields': ['provinces', 'status', 'maxItemsPerPortal', 'maxItems', 'onlyNewSinceLastRun'],
+        'faq': [
+            {
+                'question': 'Can I add a custom municipal *.bidsandtenders.ca subdomain?',
+                'answer': 'Yes. Pass any additional municipality subdomains inside the subdomains array to expand beyond the 55 pre-verified Canadian portals.',
+            },
+            {
+                'question': 'Are closing dates and addendum counts normalized?',
+                'answer': 'Every tender includes organization, province, agencyType, bidNumber, bidType, closingAt, addendumsCount, and direct portal URL.',
+            },
+            {
+                'question': 'Can I get Slack alerts via n8n when new bids appear?',
+                'answer': 'Yes. Enable onlyNewSinceLastRun with a named stateKey and connect the Apify sync endpoint to n8n, Make.com, or Apify Schedules.',
+            },
+        ],
+    },
+    {
+        'actor': 'ca-contractors-radar',
+        'name': 'calgary-edmonton-licensed-contractors',
+        'title': 'Scrape Calgary and Edmonton licensed contractors',
+        'seoTitle': 'Calgary & Edmonton Licensed Contractors Scraper (CSV)',
+        'description': (
+            'Pull licensed general, trade, plumbing, HVAC, and renovation contractors directly '
+            'from City of Calgary and City of Edmonton official open-data registries with '
+            'normalized status, trade categories, issue dates, and PIPEDA-safe scrubbing.'
+        ),
+        'seoDescription': (
+            'Extract Calgary & Edmonton licensed trade contractors from official Alberta '
+            'open data with normalized statuses & trades as CSV, JSON or API.'
+        ),
+        'input': {
+            'mode': 'all_signals',
+            'sources': ['ab_calgary', 'ab_edmonton'],
+            'maxItemsPerSource': 50,
+            'maxItems': 50,
+            'onlyNewSinceLastRun': False,
+        },
+        'inputSchemaFields': ['mode', 'sources', 'maxItemsPerSource', 'maxItems', 'onlyNewSinceLastRun'],
+        'faq': [
+            {
+                'question': 'Can I filter only newly licensed Alberta contractors?',
+                'answer': 'Set mode to newly_licensed and newlyLicensedDays to 30 or 90 to isolate newly registered Calgary and Edmonton trade firms.',
+            },
+            {
+                'question': 'Is the dataset scrubbed for PIPEDA compliance?',
+                'answer': 'Yes. Personal consumer email domains (gmail, yahoo, hotmail, icloud, outlook) are scrubbed automatically and Open Government Licence attribution is attached.',
+            },
+            {
+                'question': 'What is the cost per 1,000 Alberta contractor records?',
+                'answer': 'Pay-Per-Event pricing is $0.005 per run start plus $5.00 per 1,000 contractors on Free down to $3.50 per 1,000 on Gold+.',
+            },
+        ],
+    },
+    {
+        'actor': 'ca-contractors-radar',
+        'name': 'quebec-rbq-restricted-cancelled-licences',
+        'title': 'Track Quebec RBQ restricted and cancelled licences',
+        'seoTitle': 'Quebec RBQ Restricted & Cancelled Licences Alert Scraper',
+        'description': (
+            'Monitor flagged Quebec RBQ construction licences — including restricted, suspended, '
+            'and cancelled records cross-linked live by 10-digit NEQ to AMP RENA debarments — '
+            'with CAD surety bond provider and bond amount details.'
+        ),
+        'seoDescription': (
+            'Alert on restricted, suspended & cancelled Quebec RBQ contractor licences with '
+            'NEQ RENA debarment cross-links & surety bond amounts as CSV/API.'
+        ),
+        'input': {
+            'mode': 'flagged_enforcement',
+            'sources': ['qc_rbq'],
+            'maxItemsPerSource': 50,
+            'maxItems': 50,
+            'onlyNewSinceLastRun': False,
+        },
+        'inputSchemaFields': ['mode', 'sources', 'maxItemsPerSource', 'maxItems', 'onlyNewSinceLastRun'],
+        'faq': [
+            {
+                'question': 'Are RBQ licences cross-linked against Quebec AMP RENA debarments?',
+                'answer': 'Yes. Every RBQ licence is joined live via 10-digit NEQ against the official AMP RENA public debarment feed, flagging isDebarredOnRena.',
+            },
+            {
+                'question': 'Does this feed include surety bond details?',
+                'answer': 'Yes. Grouped RBQ rows preserve suretyBondAmountCad and surety bond issuer details directly from Données Québec open data (CC BY 4.0).',
+            },
+            {
+                'question': 'How can compliance teams schedule daily alerts?',
+                'answer': 'Set onlyNewSinceLastRun to true and run on Apify Schedules or n8n so unchanged records incur $0 per-item fees.',
+            },
+        ],
+    },
+    {
+        'actor': 'global-regulatory-recalls-watch',
+        'name': 'cpsc-consumer-product-safety-recalls',
+        'title': 'Scrape US CPSC consumer product safety recalls',
+        'seoTitle': 'US CPSC Consumer Product Recalls Scraper & JSON API',
+        'description': (
+            'Extract live US Consumer Product Safety Commission (CPSC) recalls covering fire, '
+            'burn, choking, CO, electrocution, and injury hazards with normalized severity '
+            'rankings, product titles, manufacturers, dates, and official SaferProducts links.'
+        ),
+        'seoDescription': (
+            'Scrape US CPSC consumer product safety recalls with normalized hazard severity, '
+            'manufacturers, dates & daily delta alerts as JSON, CSV or MCP.'
+        ),
+        'input': {
+            'sources': ['us_cpsc'],
+            'maxItemsPerSource': 50,
+            'maxItems': 50,
+            'onlyNewSinceLastRun': False,
+        },
+        'inputSchemaFields': ['sources', 'maxItemsPerSource', 'maxItems', 'onlyNewSinceLastRun'],
+        'faq': [
+            {
+                'question': 'How are CPSC recall severities classified?',
+                'answer': 'High-hazard CPSC notices (fire, death, choking, burn, CO, electrocution) map to CRITICAL_CLASS_I so alerting workflows can prioritize urgent consumer safety risks.',
+            },
+            {
+                'question': 'Can I search for a specific brand, retailer, or product?',
+                'answer': 'Yes. Set the query parameter to any brand, hazard, or product keyword to filter live CPSC notices without downloading the entire feed.',
+            },
+            {
+                'question': 'How much does it cost to monitor CPSC recalls?',
+                'answer': 'All-inclusive Pay-Per-Event pricing is $0.005 per run start plus $4.00 per 1,000 recalls on Free down to $2.80 per 1,000 on Gold+.',
+            },
+        ],
+    },
+    {
+        'actor': 'global-regulatory-recalls-watch',
+        'name': 'usda-fsis-meat-poultry-recalls',
+        'title': 'Scrape USDA FSIS meat and poultry recalls',
+        'seoTitle': 'USDA FSIS Meat, Poultry & Egg Recalls Scraper & API',
+        'description': (
+            'Pull live USDA Food Safety and Inspection Service (FSIS) meat, poultry, and egg '
+            'product recalls and public health alerts with severity normalization, recalling '
+            'establishments, report dates, and direct official USDA recall URLs.'
+        ),
+        'seoDescription': (
+            'Extract live USDA FSIS meat, poultry & egg recalls and public health alerts '
+            'with Class I-III severity & delta webhooks as JSON, CSV or MCP.'
+        ),
+        'input': {
+            'sources': ['us_usda_fsis'],
+            'maxItemsPerSource': 50,
+            'maxItems': 50,
+            'onlyNewSinceLastRun': False,
+        },
+        'inputSchemaFields': ['sources', 'maxItemsPerSource', 'maxItems', 'onlyNewSinceLastRun'],
+        'faq': [
+            {
+                'question': 'Are both recalls and public health alerts included?',
+                'answer': 'Yes. USDA FSIS Class I, II, and III recalls map to CRITICAL_CLASS_I, HIGH_CLASS_II, and MODERATE_CLASS_III; advisories map to SAFETY_ALERT.',
+            },
+            {
+                'question': 'Can I restrict alerts to Class I critical recalls only?',
+                'answer': 'Pass severities: ["CRITICAL_CLASS_I"] to emit only high-risk pathogen or undeclared allergen meat/poultry recalls.',
+            },
+            {
+                'question': 'Does this work with n8n or Slack webhooks?',
+                'answer': 'Yes. Enable onlyNewSinceLastRun with a named stateKey and poll daily via Apify Schedules or n8n HTTP Request with zero duplicate charges.',
+            },
+        ],
+    },
+    {
+        'actor': 'global-regulatory-recalls-watch',
+        'name': 'cfia-canada-food-recalls-alerts',
+        'title': 'Scrape CFIA Canada food recalls and safety alerts',
+        'seoTitle': 'CFIA Canada Food Recalls RSS Scraper & JSON API',
+        'description': (
+            'Extract live Canadian Food Inspection Agency (CFIA) food recalls and allergen '
+            'safety alerts normalized into clean JSON/CSV with severity rankings, recalling '
+            'companies, publication dates, and direct official Government of Canada links.'
+        ),
+        'seoDescription': (
+            'Scrape live CFIA Canada food recalls & allergen alerts as clean JSON, CSV, '
+            'webhook or MCP with normalized severity & zero-duplicate delta alerts.'
+        ),
+        'input': {
+            'sources': ['ca_cfia_recalls'],
+            'maxItemsPerSource': 50,
+            'maxItems': 50,
+            'onlyNewSinceLastRun': False,
+        },
+        'inputSchemaFields': ['sources', 'maxItemsPerSource', 'maxItems', 'onlyNewSinceLastRun'],
+        'faq': [
+            {
+                'question': 'Where do CFIA Canada recall alerts come from?',
+                'answer': 'Records are pulled live from the official Canadian Food Inspection Agency (CFIA) RSS feed under Open Government Licence – Canada attribution.',
+            },
+            {
+                'question': 'Can I combine CFIA with US openFDA and USDA recalls?',
+                'answer': 'Yes. Add us_fda_food and us_usda_fsis to the sources array for unified North American food-safety monitoring in one schema.',
+            },
+            {
+                'question': 'Is any API key needed for CFIA recalls?',
+                'answer': 'No API key or proxy is required. Pay-Per-Event pricing is $0.005 per start plus $4.00 per 1,000 items on Free down to $2.80 per 1,000 on Gold+.',
+            },
+        ],
+    },
+    {
+        'actor': 'ca-business-grants',
+        'name': 'agriculture-canada-open-farm-grants',
+        'title': 'Scrape open Agriculture Canada grants and programs',
+        'seoTitle': 'Agriculture Canada Open Grants & Farm Programs Scraper',
+        'description': (
+            'Extract currently open Agriculture and Agri-Food Canada funding programs, grants, '
+            'and agribusiness cost-share subsidies with parsed deadlines, funding types, '
+            'cap summaries, sponsoring agencies, and official Canada.ca application links.'
+        ),
+        'seoDescription': (
+            'Extract open Agriculture Canada farm grants, subsidies & cost-share programs '
+            'with deadlines, funding caps & official links as CSV, JSON or API.'
+        ),
+        'input': {
+            'sources': ['agcanada'],
+            'onlyOpen': True,
+            'maxItems': 50,
+            'onlyNewSinceLastRun': False,
+        },
+        'inputSchemaFields': ['sources', 'onlyOpen', 'maxItems', 'onlyNewSinceLastRun'],
+        'faq': [
+            {
+                'question': 'Are closed Agriculture Canada programs filtered out?',
+                'answer': 'Yes. Setting onlyOpen to true returns only OPEN, UPCOMING, or ACTIVE Agriculture and Agri-Food Canada funding streams.',
+            },
+            {
+                'question': 'Can I watch only grants closing within 14 days?',
+                'answer': 'Set onlyClosingWithin14Days to true to alert agribusiness advisors and farms on urgent upcoming application cutoffs.',
+            },
+            {
+                'question': 'What formats can I export?',
+                'answer': 'Export directly as CSV, JSON, Excel, or Parquet, connect to Google Sheets via n8n, or query interactively via mcp.apify.com.',
+            },
+        ],
+    },
+    {
+        'actor': 'ca-business-grants',
+        'name': 'bc-alberta-non-repayable-business-grants',
+        'title': 'Scrape BC and Alberta non-repayable business grants',
+        'seoTitle': 'BC & Alberta Business Grants & Wage Subsidies Scraper',
+        'description': (
+            'Pull open British Columbia and Alberta non-repayable grants and wage subsidies '
+            'from the 1,600+ program Open Canada ISED Business Benefits Finder catalog with '
+            'funding caps, sponsoring organizations, deadlines, and official URLs.'
+        ),
+        'seoDescription': (
+            'Scrape open BC & Alberta non-repayable business grants & wage subsidies from '
+            'Canada ISED Business Benefits Finder as CSV, JSON, n8n or MCP.'
+        ),
+        'input': {
+            'sources': ['ised_catalog'],
+            'jurisdictions': ['BC', 'AB'],
+            'fundingTypes': ['Grant / Non-Repayable', 'Wage Subsidy'],
+            'onlyOpen': True,
+            'maxItems': 50,
+            'onlyNewSinceLastRun': False,
+        },
+        'inputSchemaFields': ['sources', 'jurisdictions', 'fundingTypes', 'onlyOpen', 'maxItems'],
+        'faq': [
+            {
+                'question': 'Can I include loans or tax credits alongside grants?',
+                'answer': 'Yes. Add Loan / Financing or Tax Credit to fundingTypes, or expand jurisdictions to Federal and additional Canadian provinces.',
+            },
+            {
+                'question': 'Can I filter by industry keyword such as AI or clean tech?',
+                'answer': 'Use the query field (for example "manufacturing", "clean tech", or "export") to target matching BC and Alberta funding programs.',
+            },
+            {
+                'question': 'How much does it cost per 1,000 grants extracted?',
+                'answer': 'Pricing is $0.005 per run start plus $4.00 per 1,000 programs on Free down to $2.80 per 1,000 on Gold+, with zero usage surcharges.',
             },
         ],
     },

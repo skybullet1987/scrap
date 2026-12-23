@@ -1,0 +1,124 @@
+{
+  "name": "Daily Quebec RBQ, RENA Debarments & Toronto Contractor Alerts -> Slack & Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "ca-contr-schedule",
+      "name": "Daily 8 AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/skybullet~ca-contractors-radar/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"mode\": \"flagged_enforcement\",\n  \"sources\": [\"qc_rbq\", \"qc_rena\", \"on_toronto\"],\n  \"maxItemsPerSource\": 50,\n  \"maxItems\": 150,\n  \"onlyNewSinceLastRun\": true,\n  \"stateKey\": \"n8n-ca-contractors-enforcement-delta\"\n}",
+        "options": {
+          "timeout": 240000
+        }
+      },
+      "id": "ca-contr-apify",
+      "name": "Fetch RBQ, RENA & Toronto Enforcement (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "ContractorAlerts",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "ca-contr-sheets",
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [750, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"Canadian Contractor Alert ({{ $json.province }} — {{ $json.signalType }}): {{ $json.companyName }} | Status: {{ $json.normalizedStatus }} | Trade: {{ $json.tradeCategory || 'General' }} | Bond CAD: {{ $json.suretyBondAmountCad || 'N/A' }} | {{ $json.sourceUrl }}\"\n}",
+        "options": {}
+      },
+      "id": "ca-contr-slack",
+      "name": "Notify Surety & Compliance Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [750, 400]
+    }
+  ],
+  "connections": {
+    "Daily 8 AM Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch RBQ, RENA & Toronto Enforcement (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch RBQ, RENA & Toronto Enforcement (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notify Surety & Compliance Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

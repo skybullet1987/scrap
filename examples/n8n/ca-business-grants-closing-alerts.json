@@ -1,0 +1,125 @@
+{
+  "name": "Weekly Canadian Business Grants Closing Within 14 Days -> Slack & Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [1],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "grants-schedule",
+      "name": "Weekly Monday 8 AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/skybullet~ca-business-grants/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"sources\": [\"ontario\", \"agcanada\", \"ised_catalog\"],\n  \"onlyOpen\": true,\n  \"onlyClosingWithin14Days\": true,\n  \"maxItems\": 100,\n  \"onlyNewSinceLastRun\": true,\n  \"stateKey\": \"n8n-ca-grants-14d-delta\"\n}",
+        "options": {
+          "timeout": 240000
+        }
+      },
+      "id": "grants-apify",
+      "name": "Fetch Closing Canadian Grants (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "ClosingGrants",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "grants-sheets",
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [750, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"Closing Canadian Grant ({{ $json.jurisdiction }} — {{ $json.fundingType }}): {{ $json.title }} | Deadline: {{ $json.deadlineDate || 'Within 14d' }} | Cap: {{ $json.fundingCapSummary || 'See program' }} | {{ $json.sourceUrl }}\"\n}",
+        "options": {}
+      },
+      "id": "grants-slack",
+      "name": "Notify Funding Alerts Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [750, 400]
+    }
+  ],
+  "connections": {
+    "Weekly Monday 8 AM Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Closing Canadian Grants (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Closing Canadian Grants (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notify Funding Alerts Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
